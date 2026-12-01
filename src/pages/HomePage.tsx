@@ -8,6 +8,7 @@ import ContentRenderer from '../components/ContentRenderer';
 import FeaturedProperties2 from '../components/FeaturedProperties2';
 import FeaturedEmpreendimentos from '../components/FeaturedEmpreendimentos';
 import NewsletterBanner from '../components/NewsletterBanner';
+import VendaBanner from '../components/VendaBanner';
 import BusinessServices from '../components/BusinessServices';
 import { listR2Folder } from '../lib/r2';
 import { dateLocaleFor, type Lang } from '../i18n/languages';
@@ -168,6 +169,9 @@ const HomePage: React.FC = () => {
 
       {/* Empreendimentos em destaque */}
       <FeaturedEmpreendimentos />
+
+      {/* Vender: pedido de estudo de mercado (leva à página /vender) */}
+      <VendaBanner />
 
       {/* Newsletter */}
       <NewsletterBanner source="homepage" />

@@ -53,7 +53,13 @@
     "parceiroAlt": "Partner {{numero}}",
     "noticiasTitulo": "Latest News",
     "por": "By {{autor}}",
-    "lerMais": "Read more"
+    "lerMais": "Read more",
+    "venda": {
+      "destaque": "Thinking of selling your property?",
+      "titulo": "Selling well starts\nbefore the listing\ngoes live.",
+      "descricao": "The price, the preparation and the way the property is presented shape the whole process. We go through every detail with you before it goes on the market.",
+      "botao": "Request a market study"
+    }
   },
   "testemunhos": {
     "titulo": "What our clients say",

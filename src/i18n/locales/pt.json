@@ -53,7 +53,13 @@
     "parceiroAlt": "Parceiro {{numero}}",
     "noticiasTitulo": "Últimas Notícias",
     "por": "Por {{autor}}",
-    "lerMais": "Ler Mais"
+    "lerMais": "Ler Mais",
+    "venda": {
+      "destaque": "Está a pensar vender o seu imóvel?",
+      "titulo": "Vender bem começa\nantes de publicar o\nanúncio.",
+      "descricao": "O preço, a preparação e a forma como o imóvel é apresentado influenciam todo o processo. Analisamos consigo cada detalhe antes de o colocar no mercado.",
+      "botao": "Pedir estudo de mercado"
+    }
   },
   "testemunhos": {
     "titulo": "O que dizem os clientes sobre nós",
