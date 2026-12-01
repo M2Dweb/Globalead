@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Instagram, Linkedin } from 'lucide-react';
+import { Facebook, Instagram, Linkedin, MapPin } from 'lucide-react';
 import {
   FaTiktok,
   FaYoutube,
@@ -16,6 +16,31 @@ type BlogPost = {
   title: string;
   ref?: string;
 };
+
+// Morada do escritório (a mesma do bloco do mapa na página Contactos,
+// OfficeLocation.tsx). Abre as direções no Google Maps.
+const DIRECOES_ESCRITORIO =
+  'https://www.google.com/maps/dir/?api=1&destination=Rua%20Dom%20Pedro%20V%201070%2C%204785-308%20Trofa';
+
+// Sem aria-label no link: o nome acessível tem de incluir a morada visível
+// (leitores de ecrã e controlo por voz, WCAG 2.5.3); a frase das direções
+// vai a seguir, só para leitores de ecrã.
+const MoradaEscritorio: React.FC<{ direcoes: string }> = ({ direcoes }) => (
+  <a
+    href={DIRECOES_ESCRITORIO}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="flex items-start justify-center gap-2 text-gray-300 hover:text-[#79b2e9]"
+  >
+    <MapPin className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+    <address className="not-italic text-sm leading-6 text-left">
+      Rua Dom Pedro V, 1070
+      <br />
+      4785-308 Trofa
+    </address>
+    <span className="sr-only"> — {direcoes}</span>
+  </a>
+);
 
 const Footer: React.FC = () => {
   const { t } = useTranslation();
@@ -95,8 +120,9 @@ const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 pt-12 pb-24 md:pb-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
 
-          {/* Redes sociais - SECÇÃO ESQUERDA (VISÍVEL APENAS NO DESKTOP) */}
-          <div className="hidden md:flex flex-col justify-center items-center gap-6">
+          {/* Redes sociais - SECÇÃO ESQUERDA (VISÍVEL APENAS NO DESKTOP).
+              Encostada ao topo (pedido do Carlos, 30/11), com a morada por baixo. */}
+          <div className="hidden md:flex flex-col justify-start items-center gap-6">
             <div className="w-full max-w-xs">
               <img
                 src="/G.png"
@@ -130,6 +156,8 @@ const Footer: React.FC = () => {
                 <FaWhatsapp className="h-6 w-6 hover:text-[#79b2e9]" />
               </a>
             </div>
+
+            <MoradaEscritorio direcoes={t('contactos.escritorio.direcoesAria')} />
           </div>
 
           {/* Últimas notícias - CENTRALIZADO VERTICALMENTE */}
@@ -248,6 +276,8 @@ const Footer: React.FC = () => {
                 <FaWhatsapp className="h-7 w-7 hover:text-[#79b2e9]" />
               </a>
             </div>
+
+            <MoradaEscritorio direcoes={t('contactos.escritorio.direcoesAria')} />
           </div>
         </div>
 
