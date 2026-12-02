@@ -12,6 +12,7 @@ import '../styles/VideoPortfolioCarousel.css';
 // miniatura do YouTube. Os do Instagram ficam de fora: não tocam aqui.
 interface PropertyVideo {
   id: string;
+  ref?: string | null;
   title: string;
   location: string | null;
   video_url: string | null;
@@ -62,7 +63,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 const fullTitle = (video: CarouselVideo) => (video.subtitle ? `${video.title}, ${video.subtitle}` : video.title);
 
-const VideoPortfolioCarousel: React.FC = () => {
+// Opções (todas opcionais; a página Imóveis usa o componente sem nenhuma):
+//   refs     — só estes anúncios (pela referência), por esta ordem (a página /vender mostra os escolhidos no painel);
+//   etiqueta, titulo, intro — textos próprios (por omissão, os da página Imóveis);
+//   compacto — título ao tamanho dos outros títulos da página.
+interface VideoPortfolioCarouselProps {
+  refs?: string[];
+  etiqueta?: string;
+  titulo?: string;
+  intro?: string;
+  compacto?: boolean;
+}
+
+const VideoPortfolioCarousel: React.FC<VideoPortfolioCarouselProps> = ({ refs, etiqueta, titulo, intro, compacto }) => {
   const { t, i18n } = useTranslation();
   const rootRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -80,7 +93,7 @@ const VideoPortfolioCarousel: React.FC = () => {
     let active = true;
     supabase
       .from('properties')
-      .select(`id, title, location, video_url, video_poster, cover_image, images, ${translationSelect(['title'])}`)
+      .select(`id, ref, title, location, video_url, video_poster, cover_image, images, ${translationSelect(['title'])}`)
       .eq('is_published', true)
       .not('video_url', 'is', null)
       .neq('video_url', '')
@@ -93,7 +106,11 @@ const VideoPortfolioCarousel: React.FC = () => {
     return () => { active = false; };
   }, []);
 
-  const videos: CarouselVideo[] = rows
+  // Com refs (página /vender): só esses anúncios, pela ordem escolhida. Escolhe-se aqui, e não ao carregar, porque os refs
+  // podem mudar depois (os conteúdos publicados no painel chegam a seguir aos de origem).
+  const escolhidos = refs ? refs.map((r) => rows.find((x) => x.ref === r)).filter((x): x is PropertyVideo => !!x) : rows;
+
+  const videos: CarouselVideo[] = escolhidos
     .filter((row) => row.video_url && !/instagram\.com/i.test(row.video_url))
     .map((row) => {
       const videoUrl = (row.video_url as string).trim();
@@ -181,14 +198,20 @@ const VideoPortfolioCarousel: React.FC = () => {
   if (videos.length === 0) return null;
 
   return (
-    <section id="globalead-video-carousel" ref={rootRef} aria-labelledby="glvc-heading-title">
+    <section
+      id="globalead-video-carousel"
+      ref={rootRef}
+      aria-labelledby="glvc-heading-title"
+      className={compacto ? 'glvc--compacto' : undefined}
+      data-uma-pagina={maxIndex === 0 ? '' : undefined}
+    >
       <div className="glvc-section">
         <div className="glvc-inner">
           <div className="glvc-heading">
             <div>
-              <p className="glvc-eyebrow">{t('imoveis.videos.etiqueta')}</p>
-              <h2 className="glvc-title" id="glvc-heading-title">{t('imoveis.videos.titulo')}</h2>
-              <p className="glvc-intro">{t('imoveis.videos.intro')}</p>
+              <p className="glvc-eyebrow">{etiqueta || t('imoveis.videos.etiqueta')}</p>
+              <h2 className="glvc-title" id="glvc-heading-title">{titulo || t('imoveis.videos.titulo')}</h2>
+              <p className="glvc-intro">{intro || t('imoveis.videos.intro')}</p>
             </div>
 
             <div className="glvc-navigation" aria-label={t('imoveis.videos.navegacao')}>

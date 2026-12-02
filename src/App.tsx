@@ -180,6 +180,8 @@ const AppLayout: React.FC = () => {
 
    const breadcrumbs = getBreadcrumbs();
    const isCarlosGoncalvesPage = location.pathname === '/carlos-goncalves';
+   // Na /vender a janela «Não encontra o que procura?» (para quem procura casa) não aparece: tapava o pedido de estudo de mercado
+   const isVenderPage = location.pathname === '/vender';
    const baseSeo = getSeo(location.pathname);
 
    // O react-router corre com basename, por isso `location.pathname` vem sempre
@@ -244,7 +246,7 @@ const AppLayout: React.FC = () => {
        {!isCarlosGoncalvesPage && <Footer />}
        <StickyCtaButton />
        <CookieBanner />
-       <PreferencePopup />
+       {!isVenderPage && <PreferencePopup />}
        {/* Bloqueia botão direito / arrastar / toque longo nas fotos. */}
        <MediaProtection />
     </div>

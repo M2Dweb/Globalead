@@ -33,6 +33,9 @@ export interface FormData {
   tambem_comprar?: boolean;
   /** Autorização de contacto sobre o pedido (obrigatória no formulário) e newsletter (opcional, desligada por omissão). */
   autoriza_contacto?: boolean;
+  /** O texto exato da autorização de contacto apresentado (os textos mudam-se no painel) e a versão desses textos. */
+  autoriza_texto?: string;
+  formulario_versao?: string;
   newsletter?: boolean;
   /** Com a newsletter marcada: o texto da autorização apresentado e a versão do formulário (a prova do consentimento). */
   newsletter_texto?: string;
@@ -119,6 +122,8 @@ const saveSubmission = async (formData: FormData): Promise<void> => {
     if (formData.quando_vender)       extraData.quando_vender      = formData.quando_vender;
     if (formData.tambem_comprar !== undefined)    extraData.tambem_comprar    = formData.tambem_comprar;
     if (formData.autoriza_contacto !== undefined) extraData.autoriza_contacto = formData.autoriza_contacto;
+    if (formData.autoriza_texto)      extraData.autoriza_texto     = formData.autoriza_texto;
+    if (formData.formulario_versao)   extraData.formulario_versao  = formData.formulario_versao;
     if (formData.newsletter !== undefined)        extraData.newsletter        = formData.newsletter;
     if (formData.newsletter_texto)    extraData.newsletter_texto   = formData.newsletter_texto;
     if (formData.newsletter_versao)   extraData.newsletter_versao  = formData.newsletter_versao;

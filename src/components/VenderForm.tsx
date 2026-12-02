@@ -1,14 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Check } from 'lucide-react';
 import { sendEmail, FormData } from '../utils/emailService';
+import { trackEvent } from './Analytics';
+import type { CampoFormulario } from '../lib/paginaVender';
 
-// Formulário curto dos proprietários (página /vender): pedido de estudo de mercado.
-// Entra no CRM como pedido de venda (Vendedores). A origem vai escondida no próprio link:
-//   ?o=escritorio|montra|cartoes|folhetos|placas  (QR codes)   ?r=<código>  (link de recomendação)
-// Duas autorizações separadas: o contacto sobre este pedido (obrigatória) e a newsletter (opcional, desligada).
+// Formulário curto dos proprietários (página /vender, no fim): pedido de estudo de mercado. Entra no CRM como pedido de venda (Vendedores).
+// A origem vai escondida no próprio link:  ?o=escritorio|montra|cartoes|folhetos|placas (QR codes)   ?r=<código> (recomendação)
+// Obrigatórios: nome, um contacto (telefone ou email), concelho, tipo de imóvel e a autorização de contacto sobre o pedido.
+// As perguntas «já está à venda?» e «quando pensa vender?» passaram para a primeira conversa.
+// Três escolhas separadas e desmarcadas: também quer comprar, autorização de contacto (obrigatória) e newsletter (opcional).
 // Com a newsletter marcada, segue também o texto apresentado e a versão do formulário (a prova do consentimento no CRM).
+// Nada é enviado automaticamente ao proprietário: só o email interno de aviso e a entrada no CRM.
 const NEWSLETTER_VERSAO = 'vender-2026-11-27';
+
+export const ID_FORMULARIO = 'pedido-estudo';
 
 // valor guardado (em português, igual nos dois idiomas) -> chave de tradução
 const TIPOS_IMOVEL: [string, string][] = [
@@ -17,17 +24,6 @@ const TIPOS_IMOVEL: [string, string][] = [
   ['Terreno', 'formulario.terreno'],
   ['Prédio', 'formulario.predio'],
   ['Outros', 'imoveis.contacto.outro']
-];
-const A_VENDA: [string, string][] = [
-  ['Não', 'pedidoVenda.aVendaNao'],
-  ['Sim, vendo eu', 'pedidoVenda.aVendaSim'],
-  ['Sim, com uma agência', 'pedidoVenda.aVendaAgencia']
-];
-const QUANDO: [string, string][] = [
-  ['Já', 'pedidoVenda.quandoJa'],
-  ['Nos próximos 3 meses', 'pedidoVenda.quando3'],
-  ['Nos próximos 6 meses', 'pedidoVenda.quando6'],
-  ['Mais tarde', 'pedidoVenda.quandoTarde']
 ];
 const CHAVE_LINK = 'globalead_vender_link';
 const limpo = (v: string | null) => (v ?? '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
@@ -55,44 +51,97 @@ const VAZIO: FormData = {
   concelho: '',
   freguesia: '',
   escolha_imovel: '',
-  ja_a_venda: '',
-  quando_vender: '',
   mensagem: '',
   page: 'vender'
 };
 
-const labelClass = 'block text-[9px] font-bold uppercase tracking-[0.07em] text-[#50626f]';
-const fieldBase =
-  'w-full min-h-[50px] rounded-[10px] border border-[#d8e0e5] bg-white px-3.5 py-3 placeholder-[#8b979e] ' +
-  'transition-[border-color,box-shadow] duration-200 focus:outline-none focus:border-[#479fd0] focus:ring-[3px] focus:ring-[#479fd0]/[0.12]';
-const fieldClass = `${fieldBase} text-[#102535]`;
-const selectClass = (vazio: boolean) => `${fieldBase} ${vazio ? 'text-[#8b979e]' : 'text-[#102535]'}`;
+type Campo = 'nome' | 'contacto' | 'telemovel' | 'email' | 'concelho' | 'tipo' | 'autoriza';
+type Erros = Partial<Record<Campo, string>>;
+// ordem do formulário: é o primeiro campo com erro que recebe o cursor
+const ORDEM: [Campo, string][] = [
+  ['nome', 'vd-nome'], ['contacto', 'vd-telefone'], ['telemovel', 'vd-telefone'], ['email', 'vd-email'],
+  ['concelho', 'vd-concelho'], ['tipo', 'vd-tipo-0'], ['autoriza', 'vd-autoriza']
+];
 
-const VenderForm: React.FC = () => {
+// O aspeto dos campos é o do formulário «Fale connosco» do site (página Imóveis), com os rótulos maiores para se lerem bem
+const labelClass = 'block text-[12px] font-semibold uppercase tracking-[0.06em] text-[#50626f]';
+const fieldClass = (erro?: boolean) =>
+  'w-full min-h-[50px] rounded-[10px] border bg-white px-3.5 py-3 text-[15px] text-[#102535] placeholder-[#8b979e] ' +
+  'transition-[border-color,box-shadow] duration-200 focus:outline-none focus:ring-[3px] ' +
+  (erro ? 'border-[#d92d20] focus:border-[#d92d20] focus:ring-[#d92d20]/15' : 'border-[#d8e0e5] focus:border-[#479fd0] focus:ring-[#479fd0]/[0.12]');
+const erroClass = 'mt-1.5 text-[13px] leading-snug text-[#b42318]';
+
+// Os textos do formulário vêm do painel (separador «Página Vender»); o que faltar usa as traduções (pedidoVenda.*).
+// Só os textos: os campos, os tipos de imóvel, o que é obrigatório, as validações, as mensagens de erro e o que vai para o CRM
+// ficam aqui no código. Na pré-visualização do painel o formulário valida, mas não envia.
+type VenderFormProps = { textos?: Partial<Record<CampoFormulario, string>>; versao?: string; previsualizacao?: boolean };
+
+const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, previsualizacao = false }) => {
   const { t, i18n } = useTranslation();
+  const tx = (k: CampoFormulario) => (textos?.[k] || '').trim() || t(`pedidoVenda.${k}`);
   const [formData, setFormData] = useState<FormData>(VAZIO);
   const [comprar, setComprar] = useState(false);
   const [autoriza, setAutoriza] = useState(false);
   const [newsletter, setNewsletter] = useState(false);
   const [link, setLink] = useState({ o: '', r: '' });
+  const [erros, setErros] = useState<Erros>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error' | 'contacto'>('idle');
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error' | 'previa'>('idle');
+  const sucessoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setLink(lerLink()); }, []);
+  useEffect(() => { if (submitStatus === 'success') sucessoRef.current?.focus(); }, [submitStatus]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const limparErro = (...campos: Campo[]) =>
+    setErros(prev => {
+      if (!campos.some(c => prev[c])) return prev;
+      const novo = { ...prev };
+      campos.forEach(c => delete novo[c]);
+      return novo;
+    });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    if (name === 'nome') limparErro('nome');
+    if (name === 'telemovel') limparErro('contacto', 'telemovel');
+    if (name === 'email') limparErro('contacto', 'email');
+    if (name === 'concelho') limparErro('concelho');
+  };
+
+  const validar = (): Erros => {
+    const e: Erros = {};
+    const tel = String(formData.telemovel || '').trim();
+    const mail = String(formData.email || '').trim();
+    if (!String(formData.nome || '').trim()) e.nome = t('pedidoVenda.erros.nome');
+    if (!tel && !mail) e.contacto = t('pedidoVenda.erros.contacto');
+    if (tel && tel.replace(/\D/g, '').length < 9) e.telemovel = t('pedidoVenda.erros.telefone');
+    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) e.email = t('pedidoVenda.erros.email');
+    if (!String(formData.concelho || '').trim()) e.concelho = t('pedidoVenda.erros.concelho');
+    if (!formData.escolha_imovel) e.tipo = t('pedidoVenda.erros.tipo');
+    if (!autoriza) e.autoriza = t('pedidoVenda.erros.autoriza');
+    return e;
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!String(formData.telemovel || '').trim() && !String(formData.email || '').trim()) {
-      setSubmitStatus('contacto');
+    const encontrados = validar();
+    setErros(encontrados);
+    const primeiro = ORDEM.find(([c]) => encontrados[c]);
+    if (primeiro) {
+      document.getElementById(primeiro[1])?.focus();
+      return;
+    }
+    // Pré-visualização do painel: as validações correm, mas nada é enviado (nem ao CRM, nem por email)
+    if (previsualizacao) {
+      setSubmitStatus('previa');
       return;
     }
     setIsSubmitting(true);
     setSubmitStatus('idle');
+    // A versão dos textos que a pessoa viu (data e hora da publicação no painel) e o idioma: com ela e com os textos das
+    // autorizações, o pedido guarda a prova exata do que foi aceite, mesmo que os textos mudem depois no painel
+    const versaoTextos = `${versao || NEWSLETTER_VERSAO} (${i18n.language || 'pt'})`;
     try {
       const success = await sendEmail({
         ...formData,
@@ -100,12 +149,16 @@ const VenderForm: React.FC = () => {
         distrito: formData.concelho,
         tambem_comprar: comprar,
         autoriza_contacto: autoriza,
+        autoriza_texto: tx('autorizaContacto'),
+        formulario_versao: versaoTextos,
         newsletter,
-        ...(newsletter ? { newsletter_texto: t('pedidoVenda.newsletter'), newsletter_versao: `${NEWSLETTER_VERSAO} (${i18n.language || 'pt'})` } : {}),
+        ...(newsletter ? { newsletter_texto: tx('newsletter'), newsletter_versao: versaoTextos } : {}),
         link_o: link.o,
         link_r: link.r
       });
       if (success) {
+        // Medição (Google Analytics do site, só para quem aceitou os cookies): pedidos enviados, com a origem do link
+        trackEvent('pedido_estudo_mercado', { origem: link.o ? `qr-${link.o}` : link.r ? 'recomendacao' : 'site' });
         setSubmitStatus('success');
         setFormData(VAZIO);
         setComprar(false);
@@ -122,110 +175,164 @@ const VenderForm: React.FC = () => {
     }
   };
 
-  const campo = (id: string, nome: keyof FormData, rotulo: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <div className="flex flex-col gap-[7px]">
+  // erro: texto a mostrar por baixo; marcado: só pinta o campo (o erro «telefone ou email» aparece uma vez, por baixo dos dois)
+  const campo = (id: string, nome: keyof FormData, rotulo: string, erro: string | undefined, marcado: boolean, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div>
       <label htmlFor={id} className={labelClass}>{rotulo}</label>
-      <input id={id} name={nome} value={String(formData[nome] ?? '')} onChange={handleChange} className={fieldClass} {...extra} />
+      <input
+        id={id}
+        name={nome}
+        value={String(formData[nome] ?? '')}
+        onChange={handleChange}
+        aria-invalid={erro || marcado ? true : undefined}
+        aria-describedby={erro ? `${id}-erro` : undefined}
+        className={`mt-2 ${fieldClass(!!erro || marcado)}`}
+        {...extra}
+      />
+      {erro && <p id={`${id}-erro`} className={erroClass}>{erro}</p>}
     </div>
   );
-  const escolha = (id: string, nome: keyof FormData, rotulo: string, opcoes: [string, string][]) => (
-    <div className="flex flex-col gap-[7px]">
-      <label htmlFor={id} className={labelClass}>{rotulo}</label>
-      <select id={id} name={nome} value={String(formData[nome] ?? '')} onChange={handleChange} className={selectClass(!formData[nome])}>
-        <option value="">{t('pedidoVenda.selecione')}</option>
-        {opcoes.map(([valor, chave]) => (
-          <option key={valor} value={valor} className="text-[#102535]">{t(chave)}</option>
-        ))}
-      </select>
+
+  const caixa = (id: string, marcado: boolean, mudar: (v: boolean) => void, texto: React.ReactNode, erro?: string) => (
+    <div>
+      <label htmlFor={id} className="flex cursor-pointer items-start gap-3">
+        <input
+          id={id}
+          type="checkbox"
+          checked={marcado}
+          onChange={e => mudar(e.target.checked)}
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={erro ? `${id}-erro` : undefined}
+          className="mt-[3px] h-[18px] w-[18px] min-w-[18px] accent-[#0a2d49]"
+        />
+        <span className="text-[14px] leading-[1.5] text-[#243b4c]">{texto}</span>
+      </label>
+      {erro && <p id={`${id}-erro`} className={`${erroClass} pl-[30px]`}>{erro}</p>}
     </div>
   );
+
+  const erroContacto = erros.contacto;
 
   return (
-    <section
-      className="w-full bg-[#0a2d49] text-white px-3.5 py-[50px] min-[651px]:px-8 min-[651px]:py-[70px] antialiased"
-      aria-labelledby="vender-titulo"
+    <form
+      id={ID_FORMULARIO}
+      onSubmit={handleSubmit}
+      noValidate
+      className="scroll-mt-24 rounded-[18px] bg-[#fbfbfa] px-5 pb-6 pt-6 text-[#102535] sm:rounded-[22px] sm:px-9 sm:pb-8 sm:pt-8"
     >
-      <div className="mx-auto w-full max-w-[760px] grid grid-cols-1 gap-[46px] items-center min-[1001px]:max-w-[1240px] min-[1001px]:grid-cols-[minmax(0,0.86fr)_minmax(580px,1.14fr)] min-[1001px]:gap-[78px]">
-        <div className="max-w-[680px] min-[1001px]:max-w-[520px]">
-          <p className="mb-[21px] text-[11px] font-bold uppercase tracking-[0.16em] text-[#83c9ed]">{t('pedidoVenda.etiqueta')}</p>
-          <h1
-            id="vender-titulo"
-            className="mb-[25px] text-[39px] min-[651px]:text-[50px] min-[1001px]:text-[clamp(43px,4.25vw,58px)] font-semibold leading-[1.08] tracking-[-0.04em] [text-wrap:balance]"
-          >
-            {t('pedidoVenda.titulo')}
-          </h1>
-          <p className="max-w-[680px] min-[1001px]:max-w-[470px] text-sm leading-[1.75] text-white/70">{t('pedidoVenda.texto')}</p>
+      {submitStatus === 'success' ? (
+        <div ref={sucessoRef} tabIndex={-1} className="py-8 outline-none" aria-live="polite">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#79b2e9] text-white">
+            <Check className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <h3 className="mt-5 text-xl font-bold text-[#0a2d49]">{tx('sucessoTitulo')}</h3>
+          <p className="mt-2 max-w-[420px] text-[15px] leading-relaxed text-[#50626f]">{tx('sucesso')}</p>
+          <button type="button" onClick={() => setSubmitStatus('idle')} className="mt-6 text-sm font-semibold text-[#0a2d49] underline underline-offset-4">
+            {t('pedidoVenda.outroPedido')}
+          </button>
         </div>
-
-        <form
-          onSubmit={handleSubmit}
-          noValidate={false}
-          className="rounded-[18px] min-[651px]:rounded-[22px] border border-white/45 bg-[#fbfbfa] px-[19px] pt-[26px] pb-6 min-[651px]:px-[38px] min-[651px]:pt-[35px] min-[651px]:pb-[34px] text-[#102535]"
-        >
-          <div className="mb-[25px] border-b border-[#e3e8eb] pb-[19px]">
-            <h2 className="mb-1 text-xl font-bold tracking-[-0.02em] text-[#0a2d49]">{t('pedidoVenda.cartaoTitulo')}</h2>
-            <p className="text-[10px] text-[#697a86]">{t('pedidoVenda.obrigatorios')}</p>
+      ) : (
+        <>
+          <div className="mb-6 border-b border-[#e3e8eb] pb-4">
+            <h3 className="text-xl font-bold text-[#0a2d49]">{tx('cartaoTitulo')}</h3>
+            <p className="mt-1 text-[13px] text-[#697a86]">{tx('obrigatorios')}</p>
           </div>
 
-          <div className="grid grid-cols-1 min-[651px]:grid-cols-2 gap-x-[18px] gap-y-[17px]">
-            <div className="min-[651px]:col-span-2">
-              {campo('vd-nome', 'nome', `${t('pedidoVenda.nome')} *`, { type: 'text', autoComplete: 'name', placeholder: t('pedidoVenda.nomePlaceholder'), required: true, maxLength: 120 })}
+          <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              {campo('vd-nome', 'nome', `${tx('nome')} *`, erros.nome, false, { type: 'text', autoComplete: 'name', placeholder: tx('nomePlaceholder'), maxLength: 120 })}
             </div>
-            {campo('vd-telefone', 'telemovel', t('pedidoVenda.telefone'), { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '910 000 000', maxLength: 40 })}
-            {campo('vd-email', 'email', t('pedidoVenda.email'), { type: 'email', autoComplete: 'email', placeholder: t('pedidoVenda.emailPlaceholder'), maxLength: 200 })}
-            {campo('vd-concelho', 'concelho', `${t('pedidoVenda.concelho')} *`, { type: 'text', autoComplete: 'address-level2', placeholder: t('pedidoVenda.concelhoPlaceholder'), required: true, maxLength: 80 })}
-            {campo('vd-freguesia', 'freguesia', t('pedidoVenda.freguesia'), { type: 'text', placeholder: t('pedidoVenda.freguesiaPlaceholder'), maxLength: 80 })}
-            {escolha('vd-tipo', 'escolha_imovel', t('pedidoVenda.tipoImovel'), TIPOS_IMOVEL)}
-            {escolha('vd-a-venda', 'ja_a_venda', t('pedidoVenda.aVenda'), A_VENDA)}
-            <div className="min-[651px]:col-span-2">{escolha('vd-quando', 'quando_vender', t('pedidoVenda.quando'), QUANDO)}</div>
-            <div className="flex flex-col gap-[7px] min-[651px]:col-span-2">
-              <label htmlFor="vd-mensagem" className={labelClass}>{t('pedidoVenda.mensagem')}</label>
-              <textarea id="vd-mensagem" name="mensagem" rows={3} value={formData.mensagem} onChange={handleChange} maxLength={1500}
-                placeholder={t('pedidoVenda.mensagemPlaceholder')} className={`${fieldClass} min-h-[84px] resize-y`} />
+
+            <fieldset className="sm:col-span-2">
+              <legend className="sr-only">{tx('contactoAjuda')}</legend>
+              <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+                {campo('vd-telefone', 'telemovel', tx('telefone'), erros.telemovel, !!erroContacto, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '910 000 000', maxLength: 40 })}
+                {campo('vd-email', 'email', tx('email'), erros.email, !!erroContacto, { type: 'email', autoComplete: 'email', placeholder: tx('emailPlaceholder'), maxLength: 200 })}
+              </div>
+              <p className={erroContacto ? erroClass : 'mt-1.5 text-[13px] leading-snug text-[#697a86]'}>
+                {erroContacto || tx('contactoAjuda')}
+              </p>
+            </fieldset>
+
+            {campo('vd-concelho', 'concelho', `${tx('concelho')} *`, erros.concelho, false, { type: 'text', autoComplete: 'address-level2', placeholder: tx('concelhoPlaceholder'), maxLength: 80 })}
+            {campo('vd-freguesia', 'freguesia', tx('freguesia'), undefined, false, { type: 'text', placeholder: tx('freguesiaPlaceholder'), maxLength: 80 })}
+
+            <fieldset className="sm:col-span-2" aria-describedby={erros.tipo ? 'vd-tipo-erro' : undefined}>
+              <legend className={labelClass}>{tx('tipoImovel')} *</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {TIPOS_IMOVEL.map(([valor, chave], i) => {
+                  const ativo = formData.escolha_imovel === valor;
+                  return (
+                    <label
+                      key={valor}
+                      className={`inline-flex min-h-[42px] cursor-pointer items-center rounded-full border px-4 text-[14px] font-medium transition-colors focus-within:ring-[3px] focus-within:ring-[#479fd0]/25 ${
+                        ativo
+                          ? 'border-[#0a2d49] bg-[#0a2d49] text-white'
+                          : `${erros.tipo ? 'border-[#d92d20]' : 'border-[#d8e0e5]'} bg-white text-[#243b4c] hover:border-[#0a2d49]`
+                      }`}
+                    >
+                      <input
+                        id={`vd-tipo-${i}`}
+                        type="radio"
+                        name="escolha_imovel"
+                        value={valor}
+                        checked={ativo}
+                        onChange={() => { setFormData(prev => ({ ...prev, escolha_imovel: valor })); limparErro('tipo'); }}
+                        className="sr-only"
+                      />
+                      {t(chave)}
+                    </label>
+                  );
+                })}
+              </div>
+              {erros.tipo && <p id="vd-tipo-erro" className={erroClass}>{erros.tipo}</p>}
+            </fieldset>
+
+            <div className="sm:col-span-2">
+              <label htmlFor="vd-mensagem" className={labelClass}>{tx('mensagem')}</label>
+              <textarea
+                id="vd-mensagem"
+                name="mensagem"
+                rows={2}
+                value={formData.mensagem}
+                onChange={handleChange}
+                maxLength={1500}
+                placeholder={tx('mensagemPlaceholder')}
+                className={`mt-2 ${fieldClass()} min-h-[76px] resize-y`}
+              />
             </div>
           </div>
 
-          <div className="mt-[18px] flex flex-col gap-3">
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input type="checkbox" checked={comprar} onChange={e => setComprar(e.target.checked)} className="mt-0.5 h-[15px] w-[15px] min-w-[15px] accent-[#0a2d49]" />
-              <span className="text-[12px] font-medium leading-[1.5] text-[#102535]">{t('pedidoVenda.comprar')}</span>
-            </label>
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input type="checkbox" required checked={autoriza} onChange={e => setAutoriza(e.target.checked)} className="mt-0.5 h-[15px] w-[15px] min-w-[15px] accent-[#0a2d49]" />
-              <span className="text-[11px] font-medium leading-[1.5] text-[#50626f]">{t('pedidoVenda.autorizaContacto')} *</span>
-            </label>
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input type="checkbox" checked={newsletter} onChange={e => setNewsletter(e.target.checked)} className="mt-0.5 h-[15px] w-[15px] min-w-[15px] accent-[#0a2d49]" />
-              <span className="text-[11px] font-medium leading-[1.5] text-[#50626f]">{t('pedidoVenda.newsletter')}</span>
-            </label>
-            <span className="block pt-1 text-[10.5px] leading-[1.7] min-[651px]:text-[9.5px] min-[651px]:leading-[1.65] text-[#87949c]">
-              {t('formulario.rgpdProtecao')} <Link to="/politica-privacidade" className="underline">{t('pedidoVenda.privacidade')}</Link>
-            </span>
+          <div className="mt-6 flex flex-col gap-3.5">
+            {caixa('vd-comprar', comprar, setComprar, tx('comprar'))}
+            {caixa('vd-autoriza', autoriza, v => { setAutoriza(v); if (v) limparErro('autoriza'); }, <>{tx('autorizaContacto')} *</>, erros.autoriza)}
+            {caixa('vd-newsletter', newsletter, setNewsletter, tx('newsletter'))}
+            <p className="text-[12px] leading-[1.6] text-[#697a86]">
+              {t('formulario.rgpdProtecao')}{' '}
+              <Link to="/politica-privacidade" className="font-medium text-[#243b4c] underline underline-offset-2">{t('pedidoVenda.privacidade')}</Link>
+            </p>
           </div>
 
-          <div className="mt-[18px] flex flex-col items-stretch gap-4 min-[651px]:flex-row min-[651px]:items-center min-[651px]:justify-between">
-            <div className="min-w-0 flex-1" aria-live="polite">
-              {submitStatus === 'success' && (
-                <p className="rounded-lg border border-green-300 bg-green-50 p-3 text-sm text-green-800">{t('pedidoVenda.sucesso')}</p>
-              )}
-              {submitStatus === 'error' && (
-                <p className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('formulario.erro')}</p>
-              )}
-              {submitStatus === 'contacto' && (
-                <p className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">{t('pedidoVenda.contactoObrigatorio')}</p>
-              )}
-            </div>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full min-[651px]:w-auto flex-none min-w-[166px] min-h-[52px] rounded-full bg-[#0a2d49] px-6 text-xs font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
-            >
-              {isSubmitting ? t('pedidoVenda.aEnviar') : t('pedidoVenda.enviar')}
-            </button>
-          </div>
-        </form>
-      </div>
-    </section>
+          {submitStatus === 'error' && (
+            <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="alert">{t('pedidoVenda.erroEnvio')}</p>
+          )}
+          {submitStatus === 'previa' && (
+            <p className="mt-4 rounded-lg border border-[#e8c36a] bg-[#fff4d6] p-3 text-sm text-[#5c4300]" role="status">
+              Pré-visualização: o formulário está bem preenchido, mas o pedido não foi enviado.
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="mt-6 min-h-[52px] w-full rounded-full bg-[#0a2d49] px-6 text-[15px] font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+          >
+            {isSubmitting ? t('pedidoVenda.aEnviar') : tx('enviar')}
+          </button>
+          <p className="mt-3 text-center text-[13px] leading-snug text-[#50626f]">{tx('depoisEnvio')}</p>
+        </>
+      )}
+    </form>
   );
 };
 

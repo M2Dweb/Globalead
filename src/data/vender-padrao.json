@@ -1,0 +1,25 @@
+{
+  "_nota": "Página /vender: o que não é texto (pessoas da Equipa, vídeos, testemunhos, contactos, partilha). Os textos de origem estão nas traduções (paginaVender, pedidoVenda). Tudo isto se pode mudar no painel do site (Página Vender); aqui fica só o ponto de partida.",
+  "equipa": {
+    "pessoas": [
+      { "id": "3d3c8c03-b6a9-4da3-861d-b89942a5a5b0", "chave": "carlos" },
+      { "id": "4ec404cb-d029-45c1-96c1-21ad35fffb88", "chave": "miguel" }
+    ]
+  },
+  "videos": { "refs": ["GL-014", "GL-013", "GL-012"] },
+  "testemunhos": {
+    "googleNota": "5,0",
+    "googleLigacao": "https://maps.google.com/?cid=18374502860305258894",
+    "itens": [
+      { "id": "francisco", "nome": "Francisco Gonçalves", "foto": "/testemonials/francisco-gonçalves.jpg", "plataforma": "Facebook", "chave": "francisco", "excerto": "excertoFrancisco" },
+      { "id": "ana", "nome": "Ana Fernandes", "foto": "/testemonials/Ana.jpg", "plataforma": "Facebook", "chave": "ana", "excerto": "excertoAna" }
+    ]
+  },
+  "final": {
+    "telefone": "910 647 620",
+    "whatsapp": "351910647620",
+    "morada": "Rua Dom Pedro V, 1070, 4785-308 Trofa",
+    "direcoesUrl": "https://www.google.com/maps/dir/?api=1&destination=Rua%20Dom%20Pedro%20V%201070%2C%204785-308%20Trofa"
+  },
+  "partilha": { "imagem": "https://globalead.pt/fotos/vender-partilha.jpg" }
+}

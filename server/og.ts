@@ -42,6 +42,8 @@ const HTML_LANG: Record<Lang, string> = { pt: 'pt-PT', en: 'en' };
 interface Meta {
   title: string;
   description: string;
+  /** Imagem própria da página (por omissão, o logótipo) */
+  image?: string;
 }
 
 const PAGE_META: Record<string, Meta> = {
@@ -85,9 +87,10 @@ const PAGE_META: Record<string, Meta> = {
       'Carlos Gonçalves, consultor da Globalead Portugal com mais de 10 anos de experiência na compra, venda e crédito de imóveis.',
   },
   '/vender': {
-    title: 'Quanto vale a sua casa? | Globalead Portugal',
+    title: 'Vender a sua casa | Globalead Portugal',
     description:
-      'Peça um estudo de mercado do seu imóvel à Globalead Portugal. Deixe os seus contactos e entramos em contacto consigo.',
+      'Conhecemos a sua situação, preparamos a estratégia para apresentar a sua casa ao mercado e acompanhamos a venda até à escritura. Peça um estudo de mercado.',
+    image: `${SITE_URL}/fotos/vender-partilha.jpg`,
   },
   '/contactos': {
     title: 'Contactos | Globalead Portugal',
@@ -317,6 +320,41 @@ async function blogPage(env: Env, ref: string, lang: Lang, prefixo: string): Pro
   );
 }
 
+// /vender: o «o» (QR code) e o «r» (recomendação) ficam também no endereço da pré-visualização (og:url), para o Facebook e o
+// LinkedIn abrirem o link com a origem. Só letras, números e hífen, como no formulário.
+function origemDoLink(url: URL): string {
+  const q = new URLSearchParams();
+  for (const k of ['o', 'r']) {
+    const v = (url.searchParams.get(k) || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+    if (v) q.set(k, v);
+  }
+  const t = q.toString();
+  return t ? `?${t}` : '';
+}
+
+/**
+ * /vender: o título, a descrição e a imagem da partilha podem ser mudados no painel do site (separador «Página Vender»,
+ * tabela site_paginas). Em inglês só contam os textos em inglês (sem eles ficam os de PAGE_META_EN); a imagem é a mesma.
+ */
+async function partilhaVender(env: Env, lang: Lang): Promise<Partial<Meta> | null> {
+  const row = await fetchRow(env, 'site_paginas', 'id=eq.vender', 'conteudo');
+  if (!row) return null;
+  const ler = (o: unknown, k: string) => {
+    const v = o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined;
+    return typeof v === 'string' ? v.trim() : '';
+  };
+  const pt = ((row.conteudo as Record<string, unknown> | null) || {}).partilha;
+  const traducoes = (row.translations as Record<string, Record<string, unknown> | undefined> | null) || {};
+  const en = (traducoes.en || {}).partilha;
+  const textos = lang === 'en' ? en : pt;
+  const out: Partial<Meta> = {};
+  if (ler(textos, 'titulo')) out.title = ler(textos, 'titulo');
+  if (ler(textos, 'descricao')) out.description = ler(textos, 'descricao');
+  const imagem = ler(en, 'imagem') || ler(pt, 'imagem');
+  if (imagem) out.image = imagem;
+  return out;
+}
+
 /**
  * Página para o crawler, ou null para o pedido seguir para a SPA (pessoas,
  * Googlebot, páginas sem pré-visualização própria ou erro a ler o Supabase).
@@ -350,11 +388,14 @@ export async function ogResponse(request: Request, env: Env): Promise<Response |
   const meta = (lang === 'en' ? PAGE_META_EN[path] : undefined) || PAGE_META[path];
   if (!meta) return null;
 
+  const doPainel = path === '/vender' ? await partilhaVender(env, lang).catch(() => null) : null;
+
   return htmlResponse(
     buildHtml({
       ...meta,
-      image: DEFAULT_IMAGE,
-      url: path === '/' ? `${SITE_URL}${prefixo}/` : `${SITE_URL}${prefixo}${path}`,
+      ...(doPainel || {}),
+      image: doPainel?.image || meta.image || DEFAULT_IMAGE,
+      url: path === '/' ? `${SITE_URL}${prefixo}/` : `${SITE_URL}${prefixo}${path}${path === '/vender' ? origemDoLink(url) : ''}`,
       type: 'website',
       lang,
       link: 'Continuar para globalead.pt',
