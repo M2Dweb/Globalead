@@ -25,6 +25,9 @@ const DIRECOES_ESCRITORIO =
 // Sem aria-label no link: o nome acessível tem de incluir a morada visível
 // (leitores de ecrã e controlo por voz, WCAG 2.5.3); a frase das direções
 // vai a seguir, só para leitores de ecrã.
+// Tamanho da letra por largura de ecrã para a morada ficar mais ou menos da
+// largura do logótipo por cima (pedido do Carlos, 02/12): 256 px no telemóvel,
+// ~213 px entre 768 e 1023 px, ~300 px até 1279 px e 320 px daí para cima.
 const MoradaEscritorio: React.FC<{ direcoes: string }> = ({ direcoes }) => (
   <a
     href={DIRECOES_ESCRITORIO}
@@ -32,9 +35,9 @@ const MoradaEscritorio: React.FC<{ direcoes: string }> = ({ direcoes }) => (
     rel="noopener noreferrer"
     className="flex items-start justify-center gap-2 text-gray-300 hover:text-[#79b2e9]"
   >
-    <MapPin className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
-    <address className="not-italic text-sm leading-6 text-left">
-      Rua Dom Pedro V, 1070
+    <MapPin className="h-5 w-5 lg:h-6 lg:w-6 shrink-0 mt-0.5" aria-hidden="true" />
+    <address className="not-italic text-left text-base leading-7 md:text-sm md:leading-6 lg:text-lg lg:leading-7 xl:text-xl xl:leading-8">
+      Rua Dom Pedro V, 1070, Sala 1
       <br />
       4785-308 Trofa
     </address>
