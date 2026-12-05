@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Instagram, Linkedin, MapPin } from 'lucide-react';
+import { Facebook, Instagram, Linkedin } from 'lucide-react';
 import {
   FaTiktok,
   FaYoutube,
@@ -17,32 +17,63 @@ type BlogPost = {
   ref?: string;
 };
 
-// Morada do escritório (a mesma do bloco do mapa na página Contactos,
-// OfficeLocation.tsx). Abre as direções no Google Maps.
-const DIRECOES_ESCRITORIO =
-  'https://www.google.com/maps/dir/?api=1&destination=Rua%20Dom%20Pedro%20V%201070%2C%204785-308%20Trofa';
+// Bloco «Visite-nos» com a morada do escritório (código do Carlos, 03/12; a
+// mesma morada do bloco do mapa na página Contactos, OfficeLocation.tsx).
+// O link abre a ficha da Globalead Portugal no Google Maps.
+const MAPA_ESCRITORIO =
+  'https://www.google.com/maps/place//data=!4m2!3m1!1s0xa1b6c6e5df17ee57:0xfeff58ffc8e4d98e';
 
-// Sem aria-label no link: o nome acessível tem de incluir a morada visível
-// (leitores de ecrã e controlo por voz, WCAG 2.5.3); a frase das direções
-// vai a seguir, só para leitores de ecrã.
-// Tamanho da letra por largura de ecrã para a morada ficar mais ou menos da
-// largura do logótipo por cima (pedido do Carlos, 02/12): 256 px no telemóvel,
-// ~213 px entre 768 e 1023 px, ~300 px até 1279 px e 320 px daí para cima.
-const MoradaEscritorio: React.FC<{ direcoes: string }> = ({ direcoes }) => (
-  <a
-    href={DIRECOES_ESCRITORIO}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="flex items-start justify-center gap-2 text-gray-300 hover:text-[#79b2e9]"
-  >
-    <MapPin className="h-5 w-5 lg:h-6 lg:w-6 shrink-0 mt-0.5" aria-hidden="true" />
-    <address className="not-italic text-left text-base leading-7 md:text-sm md:leading-6 lg:text-lg lg:leading-7 xl:text-xl xl:leading-8">
-      Rua Dom Pedro V, 1070, Sala 1
-      <br />
-      4785-308 Trofa
-    </address>
-    <span className="sr-only"> — {direcoes}</span>
-  </a>
+// Sem aria-label no link: o nome acessível tem de começar pelo texto visível
+// «Ver no mapa» (controlo por voz, WCAG 2.5.3); o resto da frase vai a seguir,
+// só para leitores de ecrã.
+// Largura: a do logótipo por cima (256 px no telemóvel, até 320 px no
+// computador), como a morada que estava aqui antes (pedido do Carlos, 02/12).
+// Entre 768 e 1023 px a coluna só tem ~213 px: ícone e letra mais pequenos
+// para «Sala 1» não passar para outra linha.
+const VisiteNos: React.FC<{ titulo: string; verNoMapa: string; verNoMapaSr: string }> = ({
+  titulo,
+  verNoMapa,
+  verNoMapaSr,
+}) => (
+  <div className="flex w-64 md:w-full md:max-w-xs items-start gap-3 md:gap-2 lg:gap-4 text-left">
+    <div
+      className="flex h-10 w-10 md:h-8 md:w-8 lg:h-12 lg:w-12 shrink-0 items-center justify-center rounded-full border border-[#79b2e9]/40 bg-[#79b2e9]/10 text-[#79b2e9]"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5 md:h-4 md:w-4 lg:h-6 lg:w-6">
+        <path
+          d="M12 21C12 21 19 15.3 19 9.5C19 5.36 15.87 2 12 2C8.13 2 5 5.36 5 9.5C5 15.3 12 21 12 21Z"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+      </svg>
+    </div>
+    <div className="min-w-0">
+      <p className="text-xs lg:text-sm font-semibold uppercase tracking-[0.15em] text-[#79b2e9]">
+        {titulo}
+      </p>
+      <address className="mt-1 not-italic text-sm leading-6 md:text-xs md:leading-5 lg:text-base lg:leading-7 xl:text-lg text-gray-300">
+        Rua Dom Pedro V, 1070, Sala 1
+        <br />
+        4785-308 Trofa, Portugal
+      </address>
+      <a
+        href={MAPA_ESCRITORIO}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group mt-2 inline-flex items-center gap-1.5 text-sm lg:text-base font-semibold text-white hover:text-[#79b2e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79b2e9] rounded-sm"
+      >
+        {verNoMapa}
+        <span aria-hidden="true" className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none">
+          →
+        </span>
+        <span className="sr-only"> — {verNoMapaSr}</span>
+      </a>
+    </div>
+  </div>
 );
 
 const Footer: React.FC = () => {
@@ -160,7 +191,11 @@ const Footer: React.FC = () => {
               </a>
             </div>
 
-            <MoradaEscritorio direcoes={t('contactos.escritorio.direcoesAria')} />
+            <VisiteNos
+              titulo={t('footer.visiteNos')}
+              verNoMapa={t('footer.verNoMapa')}
+              verNoMapaSr={t('footer.verNoMapaSr')}
+            />
           </div>
 
           {/* Últimas notícias - CENTRALIZADO VERTICALMENTE */}
@@ -280,7 +315,11 @@ const Footer: React.FC = () => {
               </a>
             </div>
 
-            <MoradaEscritorio direcoes={t('contactos.escritorio.direcoesAria')} />
+            <VisiteNos
+              titulo={t('footer.visiteNos')}
+              verNoMapa={t('footer.verNoMapa')}
+              verNoMapaSr={t('footer.verNoMapaSr')}
+            />
           </div>
         </div>
 

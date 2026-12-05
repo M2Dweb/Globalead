@@ -48,7 +48,7 @@ const OfficeLocation: React.FC = () => {
             <span className="gl-office-type">{t('contactos.escritorio.tipo')}</span>
             <h3>Globalead Portugal</h3>
             <address>
-              Rua Dom Pedro V, 1070<br />
+              Rua Dom Pedro V, 1070, Sala 1<br />
               4785-308 Trofa
             </address>
 

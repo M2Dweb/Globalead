@@ -15,6 +15,9 @@
     "verEm": "Ver esta página em {{idioma}}"
   },
   "footer": {
+    "visiteNos": "Visite-nos",
+    "verNoMapa": "Ver no mapa",
+    "verNoMapaSr": "localização da Globalead Portugal no Google Maps (abre num novo separador)",
     "ultimasNoticias": "Últimas Notícias",
     "aCarregar": "A carregar...",
     "newsletterTitulo": "Receba as últimas novidades",
