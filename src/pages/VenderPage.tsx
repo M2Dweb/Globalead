@@ -1,9 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BarChart3, Camera, Check, ChevronDown, Handshake, MapPin, Phone, Share2, Star } from 'lucide-react';
+import {
+  BarChart3, CalendarCheck, Camera, Check, ChevronDown, FileText, Handshake, Home, KeyRound, MapPin, Megaphone, MessageCircle,
+  PaintRoller, Phone, Scale, Search, Share2, ShieldCheck, Star, TrendingUp, Users, type LucideIcon
+} from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
+import LoadingSpinner from '../components/LoadingSpinner';
+import SEOHead from '../components/SEOHead';
 import VenderForm from '../components/VenderForm';
 import VideoPortfolioCarousel from '../components/VideoPortfolioCarousel';
+import { DEFAULT_LANG, LANGUAGES, pathForLang, type Lang } from '../i18n/languages';
 import { supabase } from '../lib/supabase';
 import { imageUrl, onImageCdnError } from '../lib/imageUrl';
 import { getTranslated, type TranslatableRow } from '../lib/translations';
@@ -14,11 +20,16 @@ import { ligacaoTelefone, ligacaoWhatsapp, useConteudoVender, type TestemunhoVen
 // a origem fica guardada na visita e segue com o formulário.
 // Ordem: 1. abertura · 2. como trabalhamos · 3. vídeos (o componente da página Imóveis) · 4. testemunhos (e a equipa, quando a
 // abertura tem fotografia) · 5. principais dúvidas · 6. convite final e formulário.
-// TODO O CONTEÚDO É EDITÁVEL no painel do site (separador «Página Vender»): ver src/lib/paginaVender.ts.
+// TODO O CONTEÚDO É EDITÁVEL no CRM (Site globalead.pt › Vender; «Guardar e publicar»): ver src/lib/paginaVender.ts.
 //   Abertura sem fotografia: os retratos da Equipa (fotografia, nome e função vêm da tabela da equipa).
 //   Abertura com fotografia: a fotografia à direita; a equipa passa para o bloco dos testemunhos, sem repetir fotografias.
 
-const ICONES_TEMAS = [BarChart3, Camera, Share2, Handshake];
+// os ícones que se podem escolher para os temas (os mesmos nomes do editor do CRM); um nome desconhecido fica com o primeiro
+const ICONES: Record<string, LucideIcon> = {
+  'bar-chart-3': BarChart3, camera: Camera, 'share-2': Share2, handshake: Handshake, home: Home, 'key-round': KeyRound,
+  'file-text': FileText, scale: Scale, users: Users, search: Search, megaphone: Megaphone, 'shield-check': ShieldCheck,
+  'calendar-check': CalendarCheck, 'paint-roller': PaintRoller, 'trending-up': TrendingUp, 'message-circle': MessageCircle
+};
 
 interface Membro extends TranslatableRow {
   id: string;
@@ -64,10 +75,11 @@ const Testemunho: React.FC<{ x: TestemunhoVender; lerTudo: string; lerMenos: str
 
 const VenderPage: React.FC = () => {
   const { i18n } = useTranslation();
-  const { c, versao, previsualizacao } = useConteudoVender();
+  const { c, versao, pronto } = useConteudoVender();
+  const lingua: Lang = (LANGUAGES as readonly string[]).includes(i18n.language) ? (i18n.language as Lang) : DEFAULT_LANG;
   const [membros, setMembros] = useState<Membro[]>([]);
 
-  // As pessoas escolhidas no painel (pela ordem do painel); fotografia, nome e função vêm da Equipa
+  // As pessoas escolhidas no CRM (pela ordem do CRM); fotografia, nome e função vêm da Equipa
   const idsPessoas = c.equipa.pessoas.map(p => p.id).join(',');
   useEffect(() => {
     const ids = idsPessoas.split(',').filter(Boolean);
@@ -92,15 +104,25 @@ const VenderPage: React.FC = () => {
     return i > 0 ? [c.como.incluido.slice(0, i + 1), c.como.incluido.slice(i + 2)] : ['', c.como.incluido];
   })();
 
+  // à espera da versão publicada no CRM (no máximo 3 s): nunca aparece um texto antigo por um instante
+  if (!pronto) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white pt-[72px]">
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white pt-[72px]">{/* o espaço do cabeçalho fixo (como na página Sobre) */}
-
-      {/* Pré-visualização aberta pelo painel: o que está no editor, ainda não publicado */}
-      {previsualizacao && (
-        <div role="status" className="sticky top-[72px] z-40 bg-[#fff4d6] px-4 py-2.5 text-center text-sm font-medium text-[#5c4300] shadow-sm">
-          Pré-visualização: estas alterações ainda não estão publicadas. O formulário não envia pedidos. Feche esta janela para voltar ao editor.
-        </div>
-      )}
+      {/* O título e a descrição no Google e nas partilhas (CRM, secção 9); por cima dos de origem, que o App.tsx põe */}
+      <SEOHead
+        title={c.partilha.titulo}
+        description={c.partilha.descricao}
+        image={c.partilha.imagem || undefined}
+        url={`https://globalead.pt${pathForLang(lingua, '/vender')}`}
+        lang={lingua}
+      />
 
       {/* 1. Abertura: a nossa abordagem à venda e quem acompanha (sem formulário) */}
       <section className="relative overflow-hidden bg-[#0d2233] text-white lg:flex lg:min-h-[600px] lg:items-center" aria-labelledby="vender-titulo">
@@ -121,7 +143,7 @@ const VenderPage: React.FC = () => {
         </div>
 
         {comFoto ? (
-          // Fotografia escolhida no painel: à direita no computador, por baixo do texto no telemóvel; a legenda (opcional) por cima
+          // Fotografia escolhida no CRM: à direita no computador, por baixo do texto no telemóvel; a legenda (opcional) por cima
           <figure className="relative lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
             <img src={c.abertura.foto} alt={c.abertura.fotoAlt} className="aspect-[4/3] w-full object-cover sm:aspect-[16/9] lg:aspect-auto lg:h-full" />
             {c.abertura.legenda && (
@@ -166,8 +188,8 @@ const VenderPage: React.FC = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 id="vender-como" className={tituloSeccao}>{c.como.titulo}</h2>
           <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
-            {c.como.temas.map((tema, i) => {
-              const Icone = ICONES_TEMAS[i % ICONES_TEMAS.length] || BarChart3;
+            {c.como.temas.map(tema => {
+              const Icone = ICONES[tema.icone] || BarChart3;
               return (
                 <div key={tema.id} className="flex items-start gap-5 rounded-xl bg-gray-50 p-6">
                   <Icone className="h-10 w-10 flex-none text-[#79b2e9]" aria-hidden="true" />
@@ -191,7 +213,7 @@ const VenderPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Exemplos reais em vídeo (o componente da página Imóveis, com os anúncios escolhidos no painel) */}
+      {/* 3. Exemplos reais em vídeo (o componente da página Imóveis, com os anúncios escolhidos no CRM) */}
       {c.videos.refs.length > 0 && (
         <VideoPortfolioCarousel refs={c.videos.refs} etiqueta={c.videos.etiqueta} titulo={c.videos.titulo} intro={c.videos.intro} compacto />
       )}
@@ -271,7 +293,7 @@ const VenderPage: React.FC = () => {
             <p className="mt-5 max-w-xl whitespace-pre-line text-base leading-relaxed text-white/75 md:text-lg">{c.final.texto}</p>
           </div>
           <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <VenderForm textos={c.formulario} versao={versao} previsualizacao={previsualizacao} />
+            <VenderForm textos={c.formulario} versao={versao} />
           </div>
           <div className="lg:col-start-1 lg:row-start-2 lg:self-end">
             <div className="border-t border-white/15 pt-7 text-[15px] text-white/80">
@@ -289,7 +311,7 @@ const VenderPage: React.FC = () => {
                   <li>
                     <a href={ligacaoWhatsapp(c.final.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 hover:text-white">
                       <FaWhatsapp className="h-4 w-4 text-[#83c9ed]" aria-hidden="true" />
-                      WhatsApp
+                      {c.final.whatsappTexto || 'WhatsApp'}
                     </a>
                   </li>
                 )}

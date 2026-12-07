@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { sendEmail, FormData } from '../utils/emailService';
 import { trackEvent } from './Analytics';
-import type { CampoFormulario } from '../lib/paginaVender';
+import { chaveFormulario, type CampoFormulario } from '../lib/paginaVender';
 
 // Formulário curto dos proprietários (página /vender, no fim): pedido de estudo de mercado. Entra no CRM como pedido de venda (Vendedores).
 // A origem vai escondida no próprio link:  ?o=escritorio|montra|cartoes|folhetos|placas (QR codes)   ?r=<código> (recomendação)
@@ -17,13 +17,13 @@ const NEWSLETTER_VERSAO = 'vender-2026-11-27';
 
 export const ID_FORMULARIO = 'pedido-estudo';
 
-// valor guardado (em português, igual nos dois idiomas) -> chave de tradução
-const TIPOS_IMOVEL: [string, string][] = [
-  ['Apartamento', 'formulario.apartamento'],
-  ['Moradia', 'formulario.moradia'],
-  ['Terreno', 'formulario.terreno'],
-  ['Prédio', 'formulario.predio'],
-  ['Outros', 'imoveis.contacto.outro']
+// valor guardado no CRM (em português, igual nos dois idiomas; nunca muda) -> o texto que aparece (editável no CRM)
+const TIPOS_IMOVEL: [string, CampoFormulario][] = [
+  ['Apartamento', 'tipoApartamento'],
+  ['Moradia', 'tipoMoradia'],
+  ['Terreno', 'tipoTerreno'],
+  ['Prédio', 'tipoPredio'],
+  ['Outros', 'tipoOutros']
 ];
 const CHAVE_LINK = 'globalead_vender_link';
 const limpo = (v: string | null) => (v ?? '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
@@ -71,14 +71,14 @@ const fieldClass = (erro?: boolean) =>
   (erro ? 'border-[#d92d20] focus:border-[#d92d20] focus:ring-[#d92d20]/15' : 'border-[#d8e0e5] focus:border-[#479fd0] focus:ring-[#479fd0]/[0.12]');
 const erroClass = 'mt-1.5 text-[13px] leading-snug text-[#b42318]';
 
-// Os textos do formulário vêm do painel (separador «Página Vender»); o que faltar usa as traduções (pedidoVenda.*).
-// Só os textos: os campos, os tipos de imóvel, o que é obrigatório, as validações, as mensagens de erro e o que vai para o CRM
-// ficam aqui no código. Na pré-visualização do painel o formulário valida, mas não envia.
-type VenderFormProps = { textos?: Partial<Record<CampoFormulario, string>>; versao?: string; previsualizacao?: boolean };
+// Os textos do formulário vêm do CRM (Site globalead.pt › Vender, secção 8); um texto vazio usa a tradução de origem.
+// Só os textos: os campos, os tipos de imóvel (o valor que vai para o CRM), o que é obrigatório, as validações e o que vai
+// para o CRM ficam aqui no código.
+type VenderFormProps = { textos?: Partial<Record<CampoFormulario, string>>; versao?: string };
 
-const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, previsualizacao = false }) => {
+const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
   const { t, i18n } = useTranslation();
-  const tx = (k: CampoFormulario) => (textos?.[k] || '').trim() || t(`pedidoVenda.${k}`);
+  const tx = (k: CampoFormulario) => (textos?.[k] || '').trim() || t(chaveFormulario(k));
   const [formData, setFormData] = useState<FormData>(VAZIO);
   const [comprar, setComprar] = useState(false);
   const [autoriza, setAutoriza] = useState(false);
@@ -86,7 +86,7 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, previsualizacao
   const [link, setLink] = useState({ o: '', r: '' });
   const [erros, setErros] = useState<Erros>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error' | 'previa'>('idle');
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const sucessoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setLink(lerLink()); }, []);
@@ -113,13 +113,13 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, previsualizacao
     const e: Erros = {};
     const tel = String(formData.telemovel || '').trim();
     const mail = String(formData.email || '').trim();
-    if (!String(formData.nome || '').trim()) e.nome = t('pedidoVenda.erros.nome');
-    if (!tel && !mail) e.contacto = t('pedidoVenda.erros.contacto');
-    if (tel && tel.replace(/\D/g, '').length < 9) e.telemovel = t('pedidoVenda.erros.telefone');
-    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) e.email = t('pedidoVenda.erros.email');
-    if (!String(formData.concelho || '').trim()) e.concelho = t('pedidoVenda.erros.concelho');
-    if (!formData.escolha_imovel) e.tipo = t('pedidoVenda.erros.tipo');
-    if (!autoriza) e.autoriza = t('pedidoVenda.erros.autoriza');
+    if (!String(formData.nome || '').trim()) e.nome = tx('erroNome');
+    if (!tel && !mail) e.contacto = tx('erroContacto');
+    if (tel && tel.replace(/\D/g, '').length < 9) e.telemovel = tx('erroTelefone');
+    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) e.email = tx('erroEmail');
+    if (!String(formData.concelho || '').trim()) e.concelho = tx('erroConcelho');
+    if (!formData.escolha_imovel) e.tipo = tx('erroTipo');
+    if (!autoriza) e.autoriza = tx('erroAutoriza');
     return e;
   };
 
@@ -132,15 +132,10 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, previsualizacao
       document.getElementById(primeiro[1])?.focus();
       return;
     }
-    // Pré-visualização do painel: as validações correm, mas nada é enviado (nem ao CRM, nem por email)
-    if (previsualizacao) {
-      setSubmitStatus('previa');
-      return;
-    }
     setIsSubmitting(true);
     setSubmitStatus('idle');
-    // A versão dos textos que a pessoa viu (data e hora da publicação no painel) e o idioma: com ela e com os textos das
-    // autorizações, o pedido guarda a prova exata do que foi aceite, mesmo que os textos mudem depois no painel
+    // A versão dos textos que a pessoa viu (a versão do CRM publicada) e o idioma: com ela e com os textos das autorizações,
+    // o pedido guarda a prova exata do que foi aceite, mesmo que os textos mudem depois no CRM
     const versaoTextos = `${versao || NEWSLETTER_VERSAO} (${i18n.language || 'pt'})`;
     try {
       const success = await sendEmail({
@@ -228,7 +223,7 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, previsualizacao
           <h3 className="mt-5 text-xl font-bold text-[#0a2d49]">{tx('sucessoTitulo')}</h3>
           <p className="mt-2 max-w-[420px] text-[15px] leading-relaxed text-[#50626f]">{tx('sucesso')}</p>
           <button type="button" onClick={() => setSubmitStatus('idle')} className="mt-6 text-sm font-semibold text-[#0a2d49] underline underline-offset-4">
-            {t('pedidoVenda.outroPedido')}
+            {tx('outroPedido')}
           </button>
         </div>
       ) : (
@@ -280,7 +275,7 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, previsualizacao
                         onChange={() => { setFormData(prev => ({ ...prev, escolha_imovel: valor })); limparErro('tipo'); }}
                         className="sr-only"
                       />
-                      {t(chave)}
+                      {tx(chave)}
                     </label>
                   );
                 })}
@@ -308,18 +303,13 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, previsualizacao
             {caixa('vd-autoriza', autoriza, v => { setAutoriza(v); if (v) limparErro('autoriza'); }, <>{tx('autorizaContacto')} *</>, erros.autoriza)}
             {caixa('vd-newsletter', newsletter, setNewsletter, tx('newsletter'))}
             <p className="text-[12px] leading-[1.6] text-[#697a86]">
-              {t('formulario.rgpdProtecao')}{' '}
-              <Link to="/politica-privacidade" className="font-medium text-[#243b4c] underline underline-offset-2">{t('pedidoVenda.privacidade')}</Link>
+              {tx('rgpd')}{' '}
+              <Link to="/politica-privacidade" className="font-medium text-[#243b4c] underline underline-offset-2">{tx('privacidade')}</Link>
             </p>
           </div>
 
           {submitStatus === 'error' && (
-            <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="alert">{t('pedidoVenda.erroEnvio')}</p>
-          )}
-          {submitStatus === 'previa' && (
-            <p className="mt-4 rounded-lg border border-[#e8c36a] bg-[#fff4d6] p-3 text-sm text-[#5c4300]" role="status">
-              Pré-visualização: o formulário está bem preenchido, mas o pedido não foi enviado.
-            </p>
+            <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="alert">{tx('erroEnvio')}</p>
           )}
 
           <button
@@ -327,7 +317,7 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, previsualizacao
             disabled={isSubmitting}
             className="mt-6 min-h-[52px] w-full rounded-full bg-[#0a2d49] px-6 text-[15px] font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
           >
-            {isSubmitting ? t('pedidoVenda.aEnviar') : tx('enviar')}
+            {isSubmitting ? tx('aEnviar') : tx('enviar')}
           </button>
           <p className="mt-3 text-center text-[13px] leading-snug text-[#50626f]">{tx('depoisEnvio')}</p>
         </>

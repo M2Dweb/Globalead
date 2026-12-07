@@ -1,5 +1,5 @@
 {
-  "_nota": "Página /vender: o que não é texto (pessoas da Equipa, vídeos, testemunhos, contactos, partilha). Os textos de origem estão nas traduções (paginaVender, pedidoVenda). Tudo isto se pode mudar no painel do site (Página Vender); aqui fica só o ponto de partida.",
+  "_nota": "Página /vender: o que não é texto (pessoas da Equipa, vídeos, testemunhos, contactos, partilha). Os textos de origem estão nas traduções (paginaVender, pedidoVenda, …). Tudo isto se pode mudar no CRM (Site globalead.pt › Vender); aqui fica só o ponto de partida.",
   "equipa": {
     "pessoas": [
       { "id": "3d3c8c03-b6a9-4da3-861d-b89942a5a5b0", "chave": "carlos" },
@@ -11,8 +11,8 @@
     "googleNota": "5,0",
     "googleLigacao": "https://maps.google.com/?cid=18374502860305258894",
     "itens": [
-      { "id": "francisco", "nome": "Francisco Gonçalves", "foto": "/testemonials/francisco-gonçalves.jpg", "plataforma": "Facebook", "chave": "francisco", "excerto": "excertoFrancisco" },
-      { "id": "ana", "nome": "Ana Fernandes", "foto": "/testemonials/Ana.jpg", "plataforma": "Facebook", "chave": "ana", "excerto": "excertoAna" }
+      { "id": "francisco", "nome": "Francisco Gonçalves", "foto": "https://globalead.pt/testemonials/francisco-gonçalves.jpg", "plataforma": "Facebook", "chave": "francisco", "excerto": "excertoFrancisco" },
+      { "id": "ana", "nome": "Ana Fernandes", "foto": "https://globalead.pt/testemonials/Ana.jpg", "plataforma": "Facebook", "chave": "ana", "excerto": "excertoAna" }
     ]
   },
   "final": {
