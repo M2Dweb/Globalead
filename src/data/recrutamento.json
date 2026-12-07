@@ -1,0 +1,226 @@
+{
+  "abertura": {
+    "etiqueta": "Recrutamento",
+    "titulo": "Construa a sua carreira no imobiliário connosco.",
+    "texto": "Procuramos pessoas com vontade de aprender, crescer e acompanhar cada cliente de forma próxima e genuína. Não somos uma imobiliária tradicional. Somos uma equipa jovem, com ideias próprias, vontade de fazer diferente e determinação para melhorar todos os dias.",
+    "botao": "",
+    "botao2": "",
+    "imagem": {
+      "url": "https://media.globalead.pt/equipa/recrutamento/1796496558411.jpg",
+      "alt": "",
+      "pc": {
+        "x": 8,
+        "y": 63
+      },
+      "tm": {
+        "x": 50,
+        "y": 50
+      }
+    }
+  },
+  "porque": {
+    "titulo": "Porquê a Globalead Portugal?",
+    "texto": "Na Globalead, o consultor conta com uma equipa e ferramentas que o ajudam a focar-se nos clientes e no crescimento da sua atividade.",
+    "cartoes": [
+      {
+        "icone": "graduation-cap",
+        "titulo": "Formação e acompanhamento",
+        "texto": "Formação inicial sobre os processos da Globalead, utilização do CRM, prospeção, angariação, qualificação de clientes, visitas, negociação e documentação. Nas primeiras etapas, o consultor conta com acompanhamento prático para aplicar os conhecimentos no dia a dia."
+      },
+      {
+        "icone": "target",
+        "titulo": "Oportunidades geradas pela marca",
+        "texto": "As oportunidades geradas pelo site, pelas campanhas e pelos restantes canais digitais são distribuídas de acordo com a localização, a disponibilidade, a carga de trabalho e o enquadramento de cada consultor. Cada contacto fica registado no CRM para acompanhamento, sem garantia de uma quantidade mínima de oportunidades."
+      },
+      {
+        "icone": "camera",
+        "titulo": "Marketing e apresentação dos imóveis",
+        "texto": "Design, fotografia, vídeo, drone convencional e FPV, campanhas digitais e conteúdos para redes sociais, com produção própria adaptada a cada imóvel e a cada consultor, para desenvolver uma marca pessoal forte, coerente e direcionada para o público certo."
+      },
+      {
+        "icone": "layout-dashboard",
+        "titulo": "CRM e ferramentas de organização",
+        "texto": "Um CRM próprio, desenvolvido à medida da Globalead, que reúne clientes, imóveis, visitas, tarefas e histórico de contactos num só lugar. Ajuda a organizar o dia, acompanhar cada oportunidade e garantir que nenhum seguimento fica esquecido."
+      },
+      {
+        "icone": "scale",
+        "titulo": "Apoio jurídico, documental e de crédito",
+        "texto": "Apoio jurídico, documental e de crédito em todas as etapas, desde a análise inicial até à escritura. Uma equipa especializada ajuda a esclarecer dúvidas, preparar a documentação e antecipar possíveis dificuldades, para que cada negócio avance com maior segurança."
+      },
+      {
+        "icone": "handshake",
+        "titulo": "Condições claras desde o início",
+        "texto": "O modelo de colaboração, a remuneração e as condições da atividade são explicados com transparência desde a primeira conversa. Antes de avançar, sabe exatamente o que pode esperar da Globalead e quais serão as suas responsabilidades enquanto consultor."
+      }
+    ]
+  },
+  "funcao": {
+    "etiqueta": "Oportunidade em aberto",
+    "titulo": "Estamos a recrutar consultores imobiliários.",
+    "texto": "Procuramos pessoas responsáveis, comunicativas e com energia para aprender e crescer no setor imobiliário. Não exigimos experiência, valorizamos sobretudo a atitude, o compromisso e a vontade de fazer acontecer.",
+    "regiao": "",
+    "perfis": [
+      {
+        "titulo": "Já tenho experiência",
+        "texto": "Para profissionais com experiência que procuram melhores condições para desenvolver a sua atividade, com mais organização, ferramentas próprias e o apoio de uma equipa especializada, num projeto jovem e dinâmico.",
+        "pontos": [
+          "Autonomia para desenvolver a sua carteira de clientes",
+          "CRM próprio e ferramentas de organização",
+          "Marketing para os imóveis e para a sua marca pessoal",
+          "Apoio jurídico, documental e de crédito durante todo o processo"
+        ],
+        "botao": "Candidatar-me"
+      },
+      {
+        "titulo": "Quero começar",
+        "texto": "Para pessoas sem experiência que querem iniciar uma carreira no setor imobiliário, aprender a trabalhar com clientes e desenvolver a sua atividade com formação e acompanhamento desde as primeiras etapas.",
+        "pontos": [
+          "Formação inicial sobre as diferentes etapas da atividade",
+          "Acompanhamento nos primeiros contactos, angariações e visitas",
+          "Apoio na utilização do CRM e das ferramentas de trabalho",
+          "Integração gradual, com orientação e feedback da equipa"
+        ],
+        "botao": "Candidatar-me"
+      }
+    ]
+  },
+  "processo": {
+    "titulo": "Como é o processo de seleção",
+    "passos": [
+      {
+        "titulo": "Envio da candidatura",
+        "texto": "Preencha o formulário no final da página e conte-nos um pouco sobre si. Depois do envio, recebe uma confirmação no ecrã e por email."
+      },
+      {
+        "titulo": "Primeira conversa por telefone",
+        "texto": "Se o seu perfil fizer sentido para a equipa, ligamos-lhe para conhecer melhor as suas motivações e esclarecer as suas dúvidas."
+      },
+      {
+        "titulo": "Entrevista com a equipa",
+        "texto": "Se houver interesse de ambas as partes, marcamos uma entrevista, preferencialmente no nosso escritório na Trofa. No final do processo, damos sempre uma resposta."
+      },
+      {
+        "titulo": "Integração e formação",
+        "texto": "Se avançarmos juntos, começa com formação sobre os processos e as ferramentas da Globalead, acompanhada de apoio prático nas primeiras etapas."
+      }
+    ]
+  },
+  "equipa": {
+    "titulo": "Quem estará ao seu lado",
+    "texto": "Na Globalead Portugal não trabalha sozinho."
+  },
+  "candidatura": {
+    "etiqueta": "Candidatura",
+    "titulo": "Vamos conhecer-nos?",
+    "texto": "Conte-nos um pouco sobre si e sobre o que o motiva a juntar-se à Globalead Portugal. Depois de enviar a candidatura, receberá uma confirmação. Se o seu perfil corresponder ao que procuramos neste momento, entraremos em contacto para uma primeira conversa.",
+    "contactos_titulo": "",
+    "telefone": "",
+    "telefone_nota": "",
+    "whatsapp": "",
+    "email": "",
+    "morada": "",
+    "direcoes": ""
+  },
+  "formulario": {
+    "nome_rotulo": "Nome",
+    "nome_exemplo": "O seu nome",
+    "telefone_rotulo": "Telefone",
+    "telefone_exemplo": "910 000 000",
+    "email_rotulo": "Email",
+    "email_exemplo": "o.seu@email.pt",
+    "concelho_rotulo": "Concelho onde vive",
+    "concelho_exemplo": "Ex.: Trofa",
+    "experiencia_rotulo": "Experiência no setor imobiliário",
+    "experiencia_exemplo": "Selecione uma opção",
+    "experiencias": [
+      "Sem experiência",
+      "Até 2 anos",
+      "Mais de 2 anos"
+    ],
+    "instagram_rotulo": "Instagram",
+    "instagram_exemplo": "@utilizador",
+    "curriculo_rotulo": "Currículo",
+    "curriculo_botao": "Anexar currículo",
+    "curriculo_nota": "(PDF, até 5 MB)",
+    "mensagem_rotulo": "Mensagem (opcional)",
+    "mensagem_exemplo": "Conte-nos um pouco sobre si e o que o motiva a trabalhar connosco",
+    "aceitacao": "Declaro que li a Política de Privacidade e fui informado de que a Globalead Portugal tratará os meus dados pessoais para analisar e gerir a minha candidatura, conservando-os por um período máximo de 12 meses.",
+    "info_complementar": "Os dados submetidos através deste formulário de candidatura serão tratados em conformidade com a legislação aplicável em matéria de proteção de dados pessoais, incluindo o Regulamento (UE) 2016/679, Regulamento Geral sobre a Proteção de Dados (RGPD).",
+    "nota_privacidade": "Os seus dados serão utilizados para gerir a sua candidatura e o respetivo processo de recrutamento. O envio de newsletters ou outras comunicações depende de uma autorização separada.",
+    "newsletter": "Quero receber por email novidades, conteúdos e comunicações da Globalead Portugal. Posso retirar esta autorização a qualquer momento.",
+    "botao": "Enviar candidatura",
+    "recebido_titulo": "Recebemos a sua candidatura.",
+    "recebido_texto": "Se o seu perfil corresponder ao que procuramos neste momento, entraremos em contacto para uma primeira conversa."
+  },
+  "candidatura_fundo": {
+    "tipo": "padrao",
+    "imagem": {
+      "url": "",
+      "alt": "",
+      "pc": {
+        "x": 50,
+        "y": 50
+      },
+      "tm": {
+        "x": 50,
+        "y": 50
+      }
+    }
+  },
+  "perguntas": {
+    "titulo": "Perguntas frequentes",
+    "itens": [
+      {
+        "pergunta": "É necessário ter experiência no setor imobiliário?",
+        "resposta": "Não. A experiência não é um requisito. Procuramos sobretudo pessoas com energia, vontade de aprender, sentido de responsabilidade e compromisso com os clientes."
+      },
+      {
+        "pergunta": "Como funciona a remuneração?",
+        "resposta": "A remuneração é feita através das comissões dos negócios concretizados. As percentagens e as restantes condições são explicadas com clareza durante o processo de seleção, antes de assumir qualquer compromisso."
+      },
+      {
+        "pergunta": "Existe um horário fixo?",
+        "resposta": "Não existe um horário fixo. Cada consultor organiza o seu dia com autonomia, assegurando a disponibilidade necessária para acompanhar os clientes e cumprir os compromissos assumidos."
+      },
+      {
+        "pergunta": "É necessário ter carta de condução e viatura própria?",
+        "resposta": "Sim. A atividade exige deslocações frequentes para reuniões, visitas e acompanhamento de imóveis, sendo necessário ter carta de condução e viatura própria."
+      },
+      {
+        "pergunta": "É necessário ter viatura e carta de condução?",
+        "resposta": "Sim. A atividade envolve deslocações frequentes para reuniões, visitas e acompanhamento de imóveis, pelo que é necessário ter carta de condução e viatura própria."
+      },
+      {
+        "pergunta": "Existem custos para integrar a equipa?",
+        "resposta": "Não cobramos qualquer valor de entrada nem mensalidade. Dependendo do modelo de colaboração acordado, a Globalead Portugal pode também assumir algumas despesas relacionadas com a atividade, dando ao consultor maior apoio e segurança. Antes de começar, explicamos claramente quais as despesas abrangidas e quais ficam a cargo do consultor."
+      }
+    ]
+  },
+  "email": {
+    "assunto": "",
+    "texto": ""
+  },
+  "ligacoes": {
+    "rodape": "",
+    "sobre": ""
+  },
+  "google": {
+    "titulo": "Recrutamento | Globalead Portugal",
+    "descricao": "Procura um novo desafio no setor imobiliário? Conheça a Globalead Portugal, a nossa forma de trabalhar e descubra se este é o projeto certo para si."
+  },
+  "privacidade": {
+    "paragrafos": [
+      "Quando envia uma candidatura através da página de recrutamento do website, a Globalead Portugal trata os dados pessoais indicados no formulário: nome, telefone, email, concelho, tipo de candidatura, experiência no setor e, se os enviar, o perfil de LinkedIn, o currículo e a mensagem.",
+      "Estes dados são tratados apenas para avaliar a candidatura e para contactar o candidato no âmbito do processo de recrutamento. O tratamento baseia-se no consentimento dado no formulário e nas diligências pré-contratuais realizadas a pedido do candidato.",
+      "Os dados da candidatura são acessíveis apenas às pessoas da Globalead Portugal envolvidas no recrutamento e aos prestadores de serviços que alojam o website e os sistemas internos, enquanto subcontratantes.",
+      "Os dados das candidaturas não são utilizados para o envio de newsletters nem para comunicações comerciais ou de marketing. A autorização dada no formulário de candidatura não substitui o consentimento próprio exigido para essas comunicações.",
+      "Pedimos que não inclua no currículo nem na mensagem dados sensíveis, como dados de saúde, convicções religiosas ou filosóficas, ou opiniões políticas.",
+      "Os dados são conservados durante 12 meses a contar da data de envio da candidatura [prazo a confirmar]. Terminado esse prazo, ou antes, se o candidato o pedir, os dados são apagados.",
+      "O candidato pode retirar o consentimento a qualquer momento, sem que isso afete a licitude do tratamento realizado até então, e exercer os direitos indicados na secção «Direitos do Titular dos Dados», através do email geral@globalead.pt."
+    ]
+  },
+  "_origem": {
+    "versao": 2,
+    "guardada_em": "2026-12-05T19:06:55.833Z"
+  }
+}
