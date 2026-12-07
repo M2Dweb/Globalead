@@ -10,14 +10,18 @@ import { FaWhatsapp } from 'react-icons/fa';
 import { supabase } from '../lib/supabase';
 import { imageUrl, onImageCdnError } from '../lib/imageUrl';
 import { getTranslated, type TranslatableRow } from '../lib/translations';
-import CONTEUDO from '../data/recrutamento.json';
+import { useConteudoRecrutamento } from '../lib/paginaRecrutamento';
+import LoadingSpinner from '../components/LoadingSpinner';
+import SEOHead from '../components/SEOHead';
+import { DEFAULT_LANG, LANGUAGES, pathForLang, type Lang } from '../i18n/languages';
 import { origemDaVisita } from '../lib/origemVisita';
 
-// PRÉ-VISUALIZAÇÃO v5 (05/12/2026, noite) da página /recrutamento: só local, para o Carlos aprovar. Nada publicado.
-// Os textos e as fotografias vêm de src/data/recrutamento.json, com a mesma forma do editor da página no CRM (Site
-// globalead.pt › Página Recrutamento): a base é a versão 2 guardada pelo Carlos no CRM, com as mudanças que ele pediu a 05/12
-// (ferramentas/site/recrutamento_0312/v5/gerar_conteudo_v5.py). Trocar uma fotografia, o texto alternativo, o ponto focal ou o
-// tipo de fundo da candidatura = mudar os dados (no editor do CRM), nunca o código. Um campo vazio não aparece nem deixa espaço.
+// Página /recrutamento (v5, 05/12/2026). Os textos e as fotografias são editados no CRM da Globalead (Site globalead.pt ›
+// Recrutamento): cada «Guardar e publicar» do CRM aparece logo aqui (tabela site_paginas; src/lib/paginaRecrutamento.ts).
+// Sem nada publicado no CRM (ou sem ligação), ficam os de src/data/recrutamento.json, com a mesma forma do editor: a versão 2
+// guardada pelo Carlos no CRM, com as mudanças que ele pediu a 05/12 (ferramentas/site/recrutamento_0312/v5/gerar_conteudo_v5.py).
+// Trocar uma fotografia, o texto alternativo, o ponto focal ou o tipo de fundo da candidatura = mudar os dados (no editor do
+// CRM), nunca o código. Um campo vazio não aparece nem deixa espaço.
 // Ordem: 1. topo · 2. porquê a Globalead · 3. oportunidade em aberto · 4. processo de seleção · 5. equipa · 6. candidatura ·
 // 7. perguntas frequentes · 8. rodapé (o componente global do site, igual ao das outras páginas).
 // O formulário envia a candidatura (com o currículo) diretamente para o CRM da Globalead (área «Recrutamento › Candidaturas»).
@@ -48,10 +52,11 @@ type Conteudo = {
   formulario: Formulario;
   // 6.15 e 6.16 do editor: 'padrao' (padrão com o logótipo) ou 'imagem' (fotografia de fundo; sem fotografia, fica o padrão)
   candidatura_fundo?: { tipo: string; imagem?: Imagem };
+  // 10. do editor: o título e a descrição no Google
+  google?: { titulo: string; descricao: string };
   // a versão do editor do CRM de onde vêm estes textos (vai com cada candidatura, com os textos aceites)
   _origem?: { versao?: number };
 };
-const C = CONTEUDO as unknown as Conteudo;
 
 interface Membro extends TranslatableRow {
   id: string;
@@ -221,8 +226,6 @@ const INSTAGRAM = /^(?:@?[a-z0-9._]{1,30}|(?:https?:\/\/)?(?:www\.)?instagram\.c
 
 // Para onde vai a candidatura: o CRM da Globalead (endereço próprio, sem login, que só aceita este envio)
 const ENDERECO_CANDIDATURA = (import.meta.env.VITE_CANDIDATURA_URL as string | undefined) || 'https://crm.globalead.pt/candidatura';
-// a versão dos textos aceites: a versão do editor do CRM de onde vêm os textos desta página
-const VERSAO_TEXTOS = `recrutamento-v${C._origem?.versao ?? 0}`;
 // o campo de que o CRM se queixa → o campo do formulário (que recebe a mensagem e o cursor)
 const CAMPO_DO_SERVIDOR: Record<string, Campo> = {
   nome: 'nome', telefone: 'telefone', email: 'email', concelho: 'concelho', experiencia: 'experiencia', instagram: 'instagram',
@@ -257,7 +260,8 @@ const comLigacaoPrivacidade = (texto: string) => {
 
 const tamanho = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
-const FormularioCandidatura: React.FC<{ f: Formulario; percurso: string; aoReceber: () => void }> = ({ f, percurso, aoReceber }) => {
+// versaoTextos: a versão do editor do CRM de onde vêm os textos desta página (vai com a candidatura, com os textos aceites)
+const FormularioCandidatura: React.FC<{ f: Formulario; versaoTextos: string; percurso: string; aoReceber: () => void }> = ({ f, versaoTextos, percurso, aoReceber }) => {
   const [enviado, setEnviado] = useState(false);
   const [v, setV] = useState({ nome: '', telefone: '', email: '', concelho: '', experiencia: '', instagram: '', mensagem: '' });
   const [cv, setCv] = useState<File | null>(null);
@@ -339,7 +343,7 @@ const FormularioCandidatura: React.FC<{ f: Formulario; percurso: string; aoReceb
     d.append('aceita_dados_texto', f.aceitacao);
     d.append('newsletter', newsletter ? 'sim' : 'nao');
     d.append('newsletter_texto', f.newsletter);
-    d.append('textos_versao', VERSAO_TEXTOS);
+    d.append('textos_versao', versaoTextos);
     d.append('pagina', window.location.pathname);
     d.append('origem', JSON.stringify(origemDaVisita() || {}));
     d.append('empresa', empresaRef.current?.value || '');
@@ -595,6 +599,9 @@ const COLUNAS_PASSOS: Record<number, string> = { 2: 'md:grid-cols-2', 3: 'md:gri
 
 const RecrutamentoPage: React.FC = () => {
   const { i18n } = useTranslation();
+  const { c: C, versao, pronto } = useConteudoRecrutamento<Conteudo>();
+  const lingua: Lang = (LANGUAGES as readonly string[]).includes(i18n.language) ? (i18n.language as Lang) : DEFAULT_LANG;
+  const GO = C.google;
   const [membros, setMembros] = useState<Membro[]>([]);
   const A = C.abertura, P = C.porque, F = C.funcao, S = C.processo, EQ = C.equipa, G = C.perguntas, K = C.candidatura;
   const passos = S.passos.filter(p => tem(p.titulo) || tem(p.texto));
@@ -637,8 +644,24 @@ const RecrutamentoPage: React.FC = () => {
       });
   }, []);
 
+  // à espera da versão publicada no CRM (no máximo 3 s): nunca aparece um texto antigo por um instante
+  if (!pronto) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white pt-[72px]">
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white pt-[72px]">
+      {/* O título e a descrição no Google (CRM, secção 10); vazios: os do site */}
+      <SEOHead
+        title={GO && tem(GO.titulo) ? GO.titulo : undefined}
+        description={GO && tem(GO.descricao) ? GO.descricao : undefined}
+        url={`https://globalead.pt${pathForLang(lingua, '/recrutamento')}`}
+        lang={lingua}
+      />
 
       {/* 1. Topo: o texto à esquerda e a fotografia à direita, com o gradiente azul-escuro. Sem fotografia: só o azul. */}
       <section className="relative isolate overflow-hidden text-white" style={{ backgroundColor: AZUL_TOPO }} aria-labelledby="rc-titulo">
@@ -889,7 +912,7 @@ const RecrutamentoPage: React.FC = () => {
             )}
           </div>
           <div>
-            <FormularioCandidatura f={C.formulario} percurso={percurso} aoReceber={aoReceber} />
+            <FormularioCandidatura f={C.formulario} versaoTextos={versao} percurso={percurso} aoReceber={aoReceber} />
           </div>
         </div>
       </section>
