@@ -43,6 +43,8 @@ export interface FormData {
   /** A origem escondida no link: o = QR code (escritorio, montra, cartoes, folhetos, placas); r = código do link de recomendação. */
   link_o?: string;
   link_r?: string;
+  /** Página /vender: de que formulário veio o pedido («Formulário intermédio» ou «Formulário final»; fica no CRM). */
+  formulario_origem?: string;
   /** Imóvel do pedido (formulários das páginas de imóvel). */
   imovel?: { id?: string; ref?: string; titulo?: string; url?: string };
 }
@@ -129,6 +131,7 @@ const saveSubmission = async (formData: FormData): Promise<void> => {
     if (formData.newsletter_versao)   extraData.newsletter_versao  = formData.newsletter_versao;
     if (formData.link_o)              extraData.link_o             = formData.link_o;
     if (formData.link_r)              extraData.link_r             = formData.link_r;
+    if (formData.formulario_origem)   extraData.formulario_origem  = formData.formulario_origem;
     const origem = origemDaVisita();
     if (origem)                       extraData.origem             = origem;
 
@@ -174,7 +177,8 @@ export const sendEmail = async (formData: FormData): Promise<boolean> => {
       formData.tambem_comprar ? 'Também quer comprar outra casa' : '',
       formData.newsletter ? 'Quer receber a newsletter' : '',
       formData.link_o ? `QR code: ${formData.link_o}` : '',
-      formData.link_r ? `Link de recomendação: ${formData.link_r}` : ''
+      formData.link_r ? `Link de recomendação: ${formData.link_r}` : '',
+      formData.formulario_origem ? `Origem: ${formData.formulario_origem}` : ''
     ].filter(Boolean).join('\n') : '';
 
     const templateParams = {

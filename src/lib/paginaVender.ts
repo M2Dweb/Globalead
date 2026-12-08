@@ -18,9 +18,25 @@ import ORIGEM from '../data/vender-padrao.json';
  * Mudar um campo aqui = mudar lá também (os textos de partida de lá são iguais aos de origem daqui, em português).
  */
 export type TemaVender = { id: string; icone: string; titulo: string; texto: string };
-export type PessoaVender = { id: string; frase: string };
-export type TestemunhoVender = { id: string; nome: string; foto: string; origem: string; excerto: string; texto: string };
+// O ponto focal de uma fotografia (em %, de 0 a 100): a parte que fica sempre à vista quando a página a recorta (como na
+// página Recrutamento). 07/12: um para o computador e outro para o telemóvel, na fotografia do topo.
+export type Foco = { x: number; y: number };
+// 07/12 (novo design): cada pessoa pode ter uma fotografia só desta página (vazia = a da Equipa) e o texto alternativo dela
+export type PessoaVender = { id: string; frase: string; foto: string; fotoAlt: string };
+// 07/12 (noite): cada testemunho tem também a localização (ou identificação) e a ligação para o testemunho completo (a
+// origem passa a ligação); um testemunho sem texto ou sem nome não aparece (até ser completado no CRM)
+export type TestemunhoVender = {
+  id: string; nome: string; local: string; foto: string; origem: string; ligacao: string; excerto: string; texto: string;
+};
+// 07/12 (noite): a galeria de fotografias reais do Carlos com proprietários (dentro dos testemunhos). Só aparece uma fotografia
+// com a autorização das pessoas identificáveis confirmada no CRM («autorizada»); sem nenhuma, a galeria não aparece.
+export type FotoGaleriaVender = { id: string; foto: string; alt: string; legenda: string; focoPc: Foco; focoTm: Foco; autorizada: boolean };
+// 07/12 (noite): os dois formulários (o intermédio, depois de «Como ajudamos», e o final): título, texto, a fotografia de fundo
+// opcional (com o gradiente azul por cima e um ponto focal para cada aparelho) e a origem que fica no pedido, no CRM
+export const ORIGEM_INTERMEDIO = 'Formulário intermédio';
+export const ORIGEM_FINAL = 'Formulário final';
 export type DuvidaVender = { id: string; pergunta: string; resposta: string };
+export type PassoVender = { id: string; icone: string; titulo: string; texto: string };
 
 // Os textos do formulário e a tradução de onde vem cada um (os tipos de imóvel e a frase sobre os dados são os do formulário
 // «Fale connosco» do site; os avisos são os do pedidoVenda.erros)
@@ -44,26 +60,47 @@ export const CAMPOS_FORMULARIO = Object.keys(CHAVES_FORMULARIO) as CampoFormular
 export const chaveFormulario = (c: CampoFormulario) => CHAVES_FORMULARIO[c];
 
 export type ConteudoVender = {
-  abertura: { etiqueta: string; titulo: string; texto: string; botao: string; foto: string; fotoAlt: string; legenda: string };
+  abertura: {
+    etiqueta: string; titulo: string; texto: string; botao: string; foto: string; fotoAlt: string; focoPc: Foco; focoTm: Foco; legenda: string;
+  };
   equipa: { titulo: string; apoio: string; pessoas: PessoaVender[] };
-  como: { titulo: string; temas: TemaVender[]; incluido: string };
+  metodo: { titulo: string; passos: PassoVender[] };
+  como: { titulo: string; temas: TemaVender[]; acompanhamentoTitulo: string; acompanhamento: TemaVender[]; incluido: string };
+  intermedio: { titulo: string; texto: string; foto: string; focoPc: Foco; focoTm: Foco; origem: string };
   videos: { etiqueta: string; titulo: string; intro: string; refs: string[] };
   testemunhos: {
     titulo: string; googleNota: string; googleTexto: string; googleLigacaoTexto: string; googleLigacao: string;
-    lerTudo: string; lerMenos: string; itens: TestemunhoVender[];
+    lerTudo: string; lerMenos: string; itens: TestemunhoVender[]; galeria: FotoGaleriaVender[];
   };
+  // visaoContacto: a pessoa da equipa do CRM cujo número de trabalho abre o WhatsApp (escolhida no CRM); visaoWhatsapp: esse
+  // número, posto pelo CRM ao guardar (vem das definições do CRM, nunca do código); sem número, o botão não aparece
+  quem: {
+    titulo: string; texto: string; visaoTitulo: string; visaoTexto: string; visaoPessoa: string;
+    visaoBotao: string; visaoContacto: string; visaoWhatsapp: string; visaoMensagem: string;
+  };
+  servicos: { titulo: string; itens: TemaVender[] };
   duvidas: { titulo: string; itens: DuvidaVender[] };
   final: {
-    titulo: string; texto: string; prefere: string; telefone: string; whatsapp: string; whatsappTexto: string; custoChamada: string;
-    escritorio: string; morada: string; direcoes: string; direcoesUrl: string;
+    frase: string; titulo: string; texto: string; prefere: string; telefone: string; whatsapp: string; whatsappTexto: string; custoChamada: string;
+    escritorio: string; morada: string; direcoes: string; direcoesUrl: string; foto: string; focoPc: Foco; focoTm: Foco; origem: string;
   };
   formulario: Record<CampoFormulario, string>;
   partilha: { titulo: string; descricao: string; imagem: string };
 };
 
-const IDS_TEMAS = ['analise', 'apresentacao', 'divulgacao', 'acompanhamento'];
-// o ícone de cada tema (os nomes do lucide-react, os mesmos da lista de ícones do editor do CRM)
-const ICONES_TEMAS = ['bar-chart-3', 'camera', 'share-2', 'handshake'];
+// os ids e os ícones de partida de cada lista (os ícones são os nomes do lucide-react, os mesmos da lista do editor do CRM);
+// os textos (07/12: os da apresentação da Globalead) estão nas traduções, pela mesma ordem
+const IDS_PASSOS = ['compreender', 'analisar', 'planear', 'preparar', 'executar', 'acompanhar'];
+// 07/12 (novo design, «Estratégia»): um ícone de linha em cada cartão
+const ICONES_PASSOS = ['message-circle', 'bar-chart-3', 'target', 'clipboard-check', 'list-checks', 'handshake'];
+const IDS_TEMAS = ['analise', 'preparacao', 'apresentacao', 'promocao'];
+const ICONES_TEMAS = ['search', 'paint-roller', 'aperture', 'rocket'];
+const IDS_ACOMPANHAMENTO = ['visitas', 'monitorizacao', 'propostas', 'escritura'];
+const ICONES_ACOMPANHAMENTO = ['user-check', 'gauge', 'handshake', 'file-check'];
+const IDS_SERVICOS = ['imobiliario', 'certificacao', 'credito', 'seguros'];
+const ICONES_SERVICOS = ['home', 'file-check', 'landmark', 'shield-check'];
+const comIcones = (xs: { titulo: string; texto: string }[], ids: string[], icones: string[], prefixo: string): TemaVender[] =>
+  xs.map((x, i) => ({ id: ids[i] || `${prefixo}${i + 1}`, icone: icones[i] || icones[0], titulo: x.titulo, texto: x.texto }));
 
 /** Os conteúdos de origem (traduções + vender-padrao.json), no idioma do t(). */
 export function conteudoDeOrigem(t: TFunction): ConteudoVender {
@@ -71,21 +108,34 @@ export function conteudoDeOrigem(t: TFunction): ConteudoVender {
     const v = t(chave, { returnObjects: true }) as unknown;
     return (Array.isArray(v) ? v : []) as T[];
   };
+  const passos = lista<{ titulo: string; texto: string }>('paginaVender.metodo.passos');
   const temas = lista<{ titulo: string; texto: string }>('paginaVender.como.temas');
+  const acompanhamento = lista<{ titulo: string; texto: string }>('paginaVender.como.acompanhamento');
+  const servicos = lista<{ titulo: string; texto: string }>('paginaVender.servicos.itens');
   const duvidas = lista<{ pergunta: string; resposta: string }>('paginaVender.duvidas.itens');
   const formulario = Object.fromEntries(CAMPOS_FORMULARIO.map(c => [c, t(CHAVES_FORMULARIO[c])])) as Record<CampoFormulario, string>;
   return {
     abertura: {
       etiqueta: t('paginaVender.abertura.etiqueta'), titulo: t('paginaVender.abertura.titulo'), texto: t('paginaVender.abertura.texto'),
-      botao: t('paginaVender.abertura.botao'), foto: '', fotoAlt: '', legenda: ''
+      botao: t('paginaVender.abertura.botao'), foto: '', fotoAlt: '', focoPc: { x: 50, y: 50 }, focoTm: { x: 50, y: 50 }, legenda: ''
     },
     equipa: {
       titulo: t('paginaVender.equipa.titulo'), apoio: t('paginaVender.equipa.apoio'),
-      pessoas: ORIGEM.equipa.pessoas.map(p => ({ id: p.id, frase: t(`paginaVender.equipa.${p.chave}`) }))
+      pessoas: ORIGEM.equipa.pessoas.map(p => ({ id: p.id, frase: t(`paginaVender.equipa.${p.chave}`), foto: '', fotoAlt: '' }))
+    },
+    metodo: {
+      titulo: t('paginaVender.metodo.titulo'),
+      passos: passos.map((x, i) => ({ id: IDS_PASSOS[i] || `passo${i + 1}`, icone: ICONES_PASSOS[i] || ICONES_PASSOS[0], titulo: x.titulo, texto: x.texto }))
     },
     como: {
       titulo: t('paginaVender.como.titulo'), incluido: t('paginaVender.como.incluido'),
-      temas: temas.map((x, i) => ({ id: IDS_TEMAS[i] || `tema${i + 1}`, icone: ICONES_TEMAS[i] || ICONES_TEMAS[0], titulo: x.titulo, texto: x.texto }))
+      temas: comIcones(temas, IDS_TEMAS, ICONES_TEMAS, 'tema'),
+      acompanhamentoTitulo: t('paginaVender.como.acompanhamentoTitulo'),
+      acompanhamento: comIcones(acompanhamento, IDS_ACOMPANHAMENTO, ICONES_ACOMPANHAMENTO, 'acompanhamento')
+    },
+    intermedio: {
+      titulo: t('paginaVender.intermedio.titulo'), texto: t('paginaVender.intermedio.texto'), foto: '',
+      focoPc: { x: 50, y: 50 }, focoTm: { x: 50, y: 50 }, origem: ORIGEM_INTERMEDIO
     },
     videos: { etiqueta: t('imoveis.videos.etiqueta'), titulo: t('imoveis.videos.titulo'), intro: t('paginaVender.videos.intro'), refs: [...ORIGEM.videos.refs] },
     testemunhos: {
@@ -93,19 +143,26 @@ export function conteudoDeOrigem(t: TFunction): ConteudoVender {
       googleLigacaoTexto: t('paginaVender.testemunhos.googleLigacao'), googleLigacao: ORIGEM.testemunhos.googleLigacao,
       lerTudo: t('paginaVender.testemunhos.lerTudo'), lerMenos: t('paginaVender.testemunhos.lerMenos'),
       itens: ORIGEM.testemunhos.itens.map(x => ({
-        id: x.id, nome: x.nome, foto: x.foto, origem: t('paginaVender.testemunhos.origem', { plataforma: x.plataforma }),
-        excerto: t(`paginaVender.testemunhos.${x.excerto}`), texto: t(`testemunhos.${x.chave}`)
-      }))
+        id: x.id, nome: x.nome, local: '', foto: x.foto, origem: t('paginaVender.testemunhos.origem', { plataforma: x.plataforma }),
+        ligacao: '', excerto: t(`paginaVender.testemunhos.${x.excerto}`), texto: t(`testemunhos.${x.chave}`)
+      })),
+      galeria: []
     },
+    quem: {
+      titulo: t('paginaVender.quem.titulo'), texto: t('paginaVender.quem.texto'), visaoTitulo: t('paginaVender.quem.visaoTitulo'),
+      visaoTexto: t('paginaVender.quem.visaoTexto'), visaoPessoa: ORIGEM.quem.visaoPessoa,
+      visaoBotao: t('paginaVender.quem.visaoBotao'), visaoContacto: 'dono', visaoWhatsapp: '', visaoMensagem: t('paginaVender.quem.visaoMensagem')
+    },
+    servicos: { titulo: t('paginaVender.servicos.titulo'), itens: comIcones(servicos, IDS_SERVICOS, ICONES_SERVICOS, 'servico') },
     duvidas: {
       titulo: t('paginaVender.duvidas.titulo'),
       itens: duvidas.map((x, i) => ({ id: `duvida${i + 1}`, pergunta: x.pergunta, resposta: x.resposta }))
     },
     final: {
-      titulo: t('paginaVender.final.titulo'), texto: t('paginaVender.final.texto'), prefere: t('paginaVender.final.prefere'),
+      frase: t('paginaVender.final.frase'), titulo: t('paginaVender.final.titulo'), texto: t('paginaVender.final.texto'), prefere: t('paginaVender.final.prefere'),
       telefone: ORIGEM.final.telefone, whatsapp: ORIGEM.final.whatsapp, whatsappTexto: 'WhatsApp', custoChamada: t('paginaVender.final.custoChamada'),
       escritorio: t('paginaVender.final.escritorio'), morada: ORIGEM.final.morada, direcoes: t('paginaVender.final.direcoes'),
-      direcoesUrl: ORIGEM.final.direcoesUrl
+      direcoesUrl: ORIGEM.final.direcoesUrl, foto: '', focoPc: { x: 50, y: 50 }, focoTm: { x: 50, y: 50 }, origem: ORIGEM_FINAL
     },
     formulario,
     partilha: { titulo: t('seo.vender.title'), descricao: t('seo.vender.description'), imagem: ORIGEM.partilha.imagem }
@@ -245,12 +302,13 @@ export function useConteudoVender(): { c: ConteudoVender; versao: string; pronto
   return { c, versao: versaoDosTextos(linha), pronto };
 }
 
-/** «910 647 620» → «tel:+351910647620»; «351910647620» → «https://wa.me/351910647620». */
+/** «910 647 620» → «tel:+351910647620»; «351910647620» → «https://wa.me/351910647620» (com texto: «…?text=…», a mensagem inicial). */
 export const ligacaoTelefone = (numero: string) => {
   const d = numero.replace(/\D/g, '');
   return `tel:+${d.length === 9 ? `351${d}` : d}`;
 };
-export const ligacaoWhatsapp = (numero: string) => {
+export const ligacaoWhatsapp = (numero: string, texto = '') => {
   const d = numero.replace(/\D/g, '');
-  return `https://wa.me/${d.length === 9 ? `351${d}` : d}`;
+  const m = texto.trim();
+  return `https://wa.me/${d.length === 9 ? `351${d}` : d}${m ? `?text=${encodeURIComponent(m)}` : ''}`;
 };

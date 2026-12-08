@@ -13,9 +13,16 @@ import { chaveFormulario, type CampoFormulario } from '../lib/paginaVender';
 // Três escolhas separadas e desmarcadas: também quer comprar, autorização de contacto (obrigatória) e newsletter (opcional).
 // Com a newsletter marcada, segue também o texto apresentado e a versão do formulário (a prova do consentimento no CRM).
 // Nada é enviado automaticamente ao proprietário: só o email interno de aviso e a entrada no CRM.
+// 07/12 (noite): a página tem dois formulários iguais (o intermédio, depois de «Como ajudamos», e o final): o mesmo componente,
+// os mesmos campos, validações, autorizações, mensagens e o mesmo caminho para o CRM. Cada um tem os seus identificadores
+// (prefixo dos campos e id do formulário) e manda a sua origem («Formulário intermédio» / «Formulário final»), que fica no CRM.
+// Envios duplos: um formulário não envia duas vezes ao mesmo tempo (duplo clique) e o mesmo pedido, já recebido nesta visita
+// (nos últimos 30 minutos, em qualquer dos dois formulários), não segue outra vez: aparece só a mensagem de sucesso.
 const NEWSLETTER_VERSAO = 'vender-2026-11-27';
 
+// o formulário intermédio fica com o id de sempre: o botão «Quanto vale a minha casa?» do cabeçalho (Header.tsx) desce até ele
 export const ID_FORMULARIO = 'pedido-estudo';
+export const ID_FORMULARIO_FINAL = 'pedido-estudo-final';
 
 // valor guardado no CRM (em português, igual nos dois idiomas; nunca muda) -> o texto que aparece (editável no CRM)
 const TIPOS_IMOVEL: [string, CampoFormulario][] = [
@@ -26,6 +33,9 @@ const TIPOS_IMOVEL: [string, CampoFormulario][] = [
   ['Outros', 'tipoOutros']
 ];
 const CHAVE_LINK = 'globalead_vender_link';
+// os pedidos recebidos nesta visita (impressão dos dados → hora), para o mesmo pedido não seguir duas vezes
+const CHAVE_ENVIADOS = 'globalead_vender_enviados';
+const REPETIDO_MS = 30 * 60 * 1000;
 const limpo = (v: string | null) => (v ?? '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
 
 // o «o» e o «r» do link (guardados nesta visita, para não se perderem se a pessoa navegar no site antes de preencher)
@@ -44,6 +54,36 @@ function lerLink(): { o: string; r: string } {
   }
 }
 
+// a impressão de um pedido: os mesmos dados (sem maiúsculas, espaços a mais nem a formatação do telefone) = o mesmo pedido
+const impressao = (f: FormData, comprar: boolean, newsletter: boolean) => {
+  const n = (v: unknown) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return JSON.stringify([
+    n(f.nome), n(f.telemovel).replace(/\D/g, ''), n(f.email), n(f.concelho), n(f.freguesia), n(f.escolha_imovel), n(f.mensagem), comprar, newsletter
+  ]);
+};
+function lerEnviados(): Record<string, number> {
+  try {
+    const g = JSON.parse(sessionStorage.getItem(CHAVE_ENVIADOS) || '{}');
+    return g && typeof g === 'object' && !Array.isArray(g) ? g : {};
+  } catch {
+    return {};
+  }
+}
+const jaEnviado = (chave: string) => {
+  const quando = Number(lerEnviados()[chave]);
+  return Number.isFinite(quando) && Date.now() - quando < REPETIDO_MS;
+};
+function marcarEnviado(chave: string) {
+  try {
+    const agora = Date.now();
+    const g = Object.fromEntries(Object.entries(lerEnviados()).filter(([, q]) => agora - Number(q) < REPETIDO_MS));
+    g[chave] = agora;
+    sessionStorage.setItem(CHAVE_ENVIADOS, JSON.stringify(g));
+  } catch {
+    // sem sessionStorage: fica só o bloqueio do duplo clique
+  }
+}
+
 const VAZIO: FormData = {
   nome: '',
   telemovel: '',
@@ -57,10 +97,10 @@ const VAZIO: FormData = {
 
 type Campo = 'nome' | 'contacto' | 'telemovel' | 'email' | 'concelho' | 'tipo' | 'autoriza';
 type Erros = Partial<Record<Campo, string>>;
-// ordem do formulário: é o primeiro campo com erro que recebe o cursor
+// ordem do formulário: é o primeiro campo com erro que recebe o cursor (o id do campo, sem o prefixo do formulário)
 const ORDEM: [Campo, string][] = [
-  ['nome', 'vd-nome'], ['contacto', 'vd-telefone'], ['telemovel', 'vd-telefone'], ['email', 'vd-email'],
-  ['concelho', 'vd-concelho'], ['tipo', 'vd-tipo-0'], ['autoriza', 'vd-autoriza']
+  ['nome', 'nome'], ['contacto', 'telefone'], ['telemovel', 'telefone'], ['email', 'email'],
+  ['concelho', 'concelho'], ['tipo', 'tipo-0'], ['autoriza', 'autoriza']
 ];
 
 // O aspeto dos campos é o do formulário «Fale connosco» do site (página Imóveis), com os rótulos maiores para se lerem bem
@@ -71,12 +111,17 @@ const fieldClass = (erro?: boolean) =>
   (erro ? 'border-[#d92d20] focus:border-[#d92d20] focus:ring-[#d92d20]/15' : 'border-[#d8e0e5] focus:border-[#479fd0] focus:ring-[#479fd0]/[0.12]');
 const erroClass = 'mt-1.5 text-[13px] leading-snug text-[#b42318]';
 
-// Os textos do formulário vêm do CRM (Site globalead.pt › Vender, secção 8); um texto vazio usa a tradução de origem.
+// Os textos do formulário vêm do CRM (Site globalead.pt › Vender, secção 11); um texto vazio usa a tradução de origem.
 // Só os textos: os campos, os tipos de imóvel (o valor que vai para o CRM), o que é obrigatório, as validações e o que vai
 // para o CRM ficam aqui no código.
-type VenderFormProps = { textos?: Partial<Record<CampoFormulario, string>>; versao?: string };
+// prefixo: o início dos ids dos campos (cada formulário o seu: «vdi» e «vdf»); idFormulario: o id do formulário; origem: o que
+// fica no CRM («Formulário intermédio» ou «Formulário final»)
+type VenderFormProps = {
+  textos?: Partial<Record<CampoFormulario, string>>; versao?: string; prefixo?: string; idFormulario?: string; origem?: string;
+};
 
-const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
+const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd', idFormulario = ID_FORMULARIO, origem = '' }) => {
+  const idDe = (sufixo: string) => `${prefixo}-${sufixo}`;
   const { t, i18n } = useTranslation();
   const tx = (k: CampoFormulario) => (textos?.[k] || '').trim() || t(chaveFormulario(k));
   const [formData, setFormData] = useState<FormData>(VAZIO);
@@ -88,6 +133,8 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const sucessoRef = useRef<HTMLDivElement>(null);
+  // o bloqueio do duplo clique (o estado só muda depois do clique seguinte já ter entrado)
+  const aEnviar = useRef(false);
 
   useEffect(() => { setLink(lerLink()); }, []);
   useEffect(() => { if (submitStatus === 'success') sucessoRef.current?.focus(); }, [submitStatus]);
@@ -123,15 +170,31 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
     return e;
   };
 
+  const limparFormulario = () => {
+    setFormData(VAZIO);
+    setComprar(false);
+    setAutoriza(false);
+    setNewsletter(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (aEnviar.current) return;
     const encontrados = validar();
     setErros(encontrados);
     const primeiro = ORDEM.find(([c]) => encontrados[c]);
     if (primeiro) {
-      document.getElementById(primeiro[1])?.focus();
+      document.getElementById(idDe(primeiro[1]))?.focus();
       return;
     }
+    // o mesmo pedido já foi recebido nesta visita (neste ou no outro formulário): não segue outra vez
+    const chave = impressao(formData, comprar, newsletter);
+    if (jaEnviado(chave)) {
+      setSubmitStatus('success');
+      limparFormulario();
+      return;
+    }
+    aEnviar.current = true;
     setIsSubmitting(true);
     setSubmitStatus('idle');
     // A versão dos textos que a pessoa viu (a versão do CRM publicada) e o idioma: com ela e com os textos das autorizações,
@@ -149,16 +212,15 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
         newsletter,
         ...(newsletter ? { newsletter_texto: tx('newsletter'), newsletter_versao: versaoTextos } : {}),
         link_o: link.o,
-        link_r: link.r
+        link_r: link.r,
+        ...(origem ? { formulario_origem: origem } : {})
       });
       if (success) {
+        marcarEnviado(chave);
         // Medição (Google Analytics do site, só para quem aceitou os cookies): pedidos enviados, com a origem do link
-        trackEvent('pedido_estudo_mercado', { origem: link.o ? `qr-${link.o}` : link.r ? 'recomendacao' : 'site' });
+        trackEvent('pedido_estudo_mercado', { origem: link.o ? `qr-${link.o}` : link.r ? 'recomendacao' : 'site', formulario: prefixo });
         setSubmitStatus('success');
-        setFormData(VAZIO);
-        setComprar(false);
-        setAutoriza(false);
-        setNewsletter(false);
+        limparFormulario();
       } else {
         setSubmitStatus('error');
       }
@@ -166,6 +228,7 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
       console.error('Erro ao enviar o pedido de estudo de mercado:', error);
       setSubmitStatus('error');
     } finally {
+      aEnviar.current = false;
       setIsSubmitting(false);
     }
   };
@@ -210,7 +273,7 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
 
   return (
     <form
-      id={ID_FORMULARIO}
+      id={idFormulario}
       onSubmit={handleSubmit}
       noValidate
       className="scroll-mt-24 rounded-[18px] bg-[#fbfbfa] px-5 pb-6 pt-6 text-[#102535] sm:rounded-[22px] sm:px-9 sm:pb-8 sm:pt-8"
@@ -235,24 +298,24 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
 
           <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              {campo('vd-nome', 'nome', `${tx('nome')} *`, erros.nome, false, { type: 'text', autoComplete: 'name', placeholder: tx('nomePlaceholder'), maxLength: 120 })}
+              {campo(idDe('nome'), 'nome', `${tx('nome')} *`, erros.nome, false, { type: 'text', autoComplete: 'name', placeholder: tx('nomePlaceholder'), maxLength: 120 })}
             </div>
 
             <fieldset className="sm:col-span-2">
               <legend className="sr-only">{tx('contactoAjuda')}</legend>
               <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-                {campo('vd-telefone', 'telemovel', tx('telefone'), erros.telemovel, !!erroContacto, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '910 000 000', maxLength: 40 })}
-                {campo('vd-email', 'email', tx('email'), erros.email, !!erroContacto, { type: 'email', autoComplete: 'email', placeholder: tx('emailPlaceholder'), maxLength: 200 })}
+                {campo(idDe('telefone'), 'telemovel', tx('telefone'), erros.telemovel, !!erroContacto, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '910 000 000', maxLength: 40 })}
+                {campo(idDe('email'), 'email', tx('email'), erros.email, !!erroContacto, { type: 'email', autoComplete: 'email', placeholder: tx('emailPlaceholder'), maxLength: 200 })}
               </div>
               <p className={erroContacto ? erroClass : 'mt-1.5 text-[13px] leading-snug text-[#697a86]'}>
                 {erroContacto || tx('contactoAjuda')}
               </p>
             </fieldset>
 
-            {campo('vd-concelho', 'concelho', `${tx('concelho')} *`, erros.concelho, false, { type: 'text', autoComplete: 'address-level2', placeholder: tx('concelhoPlaceholder'), maxLength: 80 })}
-            {campo('vd-freguesia', 'freguesia', tx('freguesia'), undefined, false, { type: 'text', placeholder: tx('freguesiaPlaceholder'), maxLength: 80 })}
+            {campo(idDe('concelho'), 'concelho', `${tx('concelho')} *`, erros.concelho, false, { type: 'text', autoComplete: 'address-level2', placeholder: tx('concelhoPlaceholder'), maxLength: 80 })}
+            {campo(idDe('freguesia'), 'freguesia', tx('freguesia'), undefined, false, { type: 'text', placeholder: tx('freguesiaPlaceholder'), maxLength: 80 })}
 
-            <fieldset className="sm:col-span-2" aria-describedby={erros.tipo ? 'vd-tipo-erro' : undefined}>
+            <fieldset className="sm:col-span-2" aria-describedby={erros.tipo ? idDe('tipo-erro') : undefined}>
               <legend className={labelClass}>{tx('tipoImovel')} *</legend>
               <div className="mt-2 flex flex-wrap gap-2">
                 {TIPOS_IMOVEL.map(([valor, chave], i) => {
@@ -267,7 +330,7 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
                       }`}
                     >
                       <input
-                        id={`vd-tipo-${i}`}
+                        id={idDe(`tipo-${i}`)}
                         type="radio"
                         name="escolha_imovel"
                         value={valor}
@@ -280,13 +343,13 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
                   );
                 })}
               </div>
-              {erros.tipo && <p id="vd-tipo-erro" className={erroClass}>{erros.tipo}</p>}
+              {erros.tipo && <p id={idDe('tipo-erro')} className={erroClass}>{erros.tipo}</p>}
             </fieldset>
 
             <div className="sm:col-span-2">
-              <label htmlFor="vd-mensagem" className={labelClass}>{tx('mensagem')}</label>
+              <label htmlFor={idDe('mensagem')} className={labelClass}>{tx('mensagem')}</label>
               <textarea
-                id="vd-mensagem"
+                id={idDe('mensagem')}
                 name="mensagem"
                 rows={2}
                 value={formData.mensagem}
@@ -299,9 +362,9 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao }) => {
           </div>
 
           <div className="mt-6 flex flex-col gap-3.5">
-            {caixa('vd-comprar', comprar, setComprar, tx('comprar'))}
-            {caixa('vd-autoriza', autoriza, v => { setAutoriza(v); if (v) limparErro('autoriza'); }, <>{tx('autorizaContacto')} *</>, erros.autoriza)}
-            {caixa('vd-newsletter', newsletter, setNewsletter, tx('newsletter'))}
+            {caixa(idDe('comprar'), comprar, setComprar, tx('comprar'))}
+            {caixa(idDe('autoriza'), autoriza, v => { setAutoriza(v); if (v) limparErro('autoriza'); }, <>{tx('autorizaContacto')} *</>, erros.autoriza)}
+            {caixa(idDe('newsletter'), newsletter, setNewsletter, tx('newsletter'))}
             <p className="text-[12px] leading-[1.6] text-[#697a86]">
               {tx('rgpd')}{' '}
               <Link to="/politica-privacidade" className="font-medium text-[#243b4c] underline underline-offset-2">{tx('privacidade')}</Link>

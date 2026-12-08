@@ -333,7 +333,7 @@ function origemDoLink(url: URL): string {
 }
 
 /**
- * /vender: o título, a descrição e a imagem da partilha podem ser mudados no CRM (Site globalead.pt › Vender, secção 9;
+ * /vender: o título, a descrição e a imagem da partilha podem ser mudados no CRM (Site globalead.pt › Vender, secção 12;
  * tabela site_paginas). Em inglês só contam os textos em inglês (sem eles ficam os de PAGE_META_EN); a imagem é a mesma.
  */
 async function partilhaVender(env: Env, lang: Lang): Promise<Partial<Meta> | null> {

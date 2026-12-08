@@ -416,17 +416,17 @@
   --glvc-container: 1216px; /* a mesma largura útil dos outros blocos da página (max-w-7xl com 32 px de margem) */
 }
 #globalead-video-carousel.glvc--compacto .glvc-section {
-  padding: 64px 16px;
+  padding: 80px 16px; /* 07/12: o mesmo espaço das outras secções da /vender (py-20 md:py-28) */
   background: #f9fafb; /* cinzento claro: separa os vídeos dos blocos brancos à volta */
 }
 @media (min-width: 640px) {
-  #globalead-video-carousel.glvc--compacto .glvc-section { padding: 64px 24px; }
-}
-@media (min-width: 768px) {
   #globalead-video-carousel.glvc--compacto .glvc-section { padding: 80px 24px; }
 }
+@media (min-width: 768px) {
+  #globalead-video-carousel.glvc--compacto .glvc-section { padding: 112px 24px; }
+}
 @media (min-width: 1024px) {
-  #globalead-video-carousel.glvc--compacto .glvc-section { padding: 80px 32px; }
+  #globalead-video-carousel.glvc--compacto .glvc-section { padding: 112px 32px; }
 }
 #globalead-video-carousel.glvc--compacto .glvc-title {
   color: #111827;

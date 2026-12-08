@@ -1,5 +1,5 @@
 {
-  "_nota": "Página /vender: o que não é texto (pessoas da Equipa, vídeos, testemunhos, contactos, partilha). Os textos de origem estão nas traduções (paginaVender, pedidoVenda, …). Tudo isto se pode mudar no CRM (Site globalead.pt › Vender); aqui fica só o ponto de partida.",
+  "_nota": "Página /vender: o que não é texto (pessoas da Equipa, vídeos, testemunhos, quem assina a visão, contactos, partilha). Os textos de origem estão nas traduções (paginaVender, pedidoVenda, …). Tudo isto se pode mudar no CRM (Site globalead.pt › Vender); aqui fica só o ponto de partida.",
   "equipa": {
     "pessoas": [
       { "id": "3d3c8c03-b6a9-4da3-861d-b89942a5a5b0", "chave": "carlos" },
@@ -15,6 +15,7 @@
       { "id": "ana", "nome": "Ana Fernandes", "foto": "https://globalead.pt/testemonials/Ana.jpg", "plataforma": "Facebook", "chave": "ana", "excerto": "excertoAna" }
     ]
   },
+  "quem": { "visaoPessoa": "3d3c8c03-b6a9-4da3-861d-b89942a5a5b0" },
   "final": {
     "telefone": "910 647 620",
     "whatsapp": "351910647620",
