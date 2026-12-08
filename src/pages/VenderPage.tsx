@@ -211,7 +211,7 @@ const Galeria: React.FC<{ fotos: FotoGaleriaVender[] }> = ({ fotos }) => (
   </div>
 );
 
-// Os dois formulários (07/12, à noite): o gradiente azul (como na página Recrutamento) e, se houver, a fotografia por baixo dele
+// O formulário final (07/12, à noite; até 08/12 também o intermédio): o gradiente azul (como na página Recrutamento) e, se houver, a fotografia por baixo dele
 // (decorativa, com um ponto focal para cada aparelho, sempre coberta pelo azul, para o texto se ler bem); o cartão branco do
 // formulário fica por cima, sem nada atrás dos campos. No computador: o texto à esquerda e o cartão à direita; no telemóvel: o
 // texto e, por baixo, o cartão.
@@ -254,6 +254,40 @@ const SeccaoFormulario: React.FC<{
       </div>
       <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">{formulario}</div>
       {contactos && <div className="lg:col-start-1 lg:row-start-2 lg:self-end">{contactos}</div>}
+    </div>
+  </section>
+);
+
+// O formulário intermédio (08/12, briefing do Carlos): o fundo da página fica branco (nada de secção azul-marinho nem de espaço
+// vazio dos lados). Em cima, o título, o texto e uma pequena linha azul-clara; por baixo, um só bloco com a faixa fotográfica
+// estreita (opcional, editável no CRM: fotografia, texto alternativo e um ponto focal para cada aparelho; só com «gradiente», um
+// azul muito suave por cima) e o formulário, em fundo cinzento muito claro (VenderForm, disposicao="faixa"). No telemóvel,
+// tudo numa coluna.
+type DadosIntermedio = DadosFormulario & { fotoAlt?: string; gradiente?: boolean };
+const GRADIENTE_FAIXA = 'linear-gradient(90deg, rgba(121,178,233,0.30) 0%, rgba(121,178,233,0.12) 40%, rgba(121,178,233,0) 72%)';
+const SeccaoIntermedia: React.FC<{ idTitulo: string; f: DadosIntermedio; formulario: React.ReactNode }> = ({ idTitulo, f, formulario }) => (
+  <section className={`bg-white ${ESPACO}`} aria-labelledby={idTitulo}>
+    <div className={MARGENS}>
+      <h2 id={idTitulo} className={tituloSeccao}>{f.titulo}</h2>
+      {f.texto && <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-relaxed text-gray-700 md:text-lg">{f.texto}</p>}
+      <span aria-hidden="true" className="mt-7 block h-1 w-20 rounded-full bg-[#79b2e9]" />
+      <div className="mt-9 overflow-hidden rounded-xl border border-[#e3e9ef] md:mt-10">
+        {texto(f.foto) && (
+          <div className="relative h-[112px] sm:h-[104px] lg:h-[88px]">
+            <img
+              src={fotoSrc(f.foto)}
+              onError={onImageCdnError}
+              alt={texto(f.fotoAlt)}
+              loading="lazy"
+              decoding="async"
+              className={`h-full w-full ${OBJ_FOCO}`}
+              style={focos(f.focoPc, f.focoTm)}
+            />
+            {f.gradiente === true && <span aria-hidden="true" className="absolute inset-0" style={{ background: GRADIENTE_FAIXA }} />}
+          </div>
+        )}
+        {formulario}
+      </div>
     </div>
   </section>
 );
@@ -423,7 +457,7 @@ const VenderPage: React.FC = () => {
       </div>
 
       {/* 4. Formulário intermédio (o botão do cabeçalho do site leva a este formulário: id «pedido-estudo») */}
-      <SeccaoFormulario
+      <SeccaoIntermedia
         idTitulo="vender-intermedio"
         f={c.intermedio}
         formulario={
@@ -433,6 +467,7 @@ const VenderPage: React.FC = () => {
             prefixo="vdi"
             idFormulario={ID_FORMULARIO}
             origem={texto(c.intermedio.origem) || ORIGEM_INTERMEDIO}
+            disposicao="faixa"
           />
         }
       />

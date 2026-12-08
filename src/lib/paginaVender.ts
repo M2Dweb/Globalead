@@ -66,7 +66,9 @@ export type ConteudoVender = {
   equipa: { titulo: string; apoio: string; pessoas: PessoaVender[] };
   metodo: { titulo: string; passos: PassoVender[] };
   como: { titulo: string; temas: TemaVender[]; acompanhamentoTitulo: string; acompanhamento: TemaVender[]; incluido: string };
-  intermedio: { titulo: string; texto: string; foto: string; focoPc: Foco; focoTm: Foco; origem: string };
+  // o formulário intermédio (08/12, briefing do Carlos): a fotografia é uma faixa estreita por cima do formulário, com o texto
+  // alternativo, um ponto focal para cada aparelho e, só quando for preciso, um gradiente azul muito suave (gradiente: true)
+  intermedio: { titulo: string; texto: string; foto: string; fotoAlt: string; focoPc: Foco; focoTm: Foco; gradiente: boolean; origem: string };
   videos: { etiqueta: string; titulo: string; intro: string; refs: string[] };
   testemunhos: {
     titulo: string; googleNota: string; googleTexto: string; googleLigacaoTexto: string; googleLigacao: string;
@@ -134,8 +136,8 @@ export function conteudoDeOrigem(t: TFunction): ConteudoVender {
       acompanhamento: comIcones(acompanhamento, IDS_ACOMPANHAMENTO, ICONES_ACOMPANHAMENTO, 'acompanhamento')
     },
     intermedio: {
-      titulo: t('paginaVender.intermedio.titulo'), texto: t('paginaVender.intermedio.texto'), foto: '',
-      focoPc: { x: 50, y: 50 }, focoTm: { x: 50, y: 50 }, origem: ORIGEM_INTERMEDIO
+      titulo: t('paginaVender.intermedio.titulo'), texto: t('paginaVender.intermedio.texto'), foto: '', fotoAlt: '',
+      focoPc: { x: 50, y: 50 }, focoTm: { x: 50, y: 50 }, gradiente: false, origem: ORIGEM_INTERMEDIO
     },
     videos: { etiqueta: t('imoveis.videos.etiqueta'), titulo: t('imoveis.videos.titulo'), intro: t('paginaVender.videos.intro'), refs: [...ORIGEM.videos.refs] },
     testemunhos: {
