@@ -1491,7 +1491,7 @@
       "botao": "Conheça como trabalhamos"
     },
     "metodo": {
-      "titulo": "Estratégia",
+      "titulo": "O nosso método",
       "passos": [
         {
           "titulo": "Compreender",
@@ -1575,8 +1575,26 @@
     },
     "testemunhos": {
       "titulo": "O que dizem os proprietários",
+      "subtitulo": "A confiança de quem já caminhou connosco.",
       "google": "no Google",
       "googleLigacao": "Ver as avaliações",
+      "googleTodas": "Ver todas as avaliações no Google",
+      "googleContagem": "Com base em {n} avaliações",
+      "googleContagemUma": "Com base em 1 avaliação",
+      "googleLer": "Ler no Google",
+      "googleAnonimo": "Utilizador do Google",
+      "googleIndisponivel": "De momento, não é possível mostrar as avaliações do Google.",
+      "aCarregar": "A carregar as avaliações do Google…",
+      "carrossel": "carrossel",
+      "regiao": "Avaliações no Google",
+      "cartao": "avaliação",
+      "posicao": "{{n}} de {{total}}",
+      "anterior": "Avaliações anteriores",
+      "seguinte": "Avaliações seguintes",
+      "irPara": "Mostrar a partir da avaliação {{n}}",
+      "estrelas": "{{n}} de 5 estrelas",
+      "media": "Classificação média no Google: {{nota}} em 5",
+      "novaJanela": " (abre numa nova janela)",
       "origem": "Publicado no {{plataforma}}",
       "lerTudo": "Ler o testemunho completo",
       "lerMenos": "Mostrar menos",

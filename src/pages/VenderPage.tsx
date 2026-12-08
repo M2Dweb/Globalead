@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Aperture, BarChart3, CalendarCheck, Camera, Check, ChevronDown, ClipboardCheck, FileCheck, FileText, Gauge, Handshake, Home, KeyRound,
-  Landmark, ListChecks, MapPin, Megaphone, MessageCircle, PaintRoller, Phone, Rocket, Scale, Search, Share2, ShieldCheck, Star, Target,
+  Landmark, ListChecks, MapPin, Megaphone, MessageCircle, PaintRoller, Phone, Rocket, Scale, Search, Share2, ShieldCheck, Target,
   TrendingUp, UserCheck, Users, type LucideIcon
 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
+import AvaliacoesGoogle from '../components/AvaliacoesGoogle';
 import LoadingSpinner from '../components/LoadingSpinner';
 import SEOHead from '../components/SEOHead';
 import VenderForm, { ID_FORMULARIO, ID_FORMULARIO_FINAL } from '../components/VenderForm';
@@ -15,16 +16,16 @@ import { supabase } from '../lib/supabase';
 import { imageUrl, onImageCdnError } from '../lib/imageUrl';
 import { getTranslated, type TranslatableRow } from '../lib/translations';
 import {
-  ligacaoTelefone, ligacaoWhatsapp, useConteudoVender, ORIGEM_FINAL, ORIGEM_INTERMEDIO,
-  type Foco, type FotoGaleriaVender, type TemaVender, type TestemunhoVender
+  ligacaoTelefone, ligacaoWhatsapp, useConteudoVender, ORIGEM_FINAL, ORIGEM_INTERMEDIO, type Foco, type TemaVender
 } from '../lib/paginaVender';
 
 // Página /vender: a apresentação do serviço aos proprietários e o pedido de estudo de mercado (em dois formulários).
 // É a página dos QR codes (?o=escritorio|montra|cartoes|folhetos|placas) e dos links de recomendação (?r=<código>) gerados no CRM;
 // a origem fica guardada na visita e segue com o formulário.
-// Ordem (pedido do Carlos, 07/12 à noite): 1. topo · 2. estratégia · 3. como ajudamos a vender · 4. formulário intermédio ·
-// 5. como acompanhamos a venda · 6. vídeos (o componente da página Imóveis) · 7. o que dizem os proprietários (até quatro
-// testemunhos e a galeria de fotografias) · 8. a visão · 9. formulário final · 10. principais dúvidas · 11. rodapé (o do site).
+// Ordem (pedido do Carlos, 07/12 à noite): 1. topo · 2. o nosso método (até 08/12, «Estratégia») · 3. como ajudamos a vender ·
+// 4. formulário intermédio · 5. como acompanhamos a venda · 6. vídeos (o componente da página Imóveis) · 7. o que dizem os
+// proprietários (08/12: as avaliações do Google, lidas automaticamente da ficha oficial; ver AvaliacoesGoogle) · 8. a visão ·
+// 9. formulário final · 10. principais dúvidas · 11. rodapé (o do site).
 // As secções sem conteúdo não aparecem. «Quem o vai acompanhar» e «Serviços» saíram da página (os dados continuam guardados).
 // Design: uma página leve, com espaço entre as secções — o topo escuro com a fotografia e o gradiente azul-escuro (como na página
 // Recrutamento) → secções claras com apontamentos azuis (números e ícones de linha do mesmo azul-claro) → os formulários com o
@@ -60,9 +61,11 @@ const ESPACO = 'py-20 md:py-28';
 const MARGENS = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 // fundo azul muito claro (Como ajudamos a vender); os apontamentos azuis são os azuis do site
 const AZUL_CLARO = '#f4f8fc';
-// 07/12 (noite, imagem de referência do Carlos): o azul-claro dos números e de todos os ícones de linha (Estratégia e Como
-// ajudamos), todos com a mesma espessura de linha; a linha vertical fina que separa as partes de cada cartão
+// 07/12 (noite, imagem de referência do Carlos): o azul dos ícones de linha de «Como ajudamos», todos com a mesma espessura
+// de linha; a linha vertical fina que separa as partes de cada cartão. 08/12: os números de «O nosso método» passam para o
+// azul-claro da identidade da Globalead (AZUL_NUMERO)
 const AZUL_ICONE = '#4a9fdc';
+const AZUL_NUMERO = '#79b2e9';
 const TRACO = 1.5;
 const LINHA = 'w-px flex-none self-stretch bg-[#d5e3f0]';
 const numero = (i: number) => String(i + 1).padStart(2, '0');
@@ -88,31 +91,26 @@ const posicao = (f?: Foco) => {
 const focos = (pc?: Foco, tm?: Foco) => ({ '--foco-pc': posicao(pc), '--foco-tm': posicao(tm) }) as React.CSSProperties;
 const OBJ_FOCO = 'object-cover object-[var(--foco-tm)] lg:object-[var(--foco-pc)]';
 
-// Um passo da «Estratégia» (07/12, à noite, como na imagem de referência): o número grande, a linha vertical, o ícone de linha
-// numa área própria e o conteúdo; as larguras são fixas, por isso os títulos e os textos começam no mesmo sítio em todos os
-// cartões. No telemóvel, tudo mais pequeno, na mesma disposição.
-const Passo: React.FC<{ x: TemaVender; i: number }> = ({ x, i }) => {
-  const Icone = ICONES[x.icone] || BarChart3;
-  return (
-    <li className="flex items-center rounded-2xl border border-[#e2ebf3] bg-[#f7fafd] px-4 py-5 sm:px-6 sm:py-6 xl:px-7 xl:py-7">
-      <span
-        aria-hidden="true"
-        className="w-10 flex-none text-[32px] font-bold leading-none tracking-tight tabular-nums sm:w-[60px] sm:text-[46px] lg:w-14 lg:text-[44px] xl:w-[72px] xl:text-[56px]"
-        style={{ color: AZUL_ICONE }}
-      >
-        {numero(i)}
-      </span>
-      <span aria-hidden="true" className={`mx-3 sm:mx-5 lg:mx-4 xl:mx-6 ${LINHA}`} />
-      <span aria-hidden="true" className="flex w-7 flex-none justify-center sm:w-10 xl:w-[52px]">
-        <Icone className="h-7 w-7 sm:h-10 sm:w-10 xl:h-[52px] xl:w-[52px]" style={{ color: AZUL_ICONE }} strokeWidth={TRACO} />
-      </span>
-      <div className="ml-3.5 min-w-0 sm:ml-5 lg:ml-4 xl:ml-6">
-        <h3 className="text-[17px] font-semibold leading-snug text-gray-900 sm:text-[19px] xl:text-xl">{x.titulo}</h3>
-        <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-gray-700 sm:text-base">{x.texto}</p>
-      </div>
-    </li>
-  );
-};
+// Um passo de «O nosso método» (08/12, pedido e imagem de referência do Carlos): só a numeração (01 a 06), maior e no
+// azul-claro da Globalead, a linha vertical fina e o conteúdo, sem ícones (nem o espaço deles). A coluna do número tem sempre
+// a largura de dois algarismos, por isso os títulos e os textos começam no mesmo sítio em todos os cartões. No telemóvel,
+// tudo mais pequeno, na mesma disposição.
+const Passo: React.FC<{ x: TemaVender; i: number }> = ({ x, i }) => (
+  <li className="flex items-center rounded-2xl border border-[#e2ebf3] bg-[#f7fafd] px-5 py-6 sm:px-7 sm:py-7 xl:px-8 xl:py-8">
+    <span
+      aria-hidden="true"
+      className="w-[1.3em] flex-none text-[44px] font-bold leading-none tracking-tight tabular-nums sm:text-[56px] lg:text-[54px] xl:text-[64px]"
+      style={{ color: AZUL_NUMERO }}
+    >
+      {numero(i)}
+    </span>
+    <span aria-hidden="true" className={`mx-4 sm:mx-6 xl:mx-7 ${LINHA}`} />
+    <div className="min-w-0">
+      <h3 className="text-[17px] font-semibold leading-snug text-gray-900 sm:text-[19px] xl:text-xl">{x.titulo}</h3>
+      <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-gray-700 sm:text-base">{x.texto}</p>
+    </div>
+  </li>
+);
 
 // Um bloco de «Como ajudamos a vender» (07/12, à noite): o ícone de linha numa coluna própria, centrado na vertical, a linha
 // vertical a seguir e o conteúdo (o título e o texto começam sempre no mesmo sítio). Blocos claros com texto escuro.
@@ -131,85 +129,6 @@ const Bloco: React.FC<{ x: TemaVender }> = ({ x }) => {
     </div>
   );
 };
-
-// Um testemunho (07/12, à noite): as estrelas, o texto (com «ler tudo» se houver o completo) e, em baixo, a fotografia (se
-// houver), o nome, a localização e a origem (com a ligação para o testemunho completo, se houver)
-const Testemunho: React.FC<{ x: TestemunhoVender; lerTudo: string; lerMenos: string }> = ({ x, lerTudo, lerMenos }) => {
-  const [aberto, setAberto] = useState(false);
-  const curto = texto(x.excerto) || texto(x.texto);
-  const completo = texto(x.texto);
-  const temMais = !!completo && completo !== curto;
-  const local = texto(x.local), origem = texto(x.origem), ligacao = texto(x.ligacao);
-  return (
-    <figure className="flex h-full flex-col rounded-2xl border border-[#edf1f5] bg-gray-50 p-6 sm:p-7">
-      <div className="flex text-yellow-400" aria-hidden="true">
-        {[...Array(5)].map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}
-      </div>
-      <blockquote className="mt-3 flex-grow whitespace-pre-line leading-relaxed text-gray-700">“{aberto && temMais ? completo : curto}”</blockquote>
-      {temMais && (
-        <button
-          type="button"
-          onClick={() => setAberto(v => !v)}
-          aria-expanded={aberto}
-          className="mt-3 self-start text-sm font-semibold text-[#1689cd] hover:underline"
-        >
-          {aberto ? lerMenos : lerTudo}
-        </button>
-      )}
-      <figcaption className="mt-5 flex items-center gap-3 border-t border-gray-200 pt-4">
-        {texto(x.foto) && (
-          <img
-            src={fotoSrc(x.foto)}
-            onError={onImageCdnError}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="h-11 w-11 flex-none rounded-full object-cover object-[50%_18%]"
-          />
-        )}
-        <div className="min-w-0">
-          <p className="font-semibold text-gray-900">{x.nome}</p>
-          {(local || origem || ligacao) && (
-            <p className="text-sm text-gray-500">
-              {local}
-              {local && (origem || ligacao) ? ' · ' : ''}
-              {ligacao ? (
-                <a href={ligacao} target="_blank" rel="noopener noreferrer" className="font-medium text-[#1689cd] hover:underline">
-                  {origem || lerTudo} <span aria-hidden="true">↗</span>
-                </a>
-              ) : origem}
-            </p>
-          )}
-        </div>
-      </figcaption>
-    </figure>
-  );
-};
-
-// A galeria (07/12, à noite): até quatro fotografias reais do Carlos com proprietários; só aparecem as que têm a autorização das
-// pessoas confirmada no CRM. No computador, numa linha, em alturas alternadas (dinâmica, sem pesar); no telemóvel, em duas
-// colunas. Cada fotografia tem o texto alternativo, a legenda (opcional) e um ponto focal para cada aparelho.
-const COLUNAS_GALERIA = ['', 'lg:grid-cols-2', 'lg:grid-cols-2', 'lg:grid-cols-3', 'lg:grid-cols-4'];
-const Galeria: React.FC<{ fotos: FotoGaleriaVender[] }> = ({ fotos }) => (
-  <div className={`mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:mt-14 lg:items-start lg:gap-5 ${COLUNAS_GALERIA[fotos.length] || 'lg:grid-cols-4'}`}>
-    {fotos.map((g, i) => (
-      <figure key={g.id || i} className={`min-w-0 ${fotos.length === 1 ? 'col-span-2 lg:col-span-1' : ''} ${i % 2 === 1 ? 'lg:mt-8' : ''}`}>
-        <div className="aspect-square overflow-hidden rounded-xl bg-gray-100 lg:aspect-[4/3]">
-          <img
-            src={fotoSrc(g.foto)}
-            onError={onImageCdnError}
-            alt={texto(g.alt)}
-            loading="lazy"
-            decoding="async"
-            className={`h-full w-full ${OBJ_FOCO}`}
-            style={focos(g.focoPc, g.focoTm)}
-          />
-        </div>
-        {texto(g.legenda) && <figcaption className="mt-2.5 text-[13px] leading-snug text-gray-600">{texto(g.legenda)}</figcaption>}
-      </figure>
-    ))}
-  </div>
-);
 
 // O formulário final (07/12, à noite; até 08/12 também o intermédio): o gradiente azul (como na página Recrutamento) e, se houver, a fotografia por baixo dele
 // (decorativa, com um ponto focal para cada aparelho, sempre coberta pelo azul, para o texto se ler bem); o cartão branco do
@@ -321,12 +240,6 @@ const VenderPage: React.FC = () => {
   const etapas = c.como.acompanhamento;
   const colunas = Math.min(4, Math.max(1, etapas.length));
   const temContactos = !!(c.final.telefone || c.final.whatsapp || c.final.morada);
-  // os testemunhos (até quatro): um cartão sem texto ou sem nome fica escondido até ser completado no CRM
-  const testemunhos = c.testemunhos.itens.filter(x => (texto(x.excerto) || texto(x.texto)) && texto(x.nome)).slice(0, 4);
-  // a galeria (até quatro): só as fotografias com a autorização das pessoas confirmada no CRM
-  const galeria = (Array.isArray(c.testemunhos.galeria) ? c.testemunhos.galeria : [])
-    .filter(g => g && texto(g.foto) && g.autorizada === true)
-    .slice(0, 4);
   // o botão do WhatsApp da visão: só com o número (posto pelo CRM) e o texto do botão
   const whatsappVisao = texto(c.quem.visaoWhatsapp).replace(/\D/g, '').length >= 9 && texto(c.quem.visaoBotao)
     ? ligacaoWhatsapp(c.quem.visaoWhatsapp, c.quem.visaoMensagem)
@@ -425,9 +338,10 @@ const VenderPage: React.FC = () => {
         )}
       </section>
 
-      {/* 2. e 3. Estratégia e Como ajudamos a vender (secções claras). O botão do topo leva aqui. */}
+      {/* 2. e 3. O nosso método e Como ajudamos a vender (secções claras). O botão do topo leva aqui. */}
       <div id="como-trabalhamos" className="scroll-mt-20">
-        {/* Estratégia: cartões numerados 01, 02, … (duas colunas no computador, uma no tablet e no telemóvel) */}
+        {/* O nosso método: o título e logo os cartões numerados 01, 02, … (sem texto de introdução; duas colunas no
+            computador, uma no tablet e no telemóvel) */}
         {c.metodo.passos.length > 0 && (
           <section className={ESPACO} aria-labelledby="vender-metodo">
             <div className={MARGENS}>
@@ -516,40 +430,16 @@ const VenderPage: React.FC = () => {
         <VideoPortfolioCarousel refs={c.videos.refs} etiqueta={c.videos.etiqueta} titulo={c.videos.titulo} intro={c.videos.intro} compacto />
       )}
 
-      {/* 7. O que dizem os proprietários: toda a largura; a classificação em cima; até quatro testemunhos (2 × 2 no computador,
-          um por baixo do outro no telemóvel) e a galeria de fotografias */}
-      {(testemunhos.length > 0 || galeria.length > 0) && (
-        <section className={ESPACO} aria-labelledby="vender-testemunhos">
-          <div className={MARGENS}>
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-              <h2 id="vender-testemunhos" className={tituloSeccao}>{c.testemunhos.titulo}</h2>
-              {c.testemunhos.googleNota && (
-                <a href={c.testemunhos.googleLigacao} target="_blank" rel="noopener noreferrer" className="group inline-flex flex-wrap items-center gap-2 text-sm text-gray-600">
-                  <strong className="text-base font-bold text-gray-900">{c.testemunhos.googleNota}</strong>
-                  <span className="flex text-yellow-400" aria-hidden="true">
-                    {[...Array(5)].map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}
-                  </span>
-                  <span>{c.testemunhos.googleTexto}</span>
-                  {c.testemunhos.googleLigacaoTexto && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-[#1689cd] group-hover:underline">{c.testemunhos.googleLigacaoTexto} ↗</span>
-                    </>
-                  )}
-                </a>
-              )}
-            </div>
-            {testemunhos.length > 0 && (
-              <div className={`mt-10 grid grid-cols-1 gap-5 md:gap-6 ${testemunhos.length > 1 ? 'md:grid-cols-2' : ''}`}>
-                {testemunhos.map(x => (
-                  <Testemunho key={x.id} x={x} lerTudo={c.testemunhos.lerTudo} lerMenos={c.testemunhos.lerMenos} />
-                ))}
-              </div>
-            )}
-            {galeria.length > 0 && <Galeria fotos={galeria} />}
-          </div>
-        </section>
-      )}
+      {/* 7. O que dizem os proprietários (08/12, pedido e imagem de referência do Carlos): o título, o subtítulo e as avaliações
+          do Google, lidas no servidor da ficha oficial da Globalead Portugal e atualizadas sozinhas (a classificação, o número
+          de avaliações e as quatro mais recentes com comentário, num carrossel); nada é escrito à mão */}
+      <section className={ESPACO} aria-labelledby="vender-testemunhos">
+        <div className={MARGENS}>
+          <h2 id="vender-testemunhos" className={tituloSeccao}>{c.testemunhos.titulo}</h2>
+          {c.testemunhos.subtitulo && <p className="mt-3 text-base leading-relaxed text-gray-600 md:text-lg">{c.testemunhos.subtitulo}</p>}
+          <AvaliacoesGoogle textos={c.testemunhos} className="mt-10 md:mt-12" />
+        </div>
+      </section>
 
       {/* 8. A visão: uma caixa azul-marinho centrada, com espaço branco à volta; o título centrado e o texto numa só coluna, de
           largura limitada (alinhado à esquerda). Em baixo: quem assina (à esquerda) e o botão do WhatsApp (à direita); no

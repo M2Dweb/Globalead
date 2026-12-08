@@ -7,6 +7,8 @@
  *   endereços antigos da Netlify (/.netlify/functions/...) continuam a
  *   responder, para um separador aberto com o site antigo não falhar a
  *   subscrição da newsletter.
+ * - /api/avaliacoes-google: as avaliações do Google da página /vender, lidas
+ *   no servidor com a API oficial do Google (server/avaliacoes-google.ts).
  * - Crawlers sociais (WhatsApp, Facebook, LinkedIn, ...) recebem a página com
  *   as meta tags certas (server/og.ts).
  * - Tudo o resto segue para os ficheiros do dist/ (a SPA).
@@ -14,6 +16,7 @@
 import { ogResponse, type Env } from './og';
 import { newsletterSubscribe } from './newsletter';
 import { r2List, type R2Bucket } from './r2-list';
+import { avaliacoesGoogle } from './avaliacoes-google';
 
 type WorkerEnv = Env & {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
@@ -21,7 +24,7 @@ type WorkerEnv = Env & {
 };
 
 export default {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv, ctx?: { waitUntil(promessa: Promise<unknown>): void }): Promise<Response> {
     const { pathname } = new URL(request.url);
 
     if (pathname === '/api/newsletter-subscribe' || pathname === '/.netlify/functions/newsletter-subscribe') {
@@ -29,6 +32,9 @@ export default {
     }
     if (pathname === '/api/r2-list' || pathname === '/.netlify/functions/r2-list') {
       return r2List(request, env);
+    }
+    if (pathname === '/api/avaliacoes-google') {
+      return avaliacoesGoogle(request, env, ctx);
     }
 
     return (await ogResponse(request, env)) || env.ASSETS.fetch(request);

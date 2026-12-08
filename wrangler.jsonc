@@ -8,6 +8,10 @@
 //
 // Segredos (Settings → Variables and Secrets, tipo "Secret"; não ficam aqui):
 //   SUPABASE_SERVICE_ROLE_KEY  e  BREVO_API_KEY
+//   As avaliações do Google da página /vender (server/avaliacoes-google.ts):
+//   GOOGLE_BUSINESS_CLIENT_ID, GOOGLE_BUSINESS_CLIENT_SECRET e
+//   GOOGLE_BUSINESS_REFRESH_TOKEN; opcional: GOOGLE_BUSINESS_LOCATION
+//   («accounts/<número>/locations/<número>»)
 {
   "name": "globalead",
   "main": "server/worker.ts",

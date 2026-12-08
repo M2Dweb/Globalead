@@ -70,8 +70,16 @@ export type ConteudoVender = {
   // alternativo, um ponto focal para cada aparelho e, só quando for preciso, um gradiente azul muito suave (gradiente: true)
   intermedio: { titulo: string; texto: string; foto: string; fotoAlt: string; focoPc: Foco; focoTm: Foco; gradiente: boolean; origem: string };
   videos: { etiqueta: string; titulo: string; intro: string; refs: string[] };
+  // 08/12 (pedido do Carlos): «O que dizem os proprietários» mostra as avaliações do Google, lidas automaticamente da ficha
+  // oficial (a classificação, o número de avaliações e as avaliações nunca ficam escritos aqui nem no CRM). Os textos fixos:
+  // subtitulo; googleTodas (a ligação para todas as avaliações); googleContagem («{n}» = o número de avaliações) e
+  // googleContagemUma (com uma só); googleLer (em cada cartão); googleAnonimo (o nome de uma avaliação anónima);
+  // googleIndisponivel (quando o Google não responde); googleLigacao: a ficha no Google, usada quando o Google não a dá.
+  // googleNota, googleTexto, googleLigacaoTexto, lerTudo, lerMenos, itens e galeria já não aparecem na página (ficam
+  // guardados nas versões do CRM).
   testemunhos: {
-    titulo: string; googleNota: string; googleTexto: string; googleLigacaoTexto: string; googleLigacao: string;
+    titulo: string; subtitulo: string; googleNota: string; googleTexto: string; googleLigacaoTexto: string; googleLigacao: string;
+    googleTodas: string; googleContagem: string; googleContagemUma: string; googleLer: string; googleAnonimo: string; googleIndisponivel: string;
     lerTudo: string; lerMenos: string; itens: TestemunhoVender[]; galeria: FotoGaleriaVender[];
   };
   // visaoContacto: a pessoa da equipa do CRM cujo número de trabalho abre o WhatsApp (escolhida no CRM); visaoWhatsapp: esse
@@ -93,7 +101,8 @@ export type ConteudoVender = {
 // os ids e os ícones de partida de cada lista (os ícones são os nomes do lucide-react, os mesmos da lista do editor do CRM);
 // os textos (07/12: os da apresentação da Globalead) estão nas traduções, pela mesma ordem
 const IDS_PASSOS = ['compreender', 'analisar', 'planear', 'preparar', 'executar', 'acompanhar'];
-// 07/12 (novo design, «Estratégia»): um ícone de linha em cada cartão
+// 07/12 (novo design, «Estratégia»): um ícone de linha em cada cartão. 08/12 («O nosso método»): os cartões ficam só com a
+// numeração; os ícones continuam nos dados (guardados nas versões do CRM), mas já não aparecem na página.
 const ICONES_PASSOS = ['message-circle', 'bar-chart-3', 'target', 'clipboard-check', 'list-checks', 'handshake'];
 const IDS_TEMAS = ['analise', 'preparacao', 'apresentacao', 'promocao'];
 const ICONES_TEMAS = ['search', 'paint-roller', 'aperture', 'rocket'];
@@ -141,8 +150,12 @@ export function conteudoDeOrigem(t: TFunction): ConteudoVender {
     },
     videos: { etiqueta: t('imoveis.videos.etiqueta'), titulo: t('imoveis.videos.titulo'), intro: t('paginaVender.videos.intro'), refs: [...ORIGEM.videos.refs] },
     testemunhos: {
-      titulo: t('paginaVender.testemunhos.titulo'), googleNota: ORIGEM.testemunhos.googleNota, googleTexto: t('paginaVender.testemunhos.google'),
+      titulo: t('paginaVender.testemunhos.titulo'), subtitulo: t('paginaVender.testemunhos.subtitulo'),
+      googleNota: ORIGEM.testemunhos.googleNota, googleTexto: t('paginaVender.testemunhos.google'),
       googleLigacaoTexto: t('paginaVender.testemunhos.googleLigacao'), googleLigacao: ORIGEM.testemunhos.googleLigacao,
+      googleTodas: t('paginaVender.testemunhos.googleTodas'), googleContagem: t('paginaVender.testemunhos.googleContagem'),
+      googleContagemUma: t('paginaVender.testemunhos.googleContagemUma'), googleLer: t('paginaVender.testemunhos.googleLer'),
+      googleAnonimo: t('paginaVender.testemunhos.googleAnonimo'), googleIndisponivel: t('paginaVender.testemunhos.googleIndisponivel'),
       lerTudo: t('paginaVender.testemunhos.lerTudo'), lerMenos: t('paginaVender.testemunhos.lerMenos'),
       itens: ORIGEM.testemunhos.itens.map(x => ({
         id: x.id, nome: x.nome, local: '', foto: x.foto, origem: t('paginaVender.testemunhos.origem', { plataforma: x.plataforma }),
