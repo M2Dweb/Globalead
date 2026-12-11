@@ -1,6 +1,8 @@
 {
   "nav": {
-    "sobre": "Sobre",
+    "sobre": "Sobre nós",
+    "vender": "Vender",
+    "recrutamento": "Recrutamento",
     "imoveis": "Imóveis",
     "credito": "Crédito",
     "seguros": "Seguros",
@@ -1414,6 +1416,10 @@
     "prevalencia": "Esta é uma tradução de cortesia. Em caso de divergência, prevalece a versão em português."
   },
   "seo": {
+    "recrutamento": {
+      "title": "Recrutamento: consultor imobiliário | Globalead Portugal",
+      "description": "Junte-se à equipa da Globalead Portugal. Procuramos consultores imobiliários, com ou sem experiência, com formação, acompanhamento e ferramentas próprias."
+    },
     "sobre": {
       "title": "Sobre Nós | Globalead Portugal",
       "description": "Conheça a Globalead Portugal: a nossa história, valores e equipa especializada em imobiliário, crédito habitação, seguros e energia. Acompanhamento gratuito e personalizado."

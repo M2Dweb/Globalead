@@ -66,11 +66,6 @@ const PAGE_META: Record<string, Meta> = {
     description:
       'Veja o catálogo de imóveis disponíveis: apartamentos, moradias, terrenos e empreendimentos em todo o país.',
   },
-  '/seguros': {
-    title: 'Seguros Auto, Vida e Habitação | Globalead Portugal',
-    description:
-      'Compare e contrate seguros automóvel, vida, habitação e saúde. A melhor proteção ao melhor preço, sem custos para si.',
-  },
   '/credito': {
     title: 'Crédito Habitação e Simulador | Globalead Portugal',
     description:
@@ -91,6 +86,11 @@ const PAGE_META: Record<string, Meta> = {
     description:
       'Conhecemos a sua situação, preparamos a estratégia para apresentar a sua casa ao mercado e acompanhamos a venda até à escritura. Peça um estudo de mercado.',
     image: `${SITE_URL}/fotos/vender-partilha.jpg`,
+  },
+  '/recrutamento': {
+    title: 'Recrutamento: consultor imobiliário | Globalead Portugal',
+    description:
+      'Junte-se à equipa da Globalead Portugal. Procuramos consultores imobiliários, com ou sem experiência, com formação, acompanhamento e ferramentas próprias.',
   },
   '/contactos': {
     title: 'Contactos | Globalead Portugal',
@@ -119,11 +119,6 @@ const PAGE_META_EN: Record<string, Meta> = {
     description:
       'Browse the properties available: apartments, houses, land and new developments across Portugal.',
   },
-  '/seguros': {
-    title: 'Car, Life and Home Insurance | Globalead Portugal',
-    description:
-      'Compare and arrange car, life, home and health insurance. The best cover at the best price, at no cost to you.',
-  },
   '/credito': {
     title: 'Mortgages and Calculator | Globalead Portugal',
     description:
@@ -143,6 +138,11 @@ const PAGE_META_EN: Record<string, Meta> = {
     title: 'What is your home worth? | Globalead Portugal',
     description:
       'Ask Globalead Portugal for a market study of your property. Leave your details and we will get in touch.',
+  },
+  '/recrutamento': {
+    title: 'Careers: real estate consultant | Globalead Portugal',
+    description:
+      'Join the Globalead Portugal team. We are looking for real estate consultants, with or without experience, with training, support and our own tools.',
   },
   '/contactos': {
     title: 'Contact | Globalead Portugal',

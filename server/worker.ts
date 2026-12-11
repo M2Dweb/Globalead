@@ -25,7 +25,13 @@ type WorkerEnv = Env & {
 
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx?: { waitUntil(promessa: Promise<unknown>): void }): Promise<Response> {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
+
+    // A página Seguros saiu do site (07/12): o endereço antigo vai para a página inicial do mesmo idioma.
+    if (pathname === '/seguros' || pathname === '/seguros/' || pathname === '/en/seguros' || pathname === '/en/seguros/') {
+      return Response.redirect(`${url.origin}${pathname.startsWith('/en/') ? '/en' : '/'}`, 301);
+    }
 
     if (pathname === '/api/newsletter-subscribe' || pathname === '/.netlify/functions/newsletter-subscribe') {
       return newsletterSubscribe(request, env);

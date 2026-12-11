@@ -1,5 +1,5 @@
 import React, { useEffect, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Breadcrumbs from './components/Breadcrumbs';
@@ -22,7 +22,6 @@ import {
 const HomePage = lazy(() => import('./pages/HomePage'));
 const SobrePage = lazy(() => import('./pages/SobrePage'));
 const ImoveisPage = lazy(() => import('./pages/ImoveisPage'));
-const SeguroPage = lazy(() => import('./pages/SeguroPage'));
 const ContactosPage = lazy(() => import('./pages/ContactosPage'));
 const VenderPage = lazy(() => import('./pages/VenderPage'));
 const PropertyListPage = lazy(() => import('./pages/PropertyListPage'));
@@ -70,13 +69,13 @@ const ROTA_SEO: Record<string, string> = {
   '/sobre': 'sobre',
   '/imoveis': 'imoveis',
   '/imoveis/lista': 'imoveisLista',
-  '/seguros': 'seguros',
   '/credito': 'credito',
   '/certificacao': 'certificacao',
   '/carlos-goncalves': 'carlos',
   '/blog': 'blog',
   '/contactos': 'contactos',
   '/vender': 'vender',
+  '/recrutamento': 'recrutamento',
   '/termos-condicoes': 'termos',
   '/politica-privacidade': 'privacidade',
   '/resolucao-litigios': 'litigios',
@@ -144,7 +143,6 @@ const AppLayout: React.FC = () => {
        { label: 'Imóveis', href: '/imoveis' },
        { label: 'Catálogo', current: true }
      ];
-     if (path === '/seguros') return [{ label: 'Seguros', current: true }];
      if (path === '/credito') return [
        { label: 'Imóveis', href: '/imoveis' },
        { label: 'Crédito Habitação', current: true }
@@ -224,7 +222,9 @@ const AppLayout: React.FC = () => {
           <Route path="/imoveis" element={<ImoveisPage />} />
           <Route path="/imoveis/lista" element={<PropertyListPage />} />
           <Route path="/imoveis/:ref" element={<PropertyDetailPage />} />
-          <Route path="/seguros" element={<SeguroPage />} />
+          {/* A página Seguros saiu do site (pedido do Carlos, 07/12): quem tiver o endereço antigo vai para a página inicial.
+              O Worker já responde 301 a /seguros; isto cobre a navegação dentro do site. */}
+          <Route path="/seguros" element={<Navigate to="/" replace />} />
           <Route path="/credito" element={<CreditoPage />} />
           <Route path="/recrutamento" element={<RecrutamentoPage />} />
           <Route path="/certificacao" element={<CertificacaoPage />} />

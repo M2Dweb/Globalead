@@ -19,12 +19,14 @@ const Header: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Ordem do menu pedida pelo Carlos (07/12 e 08/12): Imóveis, Vender, Crédito,
+  // Recrutamento, Sobre nós, Blog, Contactos. A página Seguros saiu do site.
   const menuItems = [
-    { key: 'nav.sobre', path: '/sobre' },
     { key: 'nav.imoveis', path: '/imoveis' },
+    { key: 'nav.vender', path: '/vender' },
     { key: 'nav.credito', path: '/credito' },
-    //{ key: 'nav.certificacao', path: '/certificacao' },
-    { key: 'nav.seguros', path: '/seguros' },
+    { key: 'nav.recrutamento', path: '/recrutamento' },
+    { key: 'nav.sobre', path: '/sobre' },
     { key: 'nav.blog', path: '/blog' },
     { key: 'nav.contactos', path: '/contactos' },
   ];

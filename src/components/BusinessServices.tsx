@@ -1,11 +1,12 @@
 import React from 'react';
-import { CreditCard, FileText, Shield } from 'lucide-react';
+import { CreditCard, FileText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 /**
- * "O melhor negócio para o seu imóvel começa aqui": crédito habitação,
- * certificação energética e seguros, cada um com o botão para a sua página.
+ * "O melhor negócio para o seu imóvel começa aqui": crédito habitação e
+ * certificação energética, cada um com o botão para a sua página (o cartão de
+ * Seguros saiu com a página, a pedido do Carlos, 07/12).
  * Aparece na homepage e na página Imóveis, por baixo dos vídeos.
  */
 const BusinessServices: React.FC = () => {
@@ -24,12 +25,6 @@ const BusinessServices: React.FC = () => {
       title: t('home.certificacaoTitulo'),
       description: t('home.certificacaoTexto'),
       link: '/certificacao'
-    },
-    {
-      icon: <Shield className="h-12 w-12 text-[#79b2e9]" />,
-      title: t('home.segurosTitulo'),
-      description: t('home.segurosTexto'),
-      link: '/seguros'
     }
   ];
 
@@ -42,7 +37,7 @@ const BusinessServices: React.FC = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {services.map((service) => (
             <div key={service.link} className="hover-card-effect text-center">
               <div className="flex justify-center mb-6">

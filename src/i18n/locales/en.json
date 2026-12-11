@@ -1,6 +1,8 @@
 {
   "nav": {
-    "sobre": "About",
+    "sobre": "About us",
+    "vender": "Sell",
+    "recrutamento": "Careers",
     "imoveis": "Properties",
     "credito": "Mortgages",
     "seguros": "Insurance",
@@ -1276,6 +1278,10 @@
     ]
   },
   "seo": {
+    "recrutamento": {
+      "title": "Careers: real estate consultant | Globalead Portugal",
+      "description": "Join the Globalead Portugal team. We are looking for real estate consultants, with or without experience, with training, support and our own tools."
+    },
     "sobre": {
       "title": "About Us | Globalead Portugal",
       "description": "Get to know Globalead Portugal: our story, our values, and a team that specialises in property, mortgages, insurance and energy. Free, personal support throughout."
