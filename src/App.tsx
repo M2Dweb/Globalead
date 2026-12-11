@@ -28,6 +28,7 @@ const VenderPage = lazy(() => import('./pages/VenderPage'));
 const PropertyListPage = lazy(() => import('./pages/PropertyListPage'));
 const PropertyDetailPage = lazy(() => import('./pages/PropertyDetailPage'));
 const CreditoPage = lazy(() => import('./pages/CreditoPage'));
+const RecrutamentoPage = lazy(() => import('./pages/RecrutamentoPage'));
 const CertificacaoPage = lazy(() => import('./pages/CertificacaoPage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
@@ -225,6 +226,7 @@ const AppLayout: React.FC = () => {
           <Route path="/imoveis/:ref" element={<PropertyDetailPage />} />
           <Route path="/seguros" element={<SeguroPage />} />
           <Route path="/credito" element={<CreditoPage />} />
+          <Route path="/recrutamento" element={<RecrutamentoPage />} />
           <Route path="/certificacao" element={<CertificacaoPage />} />
           <Route path="/carlos-goncalves" element={<CarlosGoncalvesPage />} />
           {/*<Route path="/energia" element={<EnergiaPage />} />*/}
@@ -246,7 +248,7 @@ const AppLayout: React.FC = () => {
        {!isCarlosGoncalvesPage && <Footer />}
        <StickyCtaButton />
        <CookieBanner />
-       {!isVenderPage && <PreferencePopup />}
+       {!isVenderPage && location.pathname !== '/recrutamento' && <PreferencePopup />}
        {/* Bloqueia botão direito / arrastar / toque longo nas fotos. */}
        <MediaProtection />
     </div>
