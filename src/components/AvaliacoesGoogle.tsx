@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import {
   formatarData, formatarNota, textoContagem, useAvaliacoesGoogle, type AvaliacaoGoogle
 } from '../lib/avaliacoesGoogle';
-import type { ConteudoVender } from '../lib/paginaVender';
+import type { ConteudoVender, TestemunhoVender } from '../lib/paginaVender';
 
 /**
  * As avaliações do Google (página /vender, «O que dizem os proprietários»; pedido e imagem de referência do Carlos, 08/12).
@@ -16,8 +16,13 @@ import type { ConteudoVender } from '../lib/paginaVender';
  * Tudo vem do Google pelo servidor do site (src/lib/avaliacoesGoogle.ts); os textos fixos vêm do CRM. O texto de cada
  * avaliação aparece tal como foi escrito: um texto longo fica cortado à vista (o texto completo continua lá, para os leitores
  * de ecrã) e cada cartão tem «Ler no Google», que abre as avaliações da Globalead no Google.
- * Enquanto carrega: o esqueleto da caixa (a página não salta). Sem ligação ao Google: uma mensagem e a ligação para o Google,
- * na mesma caixa (nunca nomes, avaliações ou números escritos à mão).
+ * Enquanto carrega: o esqueleto da caixa (a página não salta).
+ * (11/12, pedido e imagem do Carlos) Enquanto o Google não der as avaliações (a ligação ainda por configurar, ou o Google a
+ * falhar), a mesma caixa mostra o que está escrito no CRM: à esquerda, o logótipo do Google, a classificação e o número de
+ * avaliações (escritos à mão no CRM, nunca no código); à direita, os testemunhos do CRM em cartões brancos (o texto, a
+ * fotografia, o nome e, por baixo, a data e a origem: «Publicado no Facebook»), sem estrelas nem datas que não estejam no CRM.
+ * Quando o Google responder, aparecem sozinhas as avaliações do Google. Só o que o CRM publicou (escritoNoCrm): sem conteúdo
+ * publicado pelo CRM, ou sem nada escrito, a mensagem e a ligação para o Google, na mesma caixa (nunca valores do código).
  */
 type Textos = ConteudoVender['testemunhos'];
 
@@ -48,26 +53,27 @@ const Estrelas: React.FC<{ valor: number; classe: string }> = ({ valor, classe }
   </span>
 );
 
-// a fotografia do perfil Google (sem ela, ou se não abrir, a inicial do nome)
-const Avatar: React.FC<{ foto: string | null; nome: string }> = ({ foto, nome }) => {
+// a fotografia do perfil Google (sem ela, ou se não abrir, a inicial do nome); grande: a dos testemunhos do CRM (11/12)
+const Avatar: React.FC<{ foto: string | null; nome: string; grande?: boolean }> = ({ foto, nome, grande = false }) => {
   const [falhou, setFalhou] = useState(false);
+  const tamanho = grande ? 'h-12 w-12' : 'h-10 w-10';
   if (foto && !falhou) {
     return (
       <img
         src={foto}
         alt=""
-        width={40}
-        height={40}
+        width={grande ? 48 : 40}
+        height={grande ? 48 : 40}
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFalhou(true)}
-        className="h-10 w-10 flex-none rounded-full bg-[#e8f0f8] object-cover"
+        className={`${tamanho} flex-none rounded-full bg-[#e8f0f8] object-cover`}
       />
     );
   }
   return (
-    <span aria-hidden="true" className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#e8f0f8] text-base font-semibold text-[#1689cd]">
+    <span aria-hidden="true" className={`flex ${tamanho} flex-none items-center justify-center rounded-full bg-[#e8f0f8] text-base font-semibold text-[#1689cd]`}>
       {(nome.trim()[0] || 'G').toUpperCase()}
     </span>
   );
@@ -118,6 +124,45 @@ const Cartao: React.FC<{ a: AvaliacaoGoogle; i: number; n: number; ligacao: stri
   );
 };
 
+// (11/12) o que está escrito no CRM, para quando o Google não dá as avaliações: a classificação («5,0» ou «4.9»: de 1 a 5, com
+// uma casa decimal no máximo), o número de avaliações (só algarismos) e os testemunhos com nome e texto (os outros não aparecem)
+const notaDoCrm = (v: string): number | null => {
+  const m = /^\s*([1-5])(?:[.,](\d))?\s*$/.exec(typeof v === 'string' ? v : '');
+  const n = m ? Number(`${m[1]}.${m[2] || '0'}`) : NaN;
+  return n >= 1 && n <= 5 ? n : null;
+};
+const totalDoCrm = (v: string): number | null => (typeof v === 'string' && /^\s*\d{1,6}\s*$/.test(v) ? Number(v) : null);
+const textoDoTestemunho = (x: TestemunhoVender) => (x.excerto || '').trim() || (x.texto || '').trim();
+const testemunhosDoCrm = (itens: TestemunhoVender[]) =>
+  (Array.isArray(itens) ? itens : []).filter(x => !!x && typeof x === 'object' && (x.nome || '').trim() !== '' && textoDoTestemunho(x) !== '');
+
+// (11/12, imagem do Carlos) um testemunho do CRM: o texto, por baixo a fotografia (sem ela, a inicial), o nome e uma linha com a
+// data (só se estiver no CRM) e a origem («Publicado no Facebook»); sem aspas nem estrelas (não é uma avaliação do Google)
+const CartaoManual: React.FC<{ x: TestemunhoVender; i: number; n: number }> = ({ x, i, n }) => {
+  const { t } = useTranslation();
+  const sob = [x.data, x.origem].map(s => (s || '').trim()).filter(Boolean).join(' · ');
+  return (
+    <div
+      role="group"
+      aria-roledescription={t('paginaVender.testemunhos.cartaoManual')}
+      aria-label={t('paginaVender.testemunhos.posicao', { n: i + 1, total: n })}
+      className="flex w-full flex-none snap-start md:w-[calc((100%-1.5rem)/2)]"
+      data-testemunho={x.id}
+    >
+      <figure className="flex w-full flex-col rounded-2xl border border-[#e4ecf4] bg-white p-6 shadow-[0_1px_3px_rgba(13,34,51,0.05)] sm:p-7">
+        <blockquote className="line-clamp-5 whitespace-pre-line break-words text-[15px] leading-relaxed text-gray-800 sm:text-base">{textoDoTestemunho(x)}</blockquote>
+        <figcaption className="mt-auto flex items-center gap-3 pt-6">
+          <Avatar foto={ehLigacao(x.foto || '') ? x.foto.trim() : null} nome={x.nome} grande />
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-gray-900">{x.nome.trim()}</p>
+            {sob && <p className="text-sm text-gray-500">{sob}</p>}
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  );
+};
+
 // a largura de um passo (um cartão e o espaço entre cartões) e quantos cartões cabem à vista
 const medidas = (el: HTMLDivElement, n: number) => {
   const cartao = (el.firstElementChild as HTMLElement | null)?.getBoundingClientRect().width || el.clientWidth || 1;
@@ -129,14 +174,16 @@ const medidas = (el: HTMLDivElement, n: number) => {
 // sempre num cartão; as setas, os indicadores e as setas do teclado mudam de cartão. Sem animação para quem a desligou.
 // A pista é «relative»: assim os textos só para leitores de ecrã (sr-only, em posição absoluta) dos cartões fora de vista
 // ficam dentro dela e não alargam a página no telemóvel.
-const Carrossel: React.FC<{ avaliacoes: AvaliacaoGoogle[]; ligacao: string; textos: Textos }> = ({ avaliacoes, ligacao, textos }) => {
+// (11/12) o mesmo carrossel para as avaliações do Google e para os testemunhos do CRM: recebe os cartões já feitos e o nome
+// da região para os leitores de ecrã.
+const Carrossel: React.FC<{ cartoes: React.ReactElement[]; regiao: string }> = ({ cartoes, regiao }) => {
   const { t } = useTranslation();
   // um id fixo (só há um carrossel na página): um useId mudaria os ids gerados nos componentes que vêm depois
   const idPista = 'vender-avaliacoes-pista';
   const pista = useRef<HTMLDivElement>(null);
   const [atual, setAtual] = useState(0);
   const [cabem, setCabem] = useState(1);
-  const n = avaliacoes.length;
+  const n = cartoes.length;
   const posicoes = Math.max(1, n - cabem + 1);
 
   const medir = useCallback(() => {
@@ -208,7 +255,7 @@ const Carrossel: React.FC<{ avaliacoes: AvaliacaoGoogle[]; ligacao: string; text
   };
 
   return (
-    <div role="region" aria-roledescription={t('paginaVender.testemunhos.carrossel')} aria-label={t('paginaVender.testemunhos.regiao')} onKeyDown={teclas}>
+    <div role="region" aria-roledescription={t('paginaVender.testemunhos.carrossel')} aria-label={regiao} onKeyDown={teclas}>
       <div className={`relative ${comControlos ? 'lg:px-12' : ''}`}>
         {comControlos && seta(-1, 'absolute left-0 top-1/2 z-10 hidden -translate-y-1/2 lg:flex')}
         <div
@@ -217,7 +264,7 @@ const Carrossel: React.FC<{ avaliacoes: AvaliacaoGoogle[]; ligacao: string; text
           tabIndex={comControlos ? 0 : undefined}
           className={`relative -my-2 flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${FOCO}`}
         >
-          {avaliacoes.map((a, i) => <Cartao key={a.id} a={a} i={i} n={n} ligacao={ligacao} textos={textos} />)}
+          {cartoes}
         </div>
         {comControlos && seta(1, 'absolute right-0 top-1/2 z-10 hidden -translate-y-1/2 lg:flex')}
       </div>
@@ -247,7 +294,7 @@ const Carrossel: React.FC<{ avaliacoes: AvaliacaoGoogle[]; ligacao: string; text
   );
 };
 
-const AvaliacoesGoogle: React.FC<{ textos: Textos; className?: string }> = ({ textos, className = '' }) => {
+const AvaliacoesGoogle: React.FC<{ textos: Textos; escritoNoCrm?: boolean; className?: string }> = ({ textos, escritoNoCrm = false, className = '' }) => {
   const { t } = useTranslation();
   const dados = useAvaliacoesGoogle();
   const caixa = `rounded-3xl p-5 sm:p-8 lg:p-10 ${className}`;
@@ -283,7 +330,54 @@ const AvaliacoesGoogle: React.FC<{ textos: Textos; className?: string }> = ({ te
     );
   }
 
+  // à esquerda: o logótipo, a classificação com as estrelas, o número de avaliações e a ligação para todas no Google (o mesmo
+  // para as avaliações do Google e para o que está escrito no CRM; sem classificação ou sem número, essa linha não aparece)
+  const resumo = (nota: number | null, total: number | null, ligacao: string) => (
+    <div className="flex flex-col items-start xl:w-[250px] xl:flex-none">
+      {LOGO}
+      {nota !== null && (
+        <div className="mt-4 flex items-center gap-3">
+          <span aria-hidden="true" className="text-[44px] font-bold leading-none tracking-tight text-gray-900 tabular-nums" data-nota>
+            {formatarNota(nota)}
+          </span>
+          <Estrelas valor={nota} classe="h-6 w-6" />
+          <span className="sr-only">{t('paginaVender.testemunhos.media', { nota: formatarNota(nota) })}</span>
+        </div>
+      )}
+      {total !== null && <p className="mt-3 text-[15px] text-gray-600" data-total>{textoContagem(total, textos.googleContagem, textos.googleContagemUma)}</p>}
+      {ligacao && textos.googleTodas && (
+        <a href={ligacao} target="_blank" rel="noopener noreferrer" className={`mt-4 text-[15px] underline ${LIGACAO}`} data-todas>
+          {textos.googleTodas}
+          {novaJanela}
+        </a>
+      )}
+    </div>
+  );
+
   if (dados.estado === 'indisponivel') {
+    // (11/12) sem as avaliações do Google: o que está escrito no CRM, na mesma caixa (a classificação, o número e os testemunhos),
+    // só se o conteúdo foi publicado pelo CRM
+    const nota = escritoNoCrm ? notaDoCrm(textos.googleNota) : null;
+    const total = escritoNoCrm ? totalDoCrm(textos.googleTotal) : null;
+    const itens = escritoNoCrm ? testemunhosDoCrm(textos.itens) : [];
+    if (nota !== null || itens.length > 0) {
+      return (
+        <div className={`${caixa} xl:flex xl:items-center xl:gap-12`} style={{ backgroundColor: FUNDO }} data-avaliacoes="manual">
+          {resumo(nota, total, doCrm)}
+          {itens.length > 0 && (
+            <>
+              {separador}
+              <div className="min-w-0 xl:flex-1">
+                <Carrossel
+                  regiao={t('paginaVender.testemunhos.regiaoManual')}
+                  cartoes={itens.map((x, i) => <CartaoManual key={x.id || i} x={x} i={i} n={itens.length} />)}
+                />
+              </div>
+            </>
+          )}
+        </div>
+      );
+    }
     return (
       <div className={caixa} style={{ backgroundColor: FUNDO }} data-avaliacoes="indisponivel">
         <div className="flex flex-col items-start gap-4 md:flex-row md:items-center md:gap-8">
@@ -303,30 +397,15 @@ const AvaliacoesGoogle: React.FC<{ textos: Textos; className?: string }> = ({ te
   const ligacao = dados.ligacao || doCrm;
   return (
     <div className={`${caixa} xl:flex xl:items-center xl:gap-12`} style={{ backgroundColor: FUNDO }} data-avaliacoes="ok">
-      <div className="flex flex-col items-start xl:w-[250px] xl:flex-none">
-        {LOGO}
-        {dados.nota !== null && (
-          <div className="mt-4 flex items-center gap-3">
-            <span aria-hidden="true" className="text-[44px] font-bold leading-none tracking-tight text-gray-900 tabular-nums" data-nota>
-              {formatarNota(dados.nota)}
-            </span>
-            <Estrelas valor={dados.nota} classe="h-6 w-6" />
-            <span className="sr-only">{t('paginaVender.testemunhos.media', { nota: formatarNota(dados.nota) })}</span>
-          </div>
-        )}
-        <p className="mt-3 text-[15px] text-gray-600" data-total>{textoContagem(dados.total, textos.googleContagem, textos.googleContagemUma)}</p>
-        {ligacao && textos.googleTodas && (
-          <a href={ligacao} target="_blank" rel="noopener noreferrer" className={`mt-4 text-[15px] underline ${LIGACAO}`} data-todas>
-            {textos.googleTodas}
-            {novaJanela}
-          </a>
-        )}
-      </div>
+      {resumo(dados.nota, dados.total, ligacao)}
       {dados.avaliacoes.length > 0 && (
         <>
           {separador}
           <div className="min-w-0 xl:flex-1">
-            <Carrossel avaliacoes={dados.avaliacoes} ligacao={ligacao} textos={textos} />
+            <Carrossel
+              regiao={t('paginaVender.testemunhos.regiao')}
+              cartoes={dados.avaliacoes.map((a, i) => <Cartao key={a.id} a={a} i={i} n={dados.avaliacoes.length} ligacao={ligacao} textos={textos} />)}
+            />
           </div>
         </>
       )}

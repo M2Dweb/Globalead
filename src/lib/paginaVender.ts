@@ -24,9 +24,10 @@ export type Foco = { x: number; y: number };
 // 07/12 (novo design): cada pessoa pode ter uma fotografia só desta página (vazia = a da Equipa) e o texto alternativo dela
 export type PessoaVender = { id: string; frase: string; foto: string; fotoAlt: string };
 // 07/12 (noite): cada testemunho tem também a localização (ou identificação) e a ligação para o testemunho completo (a
-// origem passa a ligação); um testemunho sem texto ou sem nome não aparece (até ser completado no CRM)
+// origem passa a ligação); um testemunho sem texto ou sem nome não aparece (até ser completado no CRM). 11/12: a data (opcional,
+// escrita no CRM como aparece no cartão, por exemplo «12 de março de 2024»; vazia = não aparece)
 export type TestemunhoVender = {
-  id: string; nome: string; local: string; foto: string; origem: string; ligacao: string; excerto: string; texto: string;
+  id: string; nome: string; local: string; foto: string; origem: string; data: string; ligacao: string; excerto: string; texto: string;
 };
 // 07/12 (noite): a galeria de fotografias reais do Carlos com proprietários (dentro dos testemunhos). Só aparece uma fotografia
 // com a autorização das pessoas identificáveis confirmada no CRM («autorizada»); sem nenhuma, a galeria não aparece.
@@ -75,10 +76,12 @@ export type ConteudoVender = {
   // subtitulo; googleTodas (a ligação para todas as avaliações); googleContagem («{n}» = o número de avaliações) e
   // googleContagemUma (com uma só); googleLer (em cada cartão); googleAnonimo (o nome de uma avaliação anónima);
   // googleIndisponivel (quando o Google não responde); googleLigacao: a ficha no Google, usada quando o Google não a dá.
-  // googleNota, googleTexto, googleLigacaoTexto, lerTudo, lerMenos, itens e galeria já não aparecem na página (ficam
-  // guardados nas versões do CRM).
+  // googleTexto, googleLigacaoTexto, lerTudo, lerMenos e galeria já não aparecem na página (ficam guardados nas versões do CRM).
+  // 11/12 (pedido e imagem do Carlos): enquanto o Google não der as avaliações, a mesma caixa mostra o que está escrito no CRM:
+  // googleNota (a classificação, «5,0»), googleTotal (o número de avaliações, só algarismos) e os testemunhos (itens: o texto
+  // do cartão é o excerto ou, sem ele, o texto; a fotografia, o nome, a data e a origem). Vazios = não aparecem.
   testemunhos: {
-    titulo: string; subtitulo: string; googleNota: string; googleTexto: string; googleLigacaoTexto: string; googleLigacao: string;
+    titulo: string; subtitulo: string; googleNota: string; googleTotal: string; googleTexto: string; googleLigacaoTexto: string; googleLigacao: string;
     googleTodas: string; googleContagem: string; googleContagemUma: string; googleLer: string; googleAnonimo: string; googleIndisponivel: string;
     lerTudo: string; lerMenos: string; itens: TestemunhoVender[]; galeria: FotoGaleriaVender[];
   };
@@ -151,14 +154,14 @@ export function conteudoDeOrigem(t: TFunction): ConteudoVender {
     videos: { etiqueta: t('imoveis.videos.etiqueta'), titulo: t('imoveis.videos.titulo'), intro: t('paginaVender.videos.intro'), refs: [...ORIGEM.videos.refs] },
     testemunhos: {
       titulo: t('paginaVender.testemunhos.titulo'), subtitulo: t('paginaVender.testemunhos.subtitulo'),
-      googleNota: ORIGEM.testemunhos.googleNota, googleTexto: t('paginaVender.testemunhos.google'),
+      googleNota: ORIGEM.testemunhos.googleNota, googleTotal: '', googleTexto: t('paginaVender.testemunhos.google'),
       googleLigacaoTexto: t('paginaVender.testemunhos.googleLigacao'), googleLigacao: ORIGEM.testemunhos.googleLigacao,
       googleTodas: t('paginaVender.testemunhos.googleTodas'), googleContagem: t('paginaVender.testemunhos.googleContagem'),
       googleContagemUma: t('paginaVender.testemunhos.googleContagemUma'), googleLer: t('paginaVender.testemunhos.googleLer'),
       googleAnonimo: t('paginaVender.testemunhos.googleAnonimo'), googleIndisponivel: t('paginaVender.testemunhos.googleIndisponivel'),
       lerTudo: t('paginaVender.testemunhos.lerTudo'), lerMenos: t('paginaVender.testemunhos.lerMenos'),
       itens: ORIGEM.testemunhos.itens.map(x => ({
-        id: x.id, nome: x.nome, local: '', foto: x.foto, origem: t('paginaVender.testemunhos.origem', { plataforma: x.plataforma }),
+        id: x.id, nome: x.nome, local: '', foto: x.foto, origem: t('paginaVender.testemunhos.origem', { plataforma: x.plataforma }), data: '',
         ligacao: '', excerto: t(`paginaVender.testemunhos.${x.excerto}`), texto: t(`testemunhos.${x.chave}`)
       })),
       galeria: []
@@ -278,9 +281,12 @@ export function versaoDosTextos(linha: Linha | null): string {
   return linha?.updated_at ? `vender-${String(linha.updated_at).slice(0, 19)}` : 'vender-2026-11-27';
 }
 
-/** Os conteúdos da página no idioma atual: os de origem com o que estiver publicado pelo CRM por cima. */
+/**
+ * Os conteúdos da página no idioma atual: os de origem com o que estiver publicado pelo CRM por cima. (11/12) publicado: há
+ * conteúdo publicado pelo CRM (só então a caixa das avaliações mostra o que está escrito à mão no CRM: nunca o do código).
+ */
 const ESPERA_MS = 3000;
-export function useConteudoVender(): { c: ConteudoVender; versao: string; pronto: boolean } {
+export function useConteudoVender(): { c: ConteudoVender; versao: string; pronto: boolean; publicado: boolean } {
   const { t, i18n } = useTranslation();
   const [linha, setLinha] = useState<Linha | null>(null);
   const [pronto, setPronto] = useState(false);
@@ -314,7 +320,7 @@ export function useConteudoVender(): { c: ConteudoVender; versao: string; pronto
     if (lingua === 'pt') return pt;
     return traduzir(emLingua(pt, origemPt, conteudoDeOrigem(t)), linha?.translations?.[lingua]);
   }, [t, i18n, lingua, linha]);
-  return { c, versao: versaoDosTextos(linha), pronto };
+  return { c, versao: versaoDosTextos(linha), pronto, publicado: ehObj(linha?.conteudo) };
 }
 
 /** «910 647 620» → «tel:+351910647620»; «351910647620» → «https://wa.me/351910647620» (com texto: «…?text=…», a mensagem inicial). */

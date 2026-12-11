@@ -213,7 +213,7 @@ const SeccaoIntermedia: React.FC<{ idTitulo: string; f: DadosIntermedio; formula
 
 const VenderPage: React.FC = () => {
   const { i18n } = useTranslation();
-  const { c, versao, pronto } = useConteudoVender();
+  const { c, versao, pronto, publicado } = useConteudoVender();
   const lingua: Lang = (LANGUAGES as readonly string[]).includes(i18n.language) ? (i18n.language as Lang) : DEFAULT_LANG;
   const [assina, setAssina] = useState<Membro | null>(null);
 
@@ -432,12 +432,13 @@ const VenderPage: React.FC = () => {
 
       {/* 7. O que dizem os proprietários (08/12, pedido e imagem de referência do Carlos): o título, o subtítulo e as avaliações
           do Google, lidas no servidor da ficha oficial da Globalead Portugal e atualizadas sozinhas (a classificação, o número
-          de avaliações e as quatro mais recentes com comentário, num carrossel); nada é escrito à mão */}
+          de avaliações e as quatro mais recentes com comentário, num carrossel). 11/12: enquanto o Google não as der, a mesma
+          caixa mostra a classificação, o número e os testemunhos escritos no CRM (ver AvaliacoesGoogle) */}
       <section className={ESPACO} aria-labelledby="vender-testemunhos">
         <div className={MARGENS}>
           <h2 id="vender-testemunhos" className={tituloSeccao}>{c.testemunhos.titulo}</h2>
           {c.testemunhos.subtitulo && <p className="mt-3 text-base leading-relaxed text-gray-600 md:text-lg">{c.testemunhos.subtitulo}</p>}
-          <AvaliacoesGoogle textos={c.testemunhos} className="mt-10 md:mt-12" />
+          <AvaliacoesGoogle textos={c.testemunhos} escritoNoCrm={publicado} className="mt-10 md:mt-12" />
         </div>
       </section>
 
