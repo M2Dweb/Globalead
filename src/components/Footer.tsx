@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Instagram, Linkedin } from 'lucide-react';
+import { Facebook, Instagram } from 'lucide-react';
 import {
   FaTiktok,
   FaYoutube,
-  FaTelegramPlane,
   FaWhatsapp
 } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
@@ -26,7 +25,7 @@ const MAPA_ESCRITORIO =
 // Sem aria-label no link: o nome acessível tem de começar pelo texto visível
 // «Ver no mapa» (controlo por voz, WCAG 2.5.3); o resto da frase vai a seguir,
 // só para leitores de ecrã.
-// Largura: a do logótipo por cima (256 px no telemóvel, até 320 px no
+// Largura: a do logótipo, agora por baixo (256 px no telemóvel, até 320 px no
 // computador), como a morada que estava aqui antes (pedido do Carlos, 02/12).
 // Entre 768 e 1023 px a coluna só tem ~213 px: ícone e letra mais pequenos
 // para «Sala 1» não passar para outra linha.
@@ -154,9 +153,35 @@ const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 pt-12 pb-24 md:pb-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
 
-          {/* Redes sociais - SECÇÃO ESQUERDA (VISÍVEL APENAS NO DESKTOP).
-              Encostada ao topo (pedido do Carlos, 30/11), com a morada por baixo. */}
+          {/* Coluna esquerda (só no computador), pela ordem pedida pelo Carlos
+              (11/12): «Visite-nos», redes sociais (sem LinkedIn nem Telegram) e
+              o logótipo em baixo. Encostada ao topo (pedido de 30/11). */}
           <div className="hidden md:flex flex-col justify-start items-center gap-6">
+            <VisiteNos
+              titulo={t('footer.visiteNos')}
+              verNoMapa={t('footer.verNoMapa')}
+              verNoMapaSr={t('footer.verNoMapaSr')}
+            />
+
+            {/* Redes sociais */}
+            <div className="flex space-x-4">
+              <a href="https://www.facebook.com/globalead.pt" target="_blank" rel="noreferrer" aria-label="Facebook">
+                <Facebook className="h-6 w-6 hover:text-[#79b2e9]" />
+              </a>
+              <a href="https://www.instagram.com/globalead.pt/" target="_blank" rel="noreferrer" aria-label="Instagram">
+                <Instagram className="h-6 w-6 hover:text-[#79b2e9]" />
+              </a>
+              <a href="https://www.tiktok.com/@globalead.pt" target="_blank" rel="noreferrer" aria-label="TikTok">
+                <FaTiktok className="h-6 w-6 hover:text-[#79b2e9]" />
+              </a>
+              <a href="https://www.youtube.com/channel/UCL2Dk6vnNF6HngFlc4enKDQ" target="_blank" rel="noreferrer" aria-label="YouTube">
+                <FaYoutube className="h-6 w-6 hover:text-[#79b2e9]" />
+              </a>
+              <a href="https://api.whatsapp.com/send?phone=351910647620" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+                <FaWhatsapp className="h-6 w-6 hover:text-[#79b2e9]" />
+              </a>
+            </div>
+
             <div className="w-full max-w-xs">
               <img
                 src="/G.png"
@@ -165,37 +190,6 @@ const Footer: React.FC = () => {
                 alt="Globalead Logo"
               />
             </div>
-
-            {/* ÍCONES CENTRADOS VERTICALMENTE EM RELAÇÃO À LOGO */}
-            <div className="flex space-x-4">
-              <a href="https://www.facebook.com/globalead.pt" target="_blank" rel="noreferrer">
-                <Facebook className="h-6 w-6 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://www.instagram.com/globalead.pt/" target="_blank" rel="noreferrer">
-                <Instagram className="h-6 w-6 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://www.linkedin.com/company/globalead/" target="_blank" rel="noreferrer">
-                <Linkedin className="h-6 w-6 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://www.tiktok.com/@globalead.pt" target="_blank" rel="noreferrer">
-                <FaTiktok className="h-6 w-6 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://www.youtube.com/channel/UCL2Dk6vnNF6HngFlc4enKDQ" target="_blank" rel="noreferrer">
-                <FaYoutube className="h-6 w-6 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://t.me/globaleadportugal" target="_blank" rel="noreferrer">
-                <FaTelegramPlane className="h-6 w-6 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://api.whatsapp.com/send?phone=351910647620" target="_blank" rel="noreferrer">
-                <FaWhatsapp className="h-6 w-6 hover:text-[#79b2e9]" />
-              </a>
-            </div>
-
-            <VisiteNos
-              titulo={t('footer.visiteNos')}
-              verNoMapa={t('footer.verNoMapa')}
-              verNoMapaSr={t('footer.verNoMapaSr')}
-            />
           </div>
 
           {/* Últimas notícias - CENTRALIZADO VERTICALMENTE */}
@@ -279,8 +273,33 @@ const Footer: React.FC = () => {
 
         {/* Redes Sociais - VISÍVEL APENAS NO MOBILE */}
         <div className="md:hidden">
-          {/* LOGO MAIOR EM MOBILE */}
+          {/* Telemóvel: a mesma ordem do computador («Visite-nos», redes sociais, logótipo) */}
           <div className="flex flex-col items-center gap-6 mb-6">
+            <VisiteNos
+              titulo={t('footer.visiteNos')}
+              verNoMapa={t('footer.verNoMapa')}
+              verNoMapaSr={t('footer.verNoMapaSr')}
+            />
+
+            {/* Redes sociais */}
+            <div className="flex space-x-6">
+              <a href="https://www.facebook.com/globalead.pt" target="_blank" rel="noreferrer" aria-label="Facebook">
+                <Facebook className="h-7 w-7 hover:text-[#79b2e9]" />
+              </a>
+              <a href="https://www.instagram.com/globalead.pt/" target="_blank" rel="noreferrer" aria-label="Instagram">
+                <Instagram className="h-7 w-7 hover:text-[#79b2e9]" />
+              </a>
+              <a href="https://www.tiktok.com/@globalead.pt" target="_blank" rel="noreferrer" aria-label="TikTok">
+                <FaTiktok className="h-7 w-7 hover:text-[#79b2e9]" />
+              </a>
+              <a href="https://www.youtube.com/channel/UCL2Dk6vnNF6HngFlc4enKDQ" target="_blank" rel="noreferrer" aria-label="YouTube">
+                <FaYoutube className="h-7 w-7 hover:text-[#79b2e9]" />
+              </a>
+              <a href="https://api.whatsapp.com/send?phone=351910647620" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+                <FaWhatsapp className="h-7 w-7 hover:text-[#79b2e9]" />
+              </a>
+            </div>
+
             <div className="w-64">
               <img
                 src="/G.png"
@@ -289,37 +308,6 @@ const Footer: React.FC = () => {
                 alt="Globalead Logo"
               />
             </div>
-
-            {/* ÍCONES ABAIXO DA LINHA NO MOBILE */}
-            <div className="flex space-x-6">
-              <a href="https://www.facebook.com/globalead.pt" target="_blank" rel="noreferrer">
-                <Facebook className="h-7 w-7 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://www.instagram.com/globalead.pt/" target="_blank" rel="noreferrer">
-                <Instagram className="h-7 w-7 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://www.linkedin.com/company/globalead/" target="_blank" rel="noreferrer">
-                <Linkedin className="h-7 w-7 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://www.tiktok.com/@globalead.pt" target="_blank" rel="noreferrer">
-                <FaTiktok className="h-7 w-7 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://www.youtube.com/channel/UCL2Dk6vnNF6HngFlc4enKDQ" target="_blank" rel="noreferrer">
-                <FaYoutube className="h-7 w-7 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://t.me/globaleadportugal" target="_blank" rel="noreferrer">
-                <FaTelegramPlane className="h-7 w-7 hover:text-[#79b2e9]" />
-              </a>
-              <a href="https://api.whatsapp.com/send?phone=351910647620" target="_blank" rel="noreferrer">
-                <FaWhatsapp className="h-7 w-7 hover:text-[#79b2e9]" />
-              </a>
-            </div>
-
-            <VisiteNos
-              titulo={t('footer.visiteNos')}
-              verNoMapa={t('footer.verNoMapa')}
-              verNoMapaSr={t('footer.verNoMapaSr')}
-            />
           </div>
         </div>
 
