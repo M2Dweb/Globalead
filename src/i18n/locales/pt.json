@@ -56,7 +56,13 @@
     "parceiroAlt": "Parceiro {{numero}}",
     "noticiasTitulo": "Últimas Notícias",
     "por": "Por {{autor}}",
-    "lerMais": "Ler Mais"
+    "lerMais": "Ler Mais",
+    "venda": {
+      "destaque": "Está a pensar vender o seu imóvel?",
+      "titulo": "Vender bem começa\nantes de publicar o\nanúncio.",
+      "descricao": "O preço, a preparação e a forma como o imóvel é apresentado influenciam todo o processo. Analisamos consigo cada detalhe antes de o colocar no mercado.",
+      "botao": "Pedir estudo de mercado"
+    }
   },
   "testemunhos": {
     "titulo": "O que dizem os clientes sobre nós",
@@ -205,6 +211,45 @@
     "passo6": "Instalamos sinalética visível e profissional no local, aumentando a exposição da venda e captando potenciais compradores na área envolvente.",
     "passo7": "Apresentamos o imóvel à nossa carteira de clientes, rede de contactos e grupos privados, promovendo-o diretamente junto de potenciais compradores previamente identificados.",
     "passo8": "Com o apoio de profissionais especializados, preparamos e valorizamos a apresentação do imóvel, destacando o seu potencial e aproximando-o das expectativas atuais dos compradores."
+  },
+  "pedidoVenda": {
+    "titulo": "Quanto poderá valer a sua casa?",
+    "cartaoTitulo": "Pedido de estudo de mercado",
+    "obrigatorios": "Os campos com * são obrigatórios.",
+    "nome": "Nome",
+    "nomePlaceholder": "O seu nome",
+    "telefone": "Telefone",
+    "email": "Email",
+    "emailPlaceholder": "o.seu@email.pt",
+    "concelho": "Concelho",
+    "concelhoPlaceholder": "Ex.: Trofa",
+    "freguesia": "Freguesia (opcional)",
+    "freguesiaPlaceholder": "Ex.: Bougado",
+    "tipoImovel": "Tipo de imóvel",
+    "selecione": "Selecione",
+    "comprar": "Também quero comprar outra casa.",
+    "mensagem": "Mensagem (opcional)",
+    "mensagemPlaceholder": "Alguma informação que queira acrescentar",
+    "autorizaContacto": "Autorizo a Globalead Portugal a contactar-me sobre este pedido.",
+    "newsletter": "Quero receber a newsletter da Globalead Portugal, podendo cancelar a subscrição quando quiser.",
+    "privacidade": "Política de privacidade",
+    "enviar": "Pedir o estudo de mercado",
+    "aEnviar": "A enviar…",
+    "sucesso": "Vamos contactá-lo pelo telefone ou email que indicou, para conhecermos o imóvel e combinarmos os próximos passos.",
+    "contactoAjuda": "Indique pelo menos um: telefone ou email.",
+    "depoisEnvio": "Depois do envio, respondemos pessoalmente, pelo telefone ou email que indicar.",
+    "erros": {
+      "nome": "Indique o seu nome.",
+      "contacto": "Indique o telefone ou o email, para lhe podermos responder.",
+      "telefone": "Confirme o telefone: deve ter pelo menos 9 algarismos.",
+      "email": "Confirme o email: parece estar incompleto.",
+      "concelho": "Indique o concelho onde fica o imóvel.",
+      "tipo": "Escolha o tipo de imóvel.",
+      "autoriza": "Para lhe respondermos, precisamos da sua autorização de contacto."
+    },
+    "sucessoTitulo": "Obrigado! Recebemos o seu pedido.",
+    "outroPedido": "Fazer outro pedido",
+    "erroEnvio": "Não foi possível enviar o pedido. Tente novamente ou fale connosco por telefone ou WhatsApp."
   },
   "imoveis": {
     "heroLinha1": "O lugar a que",
@@ -1404,6 +1449,10 @@
       "title": "Blog | Globalead Portugal",
       "description": "Blog da Globalead Portugal: notícias, dicas e guias sobre imobiliário, crédito habitação, seguros e energia para o ajudar a decidir melhor."
     },
+    "vender": {
+      "title": "Vender a sua casa | Globalead Portugal",
+      "description": "Conhecemos a sua situação, preparamos a estratégia para apresentar a sua casa ao mercado e acompanhamos a venda até à escritura. Peça um estudo de mercado."
+    },
     "contactos": {
       "title": "Contactos | Globalead Portugal",
       "description": "Entre em contacto com a Globalead Portugal. Fale com a nossa equipa sobre imóveis, crédito habitação, seguros e energia. Acompanhamento gratuito e personalizado."
@@ -1436,5 +1485,203 @@
     "servSegurosDesc": "Seguros automóvel, habitação, vida e saúde",
     "servCertificacao": "Certificação Energética",
     "servCertificacaoDesc": "Certificados energéticos para imóveis"
+  },
+  "paginaVender": {
+    "abertura": {
+      "etiqueta": "Vender com a Globalead",
+      "titulo": "Vender a sua casa começa com uma boa estratégia.",
+      "texto": "Cada imóvel e cada proprietário têm objetivos diferentes. Conhecemos a sua situação, preparamos uma estratégia para apresentar a sua casa ao mercado e acompanhamos a venda até à escritura.",
+      "botao": "Conheça como trabalhamos"
+    },
+    "metodo": {
+      "titulo": "O nosso método",
+      "passos": [
+        {
+          "titulo": "Compreender",
+          "texto": "Começamos por ouvir o cliente e perceber os seus objetivos, prioridades, expectativas e prazos."
+        },
+        {
+          "titulo": "Analisar",
+          "texto": "Estudamos o imóvel, o mercado, as opções disponíveis e todos os elementos que podem influenciar a decisão."
+        },
+        {
+          "titulo": "Planear",
+          "texto": "Definimos uma estratégia clara, com o posicionamento, as ações, os canais e os próximos passos mais adequados."
+        },
+        {
+          "titulo": "Preparar",
+          "texto": "Organizamos a documentação, a apresentação do imóvel e todos os elementos necessários para avançar com segurança."
+        },
+        {
+          "titulo": "Executar",
+          "texto": "Gerimos a promoção, os contactos, as visitas, as propostas e a negociação de forma organizada e criteriosa."
+        },
+        {
+          "titulo": "Acompanhar",
+          "texto": "Mantemo-nos presentes até à conclusão do processo, garantindo informação clara em cada etapa."
+        }
+      ]
+    },
+    "como": {
+      "titulo": "Como ajudamos a vender o seu imóvel",
+      "temas": [
+        {
+          "titulo": "Análise e posicionamento",
+          "texto": "Analisamos o imóvel, a localização, a concorrência e a procura. Com base nestes dados, definimos o posicionamento, o intervalo de valor e o perfil dos potenciais compradores."
+        },
+        {
+          "titulo": "Preparação do imóvel",
+          "texto": "Verificamos a documentação e recomendamos pequenas melhorias, organização dos espaços ou ajustes que valorizem a apresentação do imóvel."
+        },
+        {
+          "titulo": "Apresentação profissional",
+          "texto": "Produzimos fotografia, vídeo, visita virtual, imagens aéreas e uma descrição comercial ajustada às características e ao público do imóvel."
+        },
+        {
+          "titulo": "Promoção e lançamento",
+          "texto": "Divulgamos o imóvel no nosso website, em portais imobiliários nacionais e internacionais, no Facebook Marketplace e nas redes sociais. Todos os imóveis recebem promoção paga e são apresentados ao grupo privado da Globalead Portugal, com mais de 2.300 clientes e compradores verificados, à nossa base de contactos e à rede de parceiros."
+        }
+      ],
+      "acompanhamentoTitulo": "Como acompanhamos a venda do seu imóvel",
+      "acompanhamento": [
+        {
+          "titulo": "Qualificação e visitas",
+          "texto": "Antes de cada visita, avaliamos o interesse, a motivação e as condições de compra. Quando aplicável, confirmamos o enquadramento financeiro e recolhemos o feedback do potencial comprador."
+        },
+        {
+          "titulo": "Monitorização e ajustes",
+          "texto": "Acompanhamos as visualizações, os contactos, os pedidos de visita, o feedback dos compradores e a evolução da concorrência. Partilhamos os resultados consigo e ajustamos a estratégia sempre que necessário."
+        },
+        {
+          "titulo": "Propostas e negociação",
+          "texto": "Apresentamos as propostas recebidas, esclarecemos o valor, os prazos, o financiamento e as restantes condições. Acompanhamos a negociação e ajudamo-lo a avaliar cada proposta com segurança."
+        },
+        {
+          "titulo": "Documentação e escritura",
+          "texto": "Acompanhamos a preparação do contrato, a documentação, os direitos de preferência e as restantes etapas até à realização da escritura e à conclusão do negócio."
+        }
+      ],
+      "incluido": "Incluído no nosso serviço de mediação, sem custo adicional: a preparação do imóvel pelos parceiros, o apoio jurídico e documental e todo o acompanhamento."
+    },
+    "intermedio": {
+      "titulo": "Quanto poderá valer a sua casa?",
+      "texto": "Indique-nos a localização e o tipo de imóvel. Entramos em contacto consigo para conhecer melhor a sua casa e preparar o estudo de mercado."
+    },
+    "videos": {
+      "intro": "Apresentações reais de imóveis que promovemos. É assim que poderíamos apresentar o seu."
+    },
+    "equipa": {
+      "titulo": "Quem o vai acompanhar",
+      "apoio": "Tem um contacto próximo ao longo da venda, com o apoio de profissionais de marketing e das áreas jurídica e documental.",
+      "carlos": "Prepara e apresenta-lhe o estudo de mercado e a estratégia de venda.",
+      "miguel": "É o seu primeiro contacto depois do pedido."
+    },
+    "testemunhos": {
+      "titulo": "O que dizem os proprietários",
+      "subtitulo": "A confiança de quem já caminhou connosco.",
+      "google": "no Google",
+      "googleLigacao": "Ver as avaliações",
+      "googleTodas": "Ver todas as avaliações no Google",
+      "googleContagem": "Com base em {n} avaliações",
+      "googleContagemUma": "Com base em 1 avaliação",
+      "googleLer": "Ler no Google",
+      "googleAnonimo": "Utilizador do Google",
+      "googleIndisponivel": "De momento, não é possível mostrar as avaliações do Google.",
+      "aCarregar": "A carregar as avaliações do Google…",
+      "carrossel": "carrossel",
+      "regiao": "Avaliações no Google",
+      "cartao": "avaliação",
+      "posicao": "{{n}} de {{total}}",
+      "anterior": "Avaliações anteriores",
+      "seguinte": "Avaliações seguintes",
+      "irPara": "Mostrar a partir da avaliação {{n}}",
+      "estrelas": "{{n}} de 5 estrelas",
+      "media": "Classificação média no Google: {{nota}} em 5",
+      "novaJanela": " (abre numa nova janela)",
+      "origem": "Publicado no {{plataforma}}",
+      "lerTudo": "Ler o testemunho completo",
+      "lerMenos": "Mostrar menos",
+      "excertoFrancisco": "Prometeu um trabalho rigoroso e empenhado na venda do meu imóvel e cumpriu cada palavra.",
+      "excertoAna": "A vasta rede de serviços que disponibilizou para apoiar a venda revelou-se um fator diferenciador."
+    },
+    "quem": {
+      "titulo": "Quem é a Globalead Portugal?",
+      "texto": "A Globalead Portugal atua no setor imobiliário, acompanhando proprietários, compradores e investidores em decisões que exigem informação, preparação e segurança.\n\nMais do que aproximar quem vende de quem compra, procuramos compreender os objetivos de cada cliente, analisar as opções disponíveis e organizar todo o processo de forma clara. O acompanhamento começa no primeiro contacto e mantém-se até à conclusão do negócio.\n\nSempre que necessário, articulamos serviços complementares como crédito habitação, seguros e certificação energética, através de profissionais e parceiros especializados. O objetivo é reduzir a complexidade, antecipar dificuldades e permitir que cada decisão seja tomada com mais confiança.",
+      "visaoTitulo": "A visão por trás da Globalead Portugal",
+      "visaoTexto": "O meu nome é Carlos Gonçalves e sou o fundador da Globalead Portugal.\n\nIniciei o meu percurso profissional aos 19 anos, no setor comercial. Ao longo de quase uma década, aprendi que uma boa decisão não depende apenas de números ou oportunidades. Depende também de saber ouvir, compreender o contexto de cada pessoa e explicar com clareza as opções disponíveis.\n\nCriei a Globalead Portugal para oferecer um acompanhamento imobiliário mais próximo, transparente e preparado. Quero que cada cliente saiba o que está a acontecer, porque determinada decisão é recomendada e qual será o passo seguinte. Acompanho cada processo de forma direta, procurando antecipar dificuldades e tornar cada etapa mais simples e segura.\n\nPorque comprar, vender ou investir não envolve apenas um imóvel. Envolve projetos, expectativas e decisões com impacto real na vida das pessoas.",
+      "visaoBotao": "Entrar em contacto",
+      "visaoMensagem": "Olá Carlos, estive a consultar a página sobre a venda de imóveis e gostaria de falar consigo."
+    },
+    "servicos": {
+      "titulo": "Quais os nossos principais serviços?",
+      "itens": [
+        {
+          "titulo": "Imobiliário",
+          "texto": "Acompanhamos a venda, a compra e o arrendamento de imóveis, desde a análise inicial até à conclusão do negócio. Cada processo é conduzido com preparação, informação clara e uma estratégia ajustada ao cliente e ao mercado."
+        },
+        {
+          "titulo": "Certificação energética",
+          "texto": "Apoiamos a obtenção do certificado energético junto de profissionais qualificados, garantindo que este elemento está preparado atempadamente sempre que seja legalmente necessário."
+        },
+        {
+          "titulo": "Crédito habitação",
+          "texto": "Em articulação com intermediários de crédito autorizados, ajudamos a analisar soluções de financiamento, comparar propostas e acompanhar o processo bancário até à sua conclusão."
+        },
+        {
+          "titulo": "Seguros",
+          "texto": "Com o apoio de parceiros especializados, facilitamos o acesso a soluções de proteção adaptadas ao imóvel, ao crédito e às necessidades de cada cliente."
+        }
+      ]
+    },
+    "duvidas": {
+      "titulo": "Principais dúvidas",
+      "itens": [
+        {
+          "pergunta": "O estudo de mercado tem algum custo?",
+          "resposta": "Não. O estudo inicial é realizado sem qualquer custo ou compromisso. Analisamos o imóvel, a localização, a concorrência e a procura para apresentar um posicionamento fundamentado no mercado."
+        },
+        {
+          "pergunta": "Pedir o estudo obriga-me a vender com a Globalead?",
+          "resposta": "Não. O estudo permite-lhe conhecer melhor o valor do imóvel e a estratégia recomendada. A decisão de avançar é sempre sua e só formalizamos a colaboração depois de explicar todas as condições."
+        },
+        {
+          "pergunta": "Como é definido o valor recomendado para o imóvel?",
+          "resposta": "Não utilizamos apenas uma estimativa automática. Consideramos as características e o estado do imóvel, a localização, a oferta concorrente, imóveis comparáveis e a procura existente. Com base nessa análise, apresentamos um intervalo de valor e a estratégia mais adequada aos seus objetivos."
+        },
+        {
+          "pergunta": "O que acontece depois de enviar o pedido?",
+          "resposta": "Entramos em contacto para conhecer melhor o imóvel e os seus objetivos. Quando necessário, marcamos uma visita ao imóvel e, posteriormente, apresentamos o estudo de mercado, a estratégia de venda e as condições de colaboração. Nada é publicado sem a sua autorização."
+        },
+        {
+          "pergunta": "Quanto tempo pode demorar a venda do imóvel?",
+          "resposta": "Não existe um prazo igual para todos os imóveis. O tempo de venda depende da localização, do estado, do preço, da procura e das condições do mercado. Após a análise, apresentamos uma previsão realista e acompanhamos os resultados para ajustar a estratégia sempre que necessário."
+        },
+        {
+          "pergunta": "Como será promovido o meu imóvel?",
+          "resposta": "Preparamos uma apresentação adaptada a cada imóvel, que pode incluir fotografia, vídeo, visita virtual, drone convencional e FPV. A divulgação é feita no nosso website, nos principais portais imobiliários, nas redes sociais, através de campanhas digitais, da nossa base de contactos e da rede de parceiros."
+        },
+        {
+          "pergunta": "Como funcionam as visitas e a seleção dos compradores?",
+          "resposta": "Antes de cada visita, procuramos perceber o interesse, a motivação e as condições de compra do potencial comprador. As visitas são organizadas consigo e, posteriormente, partilhamos o feedback recebido e os próximos passos recomendados."
+        },
+        {
+          "pergunta": "Quais são os custos associados à venda?",
+          "resposta": "A remuneração e todas as condições do serviço são explicadas antes de avançarmos e ficam definidas no contrato de mediação imobiliária. O objetivo é que conheça desde o início os custos, as responsabilidades de cada parte e os serviços incluídos."
+        },
+        {
+          "pergunta": "A Globalead acompanha a documentação e a escritura?",
+          "resposta": "Sim. Acompanhamos a verificação da documentação, as propostas, a negociação, o contrato-promessa e as restantes etapas até à escritura. Sempre que necessário, articulamos também com as entidades e os profissionais envolvidos no processo."
+        }
+      ]
+    },
+    "final": {
+      "frase": "Mais do que vender casas, ajudamos pessoas a tomar as decisões certas.",
+      "titulo": "Vamos conversar sobre a venda da sua casa?",
+      "texto": "Conte-nos o que pretende vender. Entramos em contacto consigo para conhecer melhor o imóvel e os seus objetivos e combinar os próximos passos.",
+      "prefere": "Prefere falar já connosco?",
+      "custoChamada": "chamada para a rede móvel nacional",
+      "escritorio": "Escritório",
+      "direcoes": "Obter direções"
+    }
   }
 }

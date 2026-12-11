@@ -410,3 +410,34 @@
     transition: none;
   }
 }
+
+/* Opção «compacto» (página /vender): título ao tamanho dos outros títulos da página */
+#globalead-video-carousel.glvc--compacto {
+  --glvc-container: 1216px; /* a mesma largura útil dos outros blocos da página (max-w-7xl com 32 px de margem) */
+}
+#globalead-video-carousel.glvc--compacto .glvc-section {
+  padding: 80px 16px; /* 07/12: o mesmo espaço das outras secções da /vender (py-20 md:py-28) */
+  background: #f9fafb; /* cinzento claro: separa os vídeos dos blocos brancos à volta */
+}
+@media (min-width: 640px) {
+  #globalead-video-carousel.glvc--compacto .glvc-section { padding: 80px 24px; }
+}
+@media (min-width: 768px) {
+  #globalead-video-carousel.glvc--compacto .glvc-section { padding: 112px 24px; }
+}
+@media (min-width: 1024px) {
+  #globalead-video-carousel.glvc--compacto .glvc-section { padding: 112px 32px; }
+}
+#globalead-video-carousel.glvc--compacto .glvc-title {
+  color: #111827;
+  font-size: clamp(30px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: normal;
+}
+
+/* Quando todos os vídeos cabem no ecrã, não há setas nem pontos */
+#globalead-video-carousel[data-uma-pagina] .glvc-navigation,
+#globalead-video-carousel[data-uma-pagina] .glvc-footer {
+  display: none;
+}

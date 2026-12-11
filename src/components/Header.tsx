@@ -42,14 +42,14 @@ const Header: React.FC = () => {
   };
 
   // Função para o botão CTA
+  // «Quanto vale a minha casa?» abre a página /vender (a apresentação do serviço e, no fim, o pedido de estudo de mercado).
+  // Já na /vender, desce até ao formulário.
   const handleCTA = () => {
     setIsMenuOpen(false); // fecha dropdown mobile se estiver aberto
-    if (location.pathname === '/carlos-goncalves') {
-      // já estamos na página → scroll direto
-      scrollToForm();
+    if (location.pathname === '/vender') {
+      document.getElementById('pedido-estudo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
-      // navega para a página, e depois faz scroll
-      navigate('/carlos-goncalves', { state: { scrollToForm: true } });
+      navigate('/vender');
     }
   };
 

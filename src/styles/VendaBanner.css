@@ -1,0 +1,197 @@
+/*
+ * Banner «Vender bem começa antes de publicar o anúncio» (homepage).
+ * CSS do Carlos (30/11/2026), com duas adaptações:
+ *  - a foto de fundo está na variável --venda-foto. Enquanto não houver foto,
+ *    fica `none` e o banner mostra só o azul (background-color). Para pôr a
+ *    foto: guardar em public/fotos/ e trocar `none` por url("/fotos/<nome>").
+ *  - a Montserrat é carregada no index.html (o resto do site usa a fonte do sistema).
+ */
+.venda-banner {
+  --venda-foto: none;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 620px;
+  overflow: hidden;
+
+  background-color: #072e48;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(7, 46, 72, 1) 0%,
+      rgba(7, 46, 72, 0.98) 38%,
+      rgba(7, 46, 72, 0.85) 52%,
+      rgba(7, 46, 72, 0.45) 68%,
+      rgba(7, 46, 72, 0.08) 100%
+    ),
+    var(--venda-foto);
+
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
+}
+
+.venda-conteudo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 780px;
+  margin-left: clamp(30px, 8vw, 150px);
+  padding: 90px 30px;
+  color: #ffffff;
+}
+
+.venda-destaque {
+  margin: 0 0 26px;
+  color: #79b8e8;
+  font-family: "Montserrat", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.venda-conteudo h2 {
+  margin: 0 0 32px;
+  max-width: 760px;
+  color: #ffffff;
+  font-family: "Montserrat", sans-serif;
+  font-size: clamp(44px, 4.8vw, 76px);
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.08;
+}
+
+.venda-descricao {
+  max-width: 740px;
+  margin: 0 0 40px;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: "Montserrat", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+.venda-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 0 34px;
+  border: 2px solid #ffffff;
+  border-radius: 10px;
+
+  background-color: #ffffff;
+  color: #07304c;
+
+  font-family: "Montserrat", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.venda-botao:hover {
+  background-color: transparent;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.venda-botao:focus-visible {
+  outline: 3px solid #79b8e8;
+  outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .venda-banner {
+    min-height: 600px;
+
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(7, 46, 72, 0.98) 0%,
+        rgba(7, 46, 72, 0.94) 55%,
+        rgba(7, 46, 72, 0.72) 100%
+      ),
+      var(--venda-foto);
+
+    background-position: 65% center;
+  }
+
+  .venda-conteudo {
+    max-width: 680px;
+    margin-left: 0;
+    padding: 70px 30px;
+  }
+
+  .venda-conteudo h2 {
+    font-size: clamp(40px, 8vw, 58px);
+    letter-spacing: -1.5px;
+  }
+}
+
+@media (max-width: 600px) {
+  .venda-banner {
+    min-height: 620px;
+    align-items: flex-end;
+
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(7, 46, 72, 0.98) 0%,
+        rgba(7, 46, 72, 0.93) 65%,
+        rgba(7, 46, 72, 0.78) 100%
+      ),
+      var(--venda-foto);
+  }
+
+  .venda-conteudo {
+    padding: 60px 22px;
+  }
+
+  .venda-destaque {
+    margin-bottom: 20px;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+  }
+
+  .venda-conteudo h2 {
+    margin-bottom: 24px;
+    font-size: 40px;
+    line-height: 1.08;
+  }
+
+  .venda-conteudo h2 br {
+    display: none;
+  }
+
+  .venda-descricao {
+    margin-bottom: 32px;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  .venda-botao {
+    width: 100%;
+    min-height: 58px;
+    padding: 0 20px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .venda-botao {
+    transition: none;
+  }
+
+  .venda-botao:hover {
+    transform: none;
+  }
+}
