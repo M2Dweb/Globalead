@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
@@ -6,18 +6,23 @@ import FilterDropdown from '../components/FilterDropdown';
 import PropertyCardSothebys from '../components/PropertyCardSothebys';
 import NewsletterBanner from '../components/NewsletterBanner';
 import { useTranslatedRow } from '../lib/translations';
+import { escreverFiltros, lerFiltros, PRECO_MAX, PRECO_MIN, temQuartos } from '../lib/filtrosImoveis';
+import { localDoImovel, semAcentos } from '../lib/locais';
 
 const PropertyListPage: React.FC = () => {
   const { t } = useTranslation();
   // A pesquisa corre sobre o título no idioma da página: quem procura
   // "sea view" em /en tem de encontrar o anúncio pela versão inglesa.
   const tRow = useTranslatedRow();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedType, setSelectedType] = useState('all');
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000000]);
-  const [bedrooms, setBedrooms] = useState('all');
+  // Os filtros que vêm no endereço (a pesquisa da página inicial, uma ligação partilhada, ?tipo=empreendimento…)
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [iniciais] = useState(() => lerFiltros(searchParams));
+  const [searchTerm, setSearchTerm] = useState(iniciais.local);
+  const [selectedType, setSelectedType] = useState(iniciais.tipo);
+  const [priceRange, setPriceRange] = useState<[number, number]>(iniciais.preco);
+  const [bedrooms, setBedrooms] = useState(iniciais.quartos);
   const [bathrooms, setBathrooms] = useState('all');
-  const [selectedDistrict, setSelectedDistrict] = useState('all');
+  const [selectedDistrict, setSelectedDistrict] = useState(iniciais.distrito);
   const [selectedState, setSelectedState] = useState('all');
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [energyClass, setEnergyClass] = useState('all');
@@ -27,13 +32,33 @@ const PropertyListPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [propertiesPerPage] = useState(9);
   const [sortBy, setSortBy] = useState('newest');
-  const [searchParams] = useSearchParams();
 
-  // Pré-filtro por tipo via URL (ex.: /imoveis/lista?tipo=empreendimento)
+  // O endereço acompanha os filtros: cada mudança fica lá (com uma pequena espera, porque a barra do preço muda muitas vezes
+  // seguidas) e um endereço novo (o menu, o botão «voltar») muda os filtros. «escrito»: o que esta página lá pôs, para não o
+  // ler de volta enquanto a pessoa ainda está a escrever.
+  const escrito = useRef(searchParams.toString());
   useEffect(() => {
-    const tipo = searchParams.get('tipo');
-    if (tipo) setSelectedType(tipo);
+    if (searchParams.toString() === escrito.current) return;
+    escrito.current = searchParams.toString();
+    const f = lerFiltros(searchParams);
+    setSearchTerm(f.local);
+    setSelectedType(f.tipo);
+    setSelectedDistrict(f.distrito);
+    setBedrooms(f.quartos);
+    setPriceRange(f.preco);
   }, [searchParams]);
+  useEffect(() => {
+    const espera = window.setTimeout(() => {
+      const novo = escreverFiltros(
+        { local: searchTerm, distrito: selectedDistrict, tipo: selectedType, quartos: bedrooms, preco: priceRange },
+        new URLSearchParams(window.location.search)
+      );
+      if (novo.toString() === new URLSearchParams(window.location.search).toString()) return;
+      escrito.current = novo.toString();
+      setSearchParams(novo, { replace: true });
+    }, 350);
+    return () => window.clearTimeout(espera);
+  }, [searchTerm, selectedType, selectedDistrict, bedrooms, priceRange, setSearchParams]);
 
   useEffect(() => {
     const fetchProperties = async () => {
@@ -100,16 +125,23 @@ const PropertyListPage: React.FC = () => {
     setCurrentPage(1);
   }, [searchTerm, selectedType, priceRange, bedrooms, bathrooms, selectedDistrict, selectedState, selectedFeatures, energyClass, areaRange]);
 
+  // A pesquisa procura no título, na localização, no concelho e na freguesia, com ou sem acentos. Muitos imóveis só têm o
+  // concelho na localização e a freguesia na descrição: sem nenhum resultado, procura também aí.
+  const termo = semAcentos(searchTerm);
+  const naLocalizacao = (property: any) => {
+    const { concelho, freguesia } = localDoImovel(property);
+    return [tRow(property, 'title'), property.location, concelho, freguesia].some(v => semAcentos(v).includes(termo));
+  };
+  const naDescricao = (property: any) => semAcentos(tRow(property, 'description')).includes(termo);
+  const correspondeAoTexto = !termo ? () => true : properties.some(naLocalizacao) ? naLocalizacao : naDescricao;
+
   const filteredProperties = properties.filter(property => {
-    const title: string = tRow(property, 'title') || '';
-    const location = property.location || '';
-    const matchesSearch = !searchTerm || title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      location.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = correspondeAoTexto(property);
     const matchesType = selectedType === 'all' || property.type?.toLowerCase() === selectedType.toLowerCase();
     const matchesPrice = !property.price || (property.price >= priceRange[0] && property.price <= priceRange[1]);
-    const matchesBedrooms = bedrooms === 'all' || !property.bedrooms || property.bedrooms?.toString() === bedrooms || (bedrooms === '4' && property.bedrooms >= 4);
+    const matchesBedrooms = temQuartos(property, bedrooms);
     const matchesBathrooms = bathrooms === 'all' || !property.bathrooms || property.bathrooms?.toString() === bathrooms || (bathrooms === '4' && property.bathrooms >= 4);
-    const matchesDistrict = selectedDistrict === 'all' || property.district?.toLowerCase() === selectedDistrict.toLowerCase();
+    const matchesDistrict = selectedDistrict === 'all' || localDoImovel(property).distrito === selectedDistrict;
     const matchesState = selectedState === 'all' || property.state?.toLowerCase() === selectedState.toLowerCase();
     const matchesArea = !property.area || (property.area >= areaRange[0] && property.area <= areaRange[1]);
     const matchesEnergyClass = energyClass === 'all' || property.energy_class?.toLowerCase() === energyClass.toLowerCase();
@@ -152,7 +184,7 @@ const PropertyListPage: React.FC = () => {
   const clearAllFilters = () => {
     setSearchTerm('');
     setSelectedType('all');
-    setPriceRange([0, 5000000]);
+    setPriceRange([PRECO_MIN, PRECO_MAX]);
     setBedrooms('all');
     setBathrooms('all');
     setSelectedDistrict('all');
@@ -227,7 +259,7 @@ const PropertyListPage: React.FC = () => {
             <div className="lg:col-span-4">
               <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4 md:mb-0">
-                  {t('imovel.encontrados', { n: filteredProperties.length })}
+                  {filteredProperties.length === 1 ? t('imovel.encontradosUm') : t('imovel.encontrados', { n: filteredProperties.length })}
                 </h2>
                 <select
                   value={sortBy}
@@ -257,8 +289,11 @@ const PropertyListPage: React.FC = () => {
                 <div className="text-center py-12">
                   <div className="text-gray-500 mb-4">
                     <p className="text-lg">{t('imovel.nenhumEncontrado')}</p>
-                    <p className="text-sm">Tente ajustar os filtros de pesquisa</p>
+                    <p className="text-sm">{t('filtros.ajustar')}</p>
                   </div>
+                  <button type="button" onClick={clearAllFilters} className="btn-outline rounded-lg">
+                    {t('filtros.limparTodos')}
+                  </button>
                 </div>
               )}
 

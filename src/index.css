@@ -60,4 +60,9 @@ picture {
   .section-heading__subtitle {
     @apply text-sm md:text-base text-gray-500 font-light;
   }
+  /* Telemóveis estreitos (360 px, por exemplo): «Empreendimentos em destaque» cabe no ecrã e a página não anda para o lado */
+  @media (max-width: 379px) {
+    .section-heading { @apply gap-3; }
+    .section-heading__title { font-size: 1.6rem; }
+  }
 }

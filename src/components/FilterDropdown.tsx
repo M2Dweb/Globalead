@@ -4,6 +4,9 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, ListFilter as Filter, X } from 'lucide-react';
 import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
+import FiltroPreco from './FiltroPreco';
+import { formatarPreco, PRECO_MAX, PRECO_MIN, QUARTOS, rotuloQuartos } from '../lib/filtrosImoveis';
+import { DISTRITOS } from '../lib/locais';
 
 interface FilterDropdownProps {
   searchTerm: string;
@@ -52,12 +55,6 @@ const FilterContent: React.FC<FilterDropdownProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  const districts = [
-    'Aveiro', 'Beja', 'Braga', 'Bragança', 'Castelo Branco', 'Coimbra',
-    'Évora', 'Faro', 'Guarda', 'Leiria', 'Lisboa', 'Portalegre',
-    'Porto', 'Santarém', 'Setúbal', 'Viana do Castelo', 'Vila Real', 'Viseu'
-  ];
-
   const propertyTypes = [
     { value: 'apartamento', label: t('formulario.apartamento') },
     { value: 'moradia', label: t('formulario.moradia') },
@@ -80,22 +77,8 @@ const FilterContent: React.FC<FilterDropdownProps> = ({
 
   const energyClasses = ['A+', 'A', 'B', 'B-', 'C', 'D', 'E', 'F'];
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('pt-PT', {
-      style: 'currency',
-      currency: 'EUR',
-      maximumFractionDigits: 0
-    }).format(price);
-  };
-
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
-  };
-
-  const handlePriceChange = (value: number | number[]) => {
-    if (Array.isArray(value)) {
-      setPriceRange([value[0], value[1]]);
-    }
   };
 
   const handleAreaChange = (value: number | number[]) => {
@@ -148,7 +131,7 @@ const FilterContent: React.FC<FilterDropdownProps> = ({
           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#79b2e9]"
         >
           <option value="all">{t('filtros.todosDistritos')}</option>
-          {districts.map(district => (
+          {DISTRITOS.map(district => (
             <option key={district} value={district}>{district}</option>
           ))}
         </select>
@@ -157,28 +140,9 @@ const FilterContent: React.FC<FilterDropdownProps> = ({
       {/* Price Range */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Preço: {formatPrice(priceRange[0])} - {formatPrice(priceRange[1])}
+          Preço: {formatarPreco(priceRange[0])} - {formatarPreco(priceRange[1])}
         </label>
-        <div className="px-2 py-4">
-          <Slider
-            range
-            min={0}
-            max={5000000}
-            step={10000}
-            value={priceRange}
-            onChange={handlePriceChange}
-            trackStyle={[{ backgroundColor: '#79b2e9' }]}
-            handleStyle={[
-              { borderColor: '#79b2e9', backgroundColor: '#79b2e9' },
-              { borderColor: '#79b2e9', backgroundColor: '#79b2e9' }
-            ]}
-            railStyle={{ backgroundColor: '#e5e7eb' }}
-          />
-          <div className="flex justify-between text-xs text-gray-500 mt-2">
-            <span>€0</span>
-            <span>€5M</span>
-          </div>
-        </div>
+        <FiltroPreco valor={priceRange} mudar={setPriceRange} />
       </div>
 
       {/* Area Range */}
@@ -220,10 +184,7 @@ const FilterContent: React.FC<FilterDropdownProps> = ({
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#79b2e9]"
           >
             <option value="all">{t('filtros.qualquer')}</option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4+</option>
+            {QUARTOS.map(q => <option key={q} value={q}>{rotuloQuartos(q)}</option>)}
           </select>
         </div>
         <div>
@@ -300,7 +261,7 @@ const FilterDropdown: React.FC<FilterDropdownProps> = (props) => {
     let count = 0;
     if (props.searchTerm) count++;
     if (props.selectedType !== 'all') count++;
-    if (props.priceRange[0] > 0 || props.priceRange[1] < 5000000) count++;
+    if (props.priceRange[0] > PRECO_MIN || props.priceRange[1] < PRECO_MAX) count++;
     if (props.bedrooms !== 'all') count++;
     if (props.bathrooms !== 'all') count++;
     if (props.selectedDistrict !== 'all') count++;
