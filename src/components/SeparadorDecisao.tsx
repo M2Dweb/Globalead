@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import '../styles/VenderInteracao.css';
 
 /**
- * Secção da página inicial por baixo do formulário do estudo de mercado (pedido do Carlos a 12/12): à esquerda, a frase
+ * Secção da página inicial por cima do formulário do estudo de mercado (pedido do Carlos a 12/12): à esquerda, a frase
  * principal; à direita, três razões curtas, cada uma na sua caixa. A letra, as caixas e o efeito ao passar o rato são os dos
  * seis cartões de «Mais do que vender casas…» (ContextoMetodo), para a secção ter o estilo do resto do site.
  * Abaixo de 1280 px, a frase passa para cima das caixas; no telemóvel, fica tudo numa coluna.

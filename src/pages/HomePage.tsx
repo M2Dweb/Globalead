@@ -18,8 +18,8 @@ import { ORIGEM_INICIO, useConteudoVender } from '../lib/paginaVender';
 import { DEFAULT_LANG, dateLocaleFor, type Lang } from '../i18n/languages';
 
 // Página inicial. Ordem aprovada pelo Carlos (documento de 08/12): topo com a barra de pesquisa · imóveis · empreendimentos ·
-// newsletter · bloco de contexto · formulário do estudo de mercado · «Pedir o estudo de mercado não é decidir vender.» (12/12) ·
-// avaliações · três últimas notícias · rodapé.
+// newsletter · bloco de contexto · «Pedir o estudo de mercado não é decidir vender.» (12/12, por cima do formulário) · formulário
+// do estudo de mercado · avaliações · três últimas notícias · rodapé.
 // O formulário e as avaliações são os componentes da página /vender, com os conteúdos do CRM (Site globalead.pt › Vender).
 const MARGENS = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 const NOTICIAS = 3;
@@ -125,8 +125,11 @@ const HomePage: React.FC = () => {
       {/* Newsletter */}
       <NewsletterBanner source="homepage" />
 
-      {/* Bloco de contexto: como trabalhamos, imediatamente antes do formulário */}
+      {/* Bloco de contexto: como trabalhamos */}
       <ContextoMetodo className="pb-10 pt-20 md:pb-12 md:pt-24" />
+
+      {/* Pedir o estudo não é decidir vender (pedido do Carlos a 12/12), por cima do formulário */}
+      <SeparadorDecisao className="py-12 md:py-16 lg:py-20" />
 
       {/* Formulário do estudo de mercado e avaliações (à espera dos conteúdos do CRM, no máximo 3 s) */}
       {pronto && (
@@ -142,9 +145,6 @@ const HomePage: React.FC = () => {
               <VenderForm textos={c.formulario} versao={versao} prefixo="ini" idFormulario="estudo-mercado" origem={ORIGEM_INICIO} disposicao="faixa" />
             }
           />
-
-          {/* Pedir o estudo não é decidir vender (pedido do Carlos a 12/12), por baixo do formulário */}
-          <SeparadorDecisao className="py-12 md:py-16 lg:py-20" />
 
           <section className="bg-white py-10 md:py-12" aria-labelledby="inicio-avaliacoes">
             <div className={MARGENS}>
