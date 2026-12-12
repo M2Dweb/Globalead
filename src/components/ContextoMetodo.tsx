@@ -4,7 +4,7 @@ import { createLucideIcon, Handshake, type LucideIcon } from 'lucide-react';
 import '../styles/VenderInteracao.css';
 
 /**
- * O bloco de contexto da página inicial, imediatamente antes do formulário (ponto H-02 do documento de 08/12): o título e seis
+ * O bloco de contexto da página inicial, antes do formulário (ponto H-02 do documento de 08/12): o título e seis
  * cartões, em duas colunas no computador e uma no telemóvel. Cada cartão tem um ícone azul de traço fino (em vez do número da
  * página /vender), a linha vertical fina, o título e o texto.
  *
