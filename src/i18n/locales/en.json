@@ -292,7 +292,7 @@
     "emailPlaceholder": "your@email.com",
     "concelho": "Municipality",
     "concelhoPlaceholder": "E.g. Trofa",
-    "freguesia": "Parish",
+    "freguesia": "Parish (optional)",
     "freguesiaPlaceholder": "E.g. Bougado",
     "tipoImovel": "Property type",
     "selecione": "Select",

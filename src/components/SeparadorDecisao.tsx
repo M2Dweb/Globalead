@@ -6,6 +6,7 @@ import '../styles/VenderInteracao.css';
  * Secção da página inicial por cima do formulário do estudo de mercado (pedido do Carlos a 12/12): à esquerda, a frase
  * principal; à direita, três razões curtas, cada uma na sua caixa. A letra, as caixas e o efeito ao passar o rato são os dos
  * seis cartões de «Mais do que vender casas…» (ContextoMetodo), para a secção ter o estilo do resto do site.
+ * Ao passar o rato pela frase (o título e o texto), as letras passam ao azul-claro do site.
  * Abaixo de 1280 px, a frase passa para cima das caixas; no telemóvel, fica tudo numa coluna.
  *
  * Os textos são nossos (home.decisao). «Sem compromisso» repete o que as perguntas frequentes da /vender já dizem.
@@ -17,7 +18,7 @@ const SeparadorDecisao: React.FC<{ className?: string }> = ({ className = '' }) 
   return (
     <section className={`bg-white ${className}`} aria-labelledby="inicio-decisao">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 md:gap-10 lg:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] xl:items-center">
-        <div>
+        <div className="vh-frase w-fit">
           <h2 id="inicio-decisao" className="text-balance text-3xl font-bold leading-tight text-gray-900 md:text-4xl xl:text-[34px]">
             {t('home.decisao.titulo')}
           </h2>

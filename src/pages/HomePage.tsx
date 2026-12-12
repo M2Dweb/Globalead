@@ -10,8 +10,8 @@ import ContextoMetodo from '../components/ContextoMetodo';
 import FeaturedProperties2 from '../components/FeaturedProperties2';
 import FeaturedEmpreendimentos from '../components/FeaturedEmpreendimentos';
 import NewsletterBanner from '../components/NewsletterBanner';
+import PainelEstudoMercado from '../components/PainelEstudoMercado';
 import PesquisaImoveis from '../components/PesquisaImoveis';
-import SeccaoEstudoMercado from '../components/SeccaoEstudoMercado';
 import SeparadorDecisao from '../components/SeparadorDecisao';
 import VenderForm from '../components/VenderForm';
 import { ORIGEM_INICIO, useConteudoVender } from '../lib/paginaVender';
@@ -134,15 +134,12 @@ const HomePage: React.FC = () => {
       {/* Formulário do estudo de mercado e avaliações (à espera dos conteúdos do CRM, no máximo 3 s) */}
       {pronto && (
         <>
-          <SeccaoEstudoMercado
+          <PainelEstudoMercado
             idTitulo="inicio-estudo"
-            f={{
-              titulo: emPortugues ? c.intermedio.titulo : t('home.estudo.titulo'),
-              texto: emPortugues ? c.intermedio.texto : t('home.estudo.texto')
-            }}
-            espaco="py-10 md:py-12"
+            titulo={emPortugues ? c.intermedio.titulo : t('home.estudo.titulo')}
+            texto={emPortugues ? c.intermedio.texto : t('home.estudo.texto')}
             formulario={
-              <VenderForm textos={c.formulario} versao={versao} prefixo="ini" idFormulario="estudo-mercado" origem={ORIGEM_INICIO} disposicao="faixa" />
+              <VenderForm textos={c.formulario} versao={versao} prefixo="ini" idFormulario="estudo-mercado" origem={ORIGEM_INICIO} disposicao="painel" />
             }
           />
 

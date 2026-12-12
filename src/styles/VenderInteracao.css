@@ -11,6 +11,7 @@
 .vh-etapa .vh-ponto { transition: background-color .25s ease, border-color .25s ease, color .25s ease, transform .25s ease; }
 .vh-pergunta { transition: color .2s ease; }
 .vh-pergunta .vh-seta { transition: transform .2s ease, translate .2s ease; }
+.vh-frase > * { transition: color .25s ease; }
 
 @media (hover: hover) and (pointer: fine) {
   .vh-cartao:hover { transform: translateY(-4px); border-color: #b7d3ec; box-shadow: 0 16px 32px -16px rgba(13, 34, 51, 0.24); }
@@ -21,10 +22,12 @@
   .vh-etapa:hover .vh-ponto { background-color: #1689cd; border-color: #1689cd; color: #fff; transform: scale(1.06); }
   .vh-pergunta:hover { color: #1689cd; }
   .vh-pergunta:hover .vh-seta { translate: 0 2px; }
+  /* página inicial, «Pedir o estudo de mercado não é decidir vender.» (12/12, pedido do Carlos): o título e o texto passam ao azul-claro do site */
+  .vh-frase:hover > * { color: #79b2e9; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vh-cartao, .vh-cartao-fixo, .vh-cartao .vh-numero, .vh-cartao .vh-icone, .vh-etapa .vh-ponto, .vh-pergunta, .vh-pergunta .vh-seta { transition: none; }
+  .vh-cartao, .vh-cartao-fixo, .vh-cartao .vh-numero, .vh-cartao .vh-icone, .vh-etapa .vh-ponto, .vh-pergunta, .vh-pergunta .vh-seta, .vh-frase > * { transition: none; }
   .vh-cartao:hover, .vh-cartao:hover .vh-icone, .vh-etapa:hover .vh-ponto { transform: none; }
   .vh-pergunta:hover .vh-seta { translate: none; }
 }
