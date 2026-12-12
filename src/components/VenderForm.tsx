@@ -8,7 +8,8 @@ import { chaveFormulario, type CampoFormulario } from '../lib/paginaVender';
 
 // Formulário curto dos proprietários (página /vender, no fim): pedido de estudo de mercado. Entra no CRM como pedido de venda (Vendedores).
 // A origem vai escondida no próprio link:  ?o=escritorio|montra|cartoes|folhetos|placas (QR codes)   ?r=<código> (recomendação)
-// Obrigatórios: nome, um contacto (telefone ou email), concelho, tipo de imóvel e a autorização de contacto sobre o pedido.
+// Obrigatórios: nome, telefone, email, concelho, tipo de imóvel e a autorização de contacto sobre o pedido (12/12: o telefone e
+// o email passaram a ser os dois obrigatórios, nos dois formulários; antes bastava um).
 // As perguntas «já está à venda?» e «quando pensa vender?» passaram para a primeira conversa.
 // Três escolhas separadas e desmarcadas: também quer comprar, autorização de contacto (obrigatória) e newsletter (opcional).
 // Com a newsletter marcada, segue também o texto apresentado e a versão do formulário (a prova do consentimento no CRM).
@@ -24,6 +25,28 @@ import { chaveFormulario, type CampoFormulario } from '../lib/paginaVender';
 // Envios duplos: um formulário não envia duas vezes ao mesmo tempo (duplo clique) e o mesmo pedido, já recebido nesta visita
 // (nos últimos 30 minutos, em qualquer dos dois formulários), não segue outra vez: aparece só a mensagem de sucesso.
 const NEWSLETTER_VERSAO = 'vender-2026-11-27';
+// 12/12 (pedidos do Carlos: «Apenas vamos mexer na versão de computador»; «A versão para telemovel nao quero mexer»): o formulário
+// final tem uma versão de computador, a partir de 1280 px (o «xl» do site: é aí que o cabeçalho passa ao menu de computador).
+// Só Nome, Telefone, Email, Concelho e Tipo de imóvel, em três colunas; uma só caixa (a autorização de contacto, com o texto
+// próprio «autorizaComputador») e o botão ao lado do texto legal. Sem Freguesia, Mensagem, «comprar» e newsletter.
+// Abaixo de 1280 px (telemóvel e tablet) fica como estava, menos o que o Carlos pediu depois de ver o telemóvel (12/12):
+// «remover isto» (a frase por baixo do botão) e «Todos os campos sao obrigatorios menos os opcionais».
+// Depois pediu o mesmo para o formulário intermédio («Quero os campos obrigatorios nos formularios»): nos dois formulários, o
+// telefone e o email são obrigatórios, cada um com o seu aviso, sem a nota «telefone ou email» e sem a frase por baixo do botão.
+const COMPUTADOR = '(min-width: 1280px)';
+const ehComputador = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(COMPUTADOR).matches;
+function useComputador(ativo: boolean): boolean {
+  const [sim, setSim] = useState(() => ativo && ehComputador());
+  useEffect(() => {
+    if (!ativo || typeof window.matchMedia !== 'function') return;
+    const m = window.matchMedia(COMPUTADOR);
+    const mudar = () => setSim(m.matches);
+    mudar();
+    if (m.addEventListener) m.addEventListener('change', mudar); else m.addListener(mudar);
+    return () => { if (m.removeEventListener) m.removeEventListener('change', mudar); else m.removeListener(mudar); };
+  }, [ativo]);
+  return ativo && sim;
+}
 // o exemplo dentro do campo do telefone (o mesmo nas duas disposições; não é o número de ninguém)
 const EXEMPLO_TELEFONE = '910 000 000';
 
@@ -102,11 +125,11 @@ const VAZIO: FormData = {
   page: 'vender'
 };
 
-type Campo = 'nome' | 'contacto' | 'telemovel' | 'email' | 'concelho' | 'tipo' | 'autoriza';
+type Campo = 'nome' | 'telemovel' | 'email' | 'concelho' | 'tipo' | 'autoriza';
 type Erros = Partial<Record<Campo, string>>;
 // ordem do formulário: é o primeiro campo com erro que recebe o cursor (o id do campo, sem o prefixo do formulário)
 const ORDEM: [Campo, string][] = [
-  ['nome', 'nome'], ['contacto', 'telefone'], ['telemovel', 'telefone'], ['email', 'email'],
+  ['nome', 'nome'], ['telemovel', 'telefone'], ['email', 'email'],
   ['concelho', 'concelho'], ['tipo', 'tipo-0'], ['autoriza', 'autoriza']
 ];
 
@@ -120,7 +143,7 @@ const erroClass = 'mt-1.5 text-[13px] leading-snug text-[#b42318]';
 // a faixa (formulário intermédio, 08/12): os rótulos um pouco mais escuros, como na imagem de referência do Carlos
 const labelFaixa = 'block text-[12px] font-bold uppercase tracking-[0.06em] text-[#243b4c]';
 
-// Os textos do formulário vêm do CRM (Site globalead.pt › Vender, secção 11); um texto vazio usa a tradução de origem.
+// Os textos do formulário vêm do CRM (Site globalead.pt › Vender, secção 10); um texto vazio usa a tradução de origem.
 // Só os textos: os campos, os tipos de imóvel (o valor que vai para o CRM), o que é obrigatório, as validações e o que vai
 // para o CRM ficam aqui no código.
 // prefixo: o início dos ids dos campos (cada formulário o seu: «vdi» e «vdf»); idFormulario: o id do formulário; origem: o que
@@ -133,6 +156,8 @@ type VenderFormProps = {
 const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd', idFormulario = ID_FORMULARIO, origem = '', disposicao = 'cartao' }) => {
   const idDe = (sufixo: string) => `${prefixo}-${sufixo}`;
   const faixa = disposicao === 'faixa';
+  // a versão de computador do formulário final (ver COMPUTADOR)
+  const computador = useComputador(disposicao === 'cartao');
   const { t, i18n } = useTranslation();
   const tx = (k: CampoFormulario) => (textos?.[k] || '').trim() || t(chaveFormulario(k));
   const [formData, setFormData] = useState<FormData>(VAZIO);
@@ -162,8 +187,8 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     if (name === 'nome') limparErro('nome');
-    if (name === 'telemovel') limparErro('contacto', 'telemovel');
-    if (name === 'email') limparErro('contacto', 'email');
+    if (name === 'telemovel') limparErro('telemovel');
+    if (name === 'email') limparErro('email');
     if (name === 'concelho') limparErro('concelho');
   };
 
@@ -172,7 +197,8 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
     const tel = String(formData.telemovel || '').trim();
     const mail = String(formData.email || '').trim();
     if (!String(formData.nome || '').trim()) e.nome = tx('erroNome');
-    if (!tel && !mail) e.contacto = tx('erroContacto');
+    if (!tel) e.telemovel = tx('erroSemTelefone');
+    if (!mail) e.email = tx('erroSemEmail');
     if (tel && tel.replace(/\D/g, '').length < 9) e.telemovel = tx('erroTelefone');
     if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) e.email = tx('erroEmail');
     if (!String(formData.concelho || '').trim()) e.concelho = tx('erroConcelho');
@@ -212,16 +238,18 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
     // o pedido guarda a prova exata do que foi aceite, mesmo que os textos mudem depois no CRM
     const versaoTextos = `${versao || NEWSLETTER_VERSAO} (${i18n.language || 'pt'})`;
     try {
+      // no computador não há Freguesia, Mensagem, «comprar» nem newsletter: vão vazios
       const success = await sendEmail({
         ...formData,
+        ...(computador ? { freguesia: '', mensagem: '' } : {}),
         assunto: 'Pedido de estudo de mercado',
         distrito: formData.concelho,
-        tambem_comprar: comprar,
+        tambem_comprar: computador ? false : comprar,
         autoriza_contacto: autoriza,
-        autoriza_texto: tx('autorizaContacto'),
+        autoriza_texto: tx(computador ? 'autorizaComputador' : 'autorizaContacto'),
         formulario_versao: versaoTextos,
-        newsletter,
-        ...(newsletter ? { newsletter_texto: tx('newsletter'), newsletter_versao: versaoTextos } : {}),
+        newsletter: computador ? false : newsletter,
+        ...(newsletter && !computador ? { newsletter_texto: tx('newsletter'), newsletter_versao: versaoTextos } : {}),
         link_o: link.o,
         link_r: link.r,
         ...(origem ? { formulario_origem: origem } : {})
@@ -244,10 +272,8 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
     }
   };
 
-  // erro: texto a mostrar por baixo; marcado: só pinta o campo (o erro «telefone ou email» aparece uma vez, por baixo dos dois)
-  // descrito: outros textos que descrevem o campo (na faixa: a nota «telefone ou email», escondida, e o erro do outro campo)
-  const campo = (id: string, nome: keyof FormData, rotulo: string, erro: string | undefined, marcado: boolean, extra: React.InputHTMLAttributes<HTMLInputElement> = {}, descrito = '') => {
-    const descr = [erro ? `${id}-erro` : '', descrito].filter(Boolean).join(' ');
+  // erro: texto a mostrar por baixo do campo (que fica também pintado)
+  const campo = (id: string, nome: keyof FormData, rotulo: string, erro: string | undefined, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => {
     return (
       <div>
         <label htmlFor={id} className={faixa ? labelFaixa : labelClass}>{rotulo}</label>
@@ -256,9 +282,9 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
           name={nome}
           value={String(formData[nome] ?? '')}
           onChange={handleChange}
-          aria-invalid={erro || marcado ? true : undefined}
-          aria-describedby={descr || undefined}
-          className={`mt-2 ${fieldClass(!!erro || marcado)}${faixa ? ' min-h-[46px] py-2.5' : ''}`}
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={erro ? `${id}-erro` : undefined}
+          className={`mt-2 ${fieldClass(!!erro)}${faixa ? ' min-h-[46px] py-2.5' : ''}`}
           {...extra}
         />
         {erro && <p id={`${id}-erro`} className={erroClass}>{erro}</p>}
@@ -284,8 +310,6 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
     </div>
   );
 
-  const erroContacto = erros.contacto;
-
   const erroDoEnvio = submitStatus === 'error' && (
     <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="alert">{tx('erroEnvio')}</p>
   );
@@ -294,10 +318,11 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
       {isSubmitting ? tx('aEnviar') : tx('enviar')}
     </button>
   );
-  const textoLegal = (classe: string) => (
+  // ligacao: classes a mais para a ligação (no computador, a «Política de privacidade» nunca se parte em duas linhas)
+  const textoLegal = (classe: string, ligacao = '') => (
     <p className={classe}>
       {tx('rgpd')}{' '}
-      <Link to="/politica-privacidade" className="font-medium text-[#243b4c] underline underline-offset-2">{tx('privacidade')}</Link>
+      <Link to="/politica-privacidade" className={`font-medium text-[#243b4c] underline underline-offset-2${ligacao ? ` ${ligacao}` : ''}`}>{tx('privacidade')}</Link>
     </p>
   );
   const tipos = (forma: string) => TIPOS_IMOVEL.map(([valor, chave], i) => {
@@ -327,30 +352,24 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
 
   // A faixa (formulário intermédio, 08/12): a ordem no código é a do telemóvel (Nome, Telefone, Email, Concelho, Freguesia,
   // Tipo, Mensagem); no computador, cada campo vai para a sua linha e coluna (sm:col-start / sm:row-start), como no briefing.
-  // O telefone e o email levam os dois asterisco (como na imagem de referência), mas basta um dos dois (a validação de sempre):
-  // a nota «telefone ou email» fica para os leitores de ecrã e, sem nenhum, o aviso aparece por baixo do telefone.
-  const ajudaContacto = idDe('contacto-ajuda');
+  // O telefone e o email levam os dois asterisco (como na imagem de referência) e, desde 12/12, são os dois obrigatórios.
   const camposFaixa = (
     <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-[minmax(0,2.35fr)_minmax(0,1fr)]">
       <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:pr-8 xl:gap-x-6 xl:pr-9">
-        <p id={ajudaContacto} className="sr-only">{tx('contactoAjuda')}</p>
         <div className="sm:col-start-1 sm:row-start-1">
-          {campo(idDe('nome'), 'nome', `${tx('nome')} *`, erros.nome, false, { type: 'text', autoComplete: 'name', placeholder: tx('nomePlaceholder'), maxLength: 120 })}
+          {campo(idDe('nome'), 'nome', `${tx('nome')} *`, erros.nome, { type: 'text', autoComplete: 'name', placeholder: tx('nomePlaceholder'), maxLength: 120 })}
         </div>
         <div className="sm:col-start-2 sm:row-start-1">
-          {campo(idDe('telefone'), 'telemovel', `${tx('telefone')} *`, erros.telemovel || erroContacto, !!erroContacto,
-            { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: EXEMPLO_TELEFONE, maxLength: 40 }, ajudaContacto)}
+          {campo(idDe('telefone'), 'telemovel', `${tx('telefone')} *`, erros.telemovel, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: EXEMPLO_TELEFONE, maxLength: 40 })}
         </div>
         <div className="sm:col-start-1 sm:row-start-2">
-          {campo(idDe('email'), 'email', `${tx('email')} *`, erros.email, !!erroContacto,
-            { type: 'email', autoComplete: 'email', placeholder: tx('emailPlaceholder'), maxLength: 200 },
-            [ajudaContacto, erroContacto && !erros.telemovel ? `${idDe('telefone')}-erro` : ''].filter(Boolean).join(' '))}
+          {campo(idDe('email'), 'email', `${tx('email')} *`, erros.email, { type: 'email', autoComplete: 'email', placeholder: tx('emailPlaceholder'), maxLength: 200 })}
         </div>
         <div className="sm:col-start-1 sm:row-start-3">
-          {campo(idDe('concelho'), 'concelho', `${tx('concelho')} *`, erros.concelho, false, { type: 'text', autoComplete: 'address-level2', placeholder: tx('concelhoPlaceholder'), maxLength: 80 })}
+          {campo(idDe('concelho'), 'concelho', `${tx('concelho')} *`, erros.concelho, { type: 'text', autoComplete: 'address-level2', placeholder: tx('concelhoPlaceholder'), maxLength: 80 })}
         </div>
         <div className="sm:col-start-2 sm:row-start-2">
-          {campo(idDe('freguesia'), 'freguesia', tx('freguesia'), undefined, false, { type: 'text', placeholder: tx('freguesiaPlaceholder'), maxLength: 80 })}
+          {campo(idDe('freguesia'), 'freguesia', tx('freguesia'), undefined, { type: 'text', placeholder: tx('freguesiaPlaceholder'), maxLength: 80 })}
         </div>
         <fieldset className="sm:col-start-1 sm:row-start-4" aria-describedby={erros.tipo ? idDe('tipo-erro') : undefined}>
           <legend className={labelFaixa}>{tx('tipoImovel')} *</legend>
@@ -383,6 +402,37 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
     </div>
   );
 
+  const camposComputador = (
+    <>
+      <div className="mb-6 flex items-baseline justify-between gap-6 border-b border-[#e3e8eb] pb-4">
+        <h3 className="text-xl font-bold text-[#0a2d49]">{tx('cartaoTitulo')}</h3>
+        <p className="text-[13px] text-[#697a86]">{tx('obrigatorios')}</p>
+      </div>
+
+      <div className="grid grid-cols-3 gap-x-5 gap-y-5">
+        {campo(idDe('nome'), 'nome', `${tx('nome')} *`, erros.nome, { type: 'text', autoComplete: 'name', placeholder: tx('nomePlaceholder'), maxLength: 120 })}
+        {campo(idDe('telefone'), 'telemovel', `${tx('telefone')} *`, erros.telemovel, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: EXEMPLO_TELEFONE, maxLength: 40 })}
+        {campo(idDe('email'), 'email', `${tx('email')} *`, erros.email, { type: 'email', autoComplete: 'email', placeholder: tx('emailPlaceholder'), maxLength: 200 })}
+        {campo(idDe('concelho'), 'concelho', `${tx('concelho')} *`, erros.concelho, { type: 'text', autoComplete: 'address-level2', placeholder: tx('concelhoPlaceholder'), maxLength: 80 })}
+        <fieldset className="col-span-2" aria-describedby={erros.tipo ? idDe('tipo-erro') : undefined}>
+          <legend className={labelClass}>{tx('tipoImovel')} *</legend>
+          <div className="mt-2 flex flex-wrap gap-2">{tipos('rounded-full border px-4 text-[14px]')}</div>
+          {erros.tipo && <p id={idDe('tipo-erro')} className={erroClass}>{erros.tipo}</p>}
+        </fieldset>
+      </div>
+
+      <div className="mt-6 flex items-center gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          {caixa(idDe('autoriza'), autoriza, v => { setAutoriza(v); if (v) limparErro('autoriza'); }, <>{tx('autorizaComputador')} *</>, erros.autoriza)}
+          {textoLegal('text-[12px] leading-[1.6] text-[#697a86] [text-wrap:pretty]', 'whitespace-nowrap')}
+        </div>
+        <div className="flex-none">{botao('min-h-[48px] whitespace-nowrap rounded-full bg-[#0a2d49] px-6 text-[14px] font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0')}</div>
+      </div>
+
+      {erroDoEnvio}
+    </>
+  );
+
   return (
     <form
       id={idFormulario}
@@ -403,7 +453,7 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
             {tx('outroPedido')}
           </button>
         </div>
-      ) : faixa ? camposFaixa : (
+      ) : faixa ? camposFaixa : computador ? camposComputador : (
         <>
           <div className="mb-6 border-b border-[#e3e8eb] pb-4">
             <h3 className="text-xl font-bold text-[#0a2d49]">{tx('cartaoTitulo')}</h3>
@@ -412,22 +462,16 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
 
           <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              {campo(idDe('nome'), 'nome', `${tx('nome')} *`, erros.nome, false, { type: 'text', autoComplete: 'name', placeholder: tx('nomePlaceholder'), maxLength: 120 })}
+              {campo(idDe('nome'), 'nome', `${tx('nome')} *`, erros.nome, { type: 'text', autoComplete: 'name', placeholder: tx('nomePlaceholder'), maxLength: 120 })}
             </div>
 
-            <fieldset className="sm:col-span-2">
-              <legend className="sr-only">{tx('contactoAjuda')}</legend>
-              <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-                {campo(idDe('telefone'), 'telemovel', tx('telefone'), erros.telemovel, !!erroContacto, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: EXEMPLO_TELEFONE, maxLength: 40 })}
-                {campo(idDe('email'), 'email', tx('email'), erros.email, !!erroContacto, { type: 'email', autoComplete: 'email', placeholder: tx('emailPlaceholder'), maxLength: 200 })}
-              </div>
-              <p className={erroContacto ? erroClass : 'mt-1.5 text-[13px] leading-snug text-[#697a86]'}>
-                {erroContacto || tx('contactoAjuda')}
-              </p>
-            </fieldset>
+            <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:col-span-2 sm:grid-cols-2">
+              {campo(idDe('telefone'), 'telemovel', `${tx('telefone')} *`, erros.telemovel, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: EXEMPLO_TELEFONE, maxLength: 40 })}
+              {campo(idDe('email'), 'email', `${tx('email')} *`, erros.email, { type: 'email', autoComplete: 'email', placeholder: tx('emailPlaceholder'), maxLength: 200 })}
+            </div>
 
-            {campo(idDe('concelho'), 'concelho', `${tx('concelho')} *`, erros.concelho, false, { type: 'text', autoComplete: 'address-level2', placeholder: tx('concelhoPlaceholder'), maxLength: 80 })}
-            {campo(idDe('freguesia'), 'freguesia', tx('freguesia'), undefined, false, { type: 'text', placeholder: tx('freguesiaPlaceholder'), maxLength: 80 })}
+            {campo(idDe('concelho'), 'concelho', `${tx('concelho')} *`, erros.concelho, { type: 'text', autoComplete: 'address-level2', placeholder: tx('concelhoPlaceholder'), maxLength: 80 })}
+            {campo(idDe('freguesia'), 'freguesia', tx('freguesia'), undefined, { type: 'text', placeholder: tx('freguesiaPlaceholder'), maxLength: 80 })}
 
             <fieldset className="sm:col-span-2" aria-describedby={erros.tipo ? idDe('tipo-erro') : undefined}>
               <legend className={labelClass}>{tx('tipoImovel')} *</legend>
@@ -460,7 +504,6 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
           {erroDoEnvio}
 
           {botao('mt-6 min-h-[52px] w-full rounded-full bg-[#0a2d49] px-6 text-[15px] font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0')}
-          <p className="mt-3 text-center text-[13px] leading-snug text-[#50626f]">{tx('depoisEnvio')}</p>
         </>
       )}
     </form>
