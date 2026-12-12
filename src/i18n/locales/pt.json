@@ -18,6 +18,7 @@
   },
   "footer": {
     "visiteNos": "Visite-nos",
+    "sigaNos": "Siga-nos",
     "verNoMapa": "Ver no mapa",
     "verNoMapaSr": "localização da Globalead Portugal no Google Maps (abre num novo separador)",
     "ultimasNoticias": "Últimas Notícias",
@@ -45,7 +46,7 @@
   "home": {
     "heroLinha1": "Caminhamos consigo",
     "heroLinha2": "lado a lado",
-    "heroTexto": "A Globalead Portugal é uma empresa inovadora que atua como intermediária, oferecendo soluções personalizadas. Simplificamos processos e proporcionamos um apoio gratuito, garantindo um serviço adaptado às reais necessidades de cada cliente.",
+    "heroTexto": "Na Globalead Portugal, ajudamos a comprar, vender ou investir com um acompanhamento próximo, transparente e personalizado, do primeiro contacto à conclusão do negócio.",
     "servicosTitulo": "O melhor negócio para o seu imóvel começa aqui",
     "creditoTitulo": "Crédito Habitação",
     "creditoTexto": "A Globalead é especializada em oferecer soluções de Crédito Habitação personalizadas, graças à sua relação privilegiada e poder negocial com as principais instituições bancárias em Portugal, garantindo as melhores opções para o seu agregado familiar.",
@@ -55,16 +56,72 @@
     "segurosTexto": "Um seguro é um contrato legal entre dois intervenientes e tem como objetivo fornecer proteção financeira ao segurado em caso de perdas ou danos. O segurado paga uma quantia e a seguradora fornece apoio financeiro conforme condições da apólice.",
     "saberMais": "Saber mais",
     "parceirosTitulo": "Compare as várias instituições em Portugal",
-    "parceiroAlt": "Parceiro {{numero}}",
     "noticiasTitulo": "Últimas Notícias",
     "por": "Por {{autor}}",
     "lerMais": "Ler Mais",
-    "venda": {
-      "destaque": "Está a pensar vender o seu imóvel?",
-      "titulo": "Vender bem começa\nantes de publicar o\nanúncio.",
-      "descricao": "O preço, a preparação e a forma como o imóvel é apresentado influenciam todo o processo. Analisamos consigo cada detalhe antes de o colocar no mercado.",
-      "botao": "Pedir estudo de mercado"
-    }
+    "pesquisa": {
+      "titulo": "Pesquisar imóveis",
+      "localPlaceholder": "Distrito, concelho ou freguesia",
+      "limparLocal": "Limpar a localização",
+      "distritos": "Distritos",
+      "concelhos": "Concelhos",
+      "freguesias": "Freguesias",
+      "tipologia": "Tipologia",
+      "tipologiaOpcao": "T{{n}}",
+      "preco": "Preço",
+      "precoMinimo": "Preço mínimo",
+      "precoMaximo": "Preço máximo",
+      "desde": "Desde {{preco}}",
+      "ate": "Até {{preco}}"
+    },
+    "contexto": {
+      "titulo": "Mais do que vender casas, ajudamos pessoas a tomar as decisões certas.",
+      "compreender": {
+        "titulo": "Compreender",
+        "texto": "Começamos por ouvir o cliente e perceber os seus objetivos, prioridades, expectativas e prazos."
+      },
+      "analisar": {
+        "titulo": "Analisar",
+        "texto": "Estudamos o imóvel, o mercado, as opções disponíveis e todos os elementos que podem influenciar a decisão."
+      },
+      "planear": {
+        "titulo": "Planear",
+        "texto": "Definimos uma estratégia clara, com o posicionamento, as ações, os canais e os próximos passos mais adequados."
+      },
+      "preparar": {
+        "titulo": "Preparar",
+        "texto": "Organizamos a documentação, a apresentação do imóvel e todos os elementos necessários para avançar com segurança."
+      },
+      "executar": {
+        "titulo": "Executar",
+        "texto": "Gerimos a promoção, os contactos, as visitas, as propostas e a negociação de forma organizada e criteriosa."
+      },
+      "acompanhar": {
+        "titulo": "Acompanhar",
+        "texto": "Mantemo-nos presentes até à conclusão do processo, garantindo informação clara em cada etapa."
+      }
+    },
+    "estudo": {
+      "titulo": "Quanto poderá valer a sua casa?",
+      "texto": "Indique-nos a localização e o tipo de imóvel. Entramos em contacto consigo para conhecer melhor a sua casa e preparar o estudo de mercado."
+    },
+    "decisao": {
+      "titulo": "Pedir o estudo de mercado não é decidir vender.",
+      "texto": "Conheça primeiro o valor da sua casa.\nA decisão fica para depois.",
+      "valor": {
+        "titulo": "Valor com fundamento",
+        "texto": "Analisamos o imóvel, a localização e a procura para perceber quanto poderá valer a sua casa hoje."
+      },
+      "tempo": {
+        "titulo": "Tempo para decidir",
+        "texto": "Compare as opções com calma e veja que casa poderia comprar a seguir, antes de tomar uma decisão."
+      },
+      "compromisso": {
+        "titulo": "Sem compromisso",
+        "texto": "O estudo inicial não tem custos e não cria qualquer obrigação. Só avançamos quando quiser."
+      }
+    },
+    "avaliacoesTitulo": "O que dizem os nossos clientes"
   },
   "testemunhos": {
     "titulo": "O que dizem os clientes sobre nós",
@@ -846,6 +903,7 @@
     "verImagem": "Ver imagem {{n}}",
     "partilhar": "Partilhar",
     "encontrados": "{{n}} imóveis encontrados",
+    "encontradosUm": "1 imóvel encontrado",
     "ordMaisRecentes": "Mais recentes",
     "ordPrecoAsc": "Preço: menor para maior",
     "ordPrecoDesc": "Preço: maior para menor",
@@ -1089,7 +1147,9 @@
     "novo": "Novo",
     "usado": "Usado",
     "emConstrucao": "Em Construção",
-    "paraRemodelar": "Para Remodelar"
+    "paraRemodelar": "Para Remodelar",
+    "ajustar": "Tente ajustar os filtros de pesquisa",
+    "limparTodos": "Limpar filtros"
   },
   "comprar": {
     "dadosPessoais": "Dados Pessoais",

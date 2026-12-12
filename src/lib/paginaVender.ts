@@ -36,6 +36,8 @@ export type FotoGaleriaVender = { id: string; foto: string; alt: string; legenda
 // opcional (com o gradiente azul por cima e um ponto focal para cada aparelho) e a origem que fica no pedido, no CRM
 export const ORIGEM_INTERMEDIO = 'Formulário intermédio';
 export const ORIGEM_FINAL = 'Formulário final';
+// 12/12 (ponto H-03 do documento de 08/12): o mesmo formulário intermédio na página inicial, com a sua origem no CRM
+export const ORIGEM_INICIO = 'Homepage — Estudo de mercado';
 export type DuvidaVender = { id: string; pergunta: string; resposta: string };
 export type PassoVender = { id: string; icone: string; titulo: string; texto: string };
 

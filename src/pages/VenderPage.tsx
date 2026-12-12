@@ -8,11 +8,13 @@ import {
 import { FaWhatsapp } from 'react-icons/fa';
 import AvaliacoesGoogle from '../components/AvaliacoesGoogle';
 import LoadingSpinner from '../components/LoadingSpinner';
+import SeccaoEstudoMercado from '../components/SeccaoEstudoMercado';
 import SEOHead from '../components/SEOHead';
 import VenderForm, { ID_FORMULARIO, ID_FORMULARIO_FINAL } from '../components/VenderForm';
 import VideoPortfolioCarousel from '../components/VideoPortfolioCarousel';
 import '../styles/VenderInteracao.css';
 import { DEFAULT_LANG, LANGUAGES, pathForLang, type Lang } from '../i18n/languages';
+import { focos, fotoSrc, OBJ_FOCO, posicao } from '../lib/fotoFoco';
 import { imageUrl, onImageCdnError } from '../lib/imageUrl';
 import {
   ligacaoTelefone, ligacaoWhatsapp, useConteudoVender, ORIGEM_FINAL, ORIGEM_INTERMEDIO, type Foco, type TemaVender
@@ -44,7 +46,6 @@ const ICONES: Record<string, LucideIcon> = {
   target: Target, 'clipboard-check': ClipboardCheck, 'list-checks': ListChecks
 };
 
-const fotoSrc = (url: string) => imageUrl(url.replace(/^https:\/\/(www\.)?globalead\.pt(?=\/)/, ''));
 const texto = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
 const tituloSeccao = 'text-3xl font-bold text-gray-900 md:text-4xl';
@@ -69,17 +70,6 @@ const GRADIENTE_TOPO_PC =
   'rgba(13,34,51,0.42) 42%, rgba(13,34,51,0.2) 53%, rgba(13,34,51,0.06) 62%, rgba(13,34,51,0) 70%)';
 const GRADIENTE_TOPO_TM =
   'linear-gradient(180deg, #0d2233 0%, rgba(13,34,51,0.82) 12%, rgba(13,34,51,0.45) 28%, rgba(13,34,51,0.14) 42%, rgba(13,34,51,0) 55%)';
-// o ponto focal escolhido no CRM (em %, de 0 a 100; sem ele, o centro)
-const posicao = (f?: Foco) => {
-  const n = (v: unknown) => {
-    const x = Number(v);
-    return Number.isFinite(x) ? Math.min(100, Math.max(0, x)) : 50;
-  };
-  return `${n(f?.x)}% ${n(f?.y)}%`;
-};
-// a fotografia com um ponto focal para o computador e outro para o telemóvel (o mesmo corte que as pré-visualizações do CRM)
-const focos = (pc?: Foco, tm?: Foco) => ({ '--foco-pc': posicao(pc), '--foco-tm': posicao(tm) }) as React.CSSProperties;
-const OBJ_FOCO = 'object-cover object-[var(--foco-tm)] lg:object-[var(--foco-pc)]';
 
 // Um passo de «O nosso método» (08/12, pedido e imagem de referência do Carlos): só a numeração (01 a 06), maior e no
 // azul-claro da Globalead, a linha vertical fina e o conteúdo, sem ícones (nem o espaço deles). A coluna do número tem sempre
@@ -163,40 +153,6 @@ const SeccaoFormulario: React.FC<{
       </div>
       <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:row-span-4">{formulario}</div>
       {contactos && <div className="lg:col-start-1 lg:row-start-2 lg:self-end xl:row-start-3 xl:mt-10 xl:self-auto">{contactos}</div>}
-    </div>
-  </section>
-);
-
-// O formulário intermédio (08/12, briefing do Carlos): o fundo da página fica branco (nada de secção azul-marinho nem de espaço
-// vazio dos lados). Em cima, o título, o texto e uma pequena linha azul-clara; por baixo, um só bloco com a faixa fotográfica
-// estreita (opcional, editável no CRM: fotografia, texto alternativo e um ponto focal para cada aparelho; só com «gradiente», um
-// azul muito suave por cima) e o formulário, em fundo cinzento muito claro (VenderForm, disposicao="faixa"). No telemóvel,
-// tudo numa coluna.
-type DadosIntermedio = DadosFormulario & { fotoAlt?: string; gradiente?: boolean };
-const GRADIENTE_FAIXA = 'linear-gradient(90deg, rgba(121,178,233,0.30) 0%, rgba(121,178,233,0.12) 40%, rgba(121,178,233,0) 72%)';
-const SeccaoIntermedia: React.FC<{ idTitulo: string; f: DadosIntermedio; formulario: React.ReactNode }> = ({ idTitulo, f, formulario }) => (
-  <section className={`bg-white ${ESPACO}`} aria-labelledby={idTitulo}>
-    <div className={MARGENS}>
-      <h2 id={idTitulo} className={tituloSeccao}>{f.titulo}</h2>
-      {f.texto && <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-relaxed text-gray-700 md:text-lg">{f.texto}</p>}
-      <span aria-hidden="true" className="mt-7 block h-1 w-20 rounded-full bg-[#79b2e9]" />
-      <div className="mt-9 overflow-hidden rounded-xl border border-[#e3e9ef] md:mt-10">
-        {texto(f.foto) && (
-          <div className="relative h-[112px] sm:h-[104px] lg:h-[88px]">
-            <img
-              src={fotoSrc(f.foto)}
-              onError={onImageCdnError}
-              alt={texto(f.fotoAlt)}
-              loading="lazy"
-              decoding="async"
-              className={`h-full w-full ${OBJ_FOCO}`}
-              style={focos(f.focoPc, f.focoTm)}
-            />
-            {f.gradiente === true && <span aria-hidden="true" className="absolute inset-0" style={{ background: GRADIENTE_FAIXA }} />}
-          </div>
-        )}
-        {formulario}
-      </div>
     </div>
   </section>
 );
@@ -336,9 +292,10 @@ const VenderPage: React.FC = () => {
       </div>
 
       {/* 4. Formulário intermédio (o botão do cabeçalho do site leva a este formulário: id «pedido-estudo») */}
-      <SeccaoIntermedia
+      <SeccaoEstudoMercado
         idTitulo="vender-intermedio"
         f={c.intermedio}
+        faixa={c.intermedio}
         formulario={
           <VenderForm
             textos={c.formulario}

@@ -18,6 +18,7 @@
   },
   "footer": {
     "visiteNos": "Visit us",
+    "sigaNos": "Follow us",
     "verNoMapa": "View on map",
     "verNoMapaSr": "Globalead Portugal location on Google Maps (opens in a new tab)",
     "ultimasNoticias": "Latest News",
@@ -45,7 +46,7 @@
   "home": {
     "heroLinha1": "We walk beside you,",
     "heroLinha2": "every step of the way",
-    "heroTexto": "Globalead Portugal works as an intermediary, building solutions around what each client actually needs. We simplify the process and our support costs you nothing.",
+    "heroTexto": "At Globalead Portugal, we help you buy, sell or invest with close, transparent and personalised support, from first contact to completion.",
     "servicosTitulo": "The best deal for your property starts here",
     "creditoTitulo": "Home Loans",
     "creditoTexto": "Globalead specialises in tailored mortgage solutions. Our close working relationships and negotiating power with the leading Portuguese banks mean we can secure the best options for your household.",
@@ -55,15 +56,79 @@
     "segurosTexto": "Insurance is a legal contract between two parties, designed to give the policyholder financial protection against loss or damage. You pay a premium and the insurer provides financial support under the terms of the policy.",
     "saberMais": "Learn more",
     "parceirosTitulo": "Compare providers across Portugal",
-    "parceiroAlt": "Partner {{numero}}",
     "noticiasTitulo": "Latest News",
     "por": "By {{autor}}",
     "lerMais": "Read more",
-    "venda": {
-      "destaque": "Thinking of selling your property?",
-      "titulo": "Selling well starts\nbefore the listing\ngoes live.",
-      "descricao": "The price, the preparation and the way the property is presented shape the whole process. We go through every detail with you before it goes on the market.",
-      "botao": "Request a market study"
+    "pesquisa": {
+      "titulo": "Search properties",
+      "localPlaceholder": "District, municipality or parish",
+      "limparLocal": "Clear location",
+      "distritos": "Districts",
+      "concelhos": "Municipalities",
+      "freguesias": "Parishes",
+      "tipologia": "Bedrooms",
+      "tipologiaOpcao": "{{n}}",
+      "preco": "Price",
+      "precoMinimo": "Minimum price",
+      "precoMaximo": "Maximum price",
+      "desde": "From {{preco}}",
+      "ate": "Up to {{preco}}"
+    },
+    "contexto": {
+      "titulo": "More than selling homes, we help people make the right decisions.",
+      "compreender": {
+        "titulo": "Understand",
+        "texto": "We start by listening to you and understanding your goals, priorities, expectations and timescales."
+      },
+      "analisar": {
+        "titulo": "Analyse",
+        "texto": "We study the property, the market, the options available and everything that may influence the decision."
+      },
+      "planear": {
+        "titulo": "Plan",
+        "texto": "We set out a clear strategy, with the positioning, actions, channels and next steps that suit you best."
+      },
+      "preparar": {
+        "titulo": "Prepare",
+        "texto": "We organise the paperwork, the presentation of the property and everything needed to move forward safely."
+      },
+      "executar": {
+        "titulo": "Carry out",
+        "texto": "We manage the promotion, enquiries, viewings, offers and negotiation in an organised and careful way."
+      },
+      "acompanhar": {
+        "titulo": "Support",
+        "texto": "We stay by your side until the process is complete, with clear information at every stage."
+      }
+    },
+    "estudo": {
+      "titulo": "How much could your home be worth?",
+      "texto": "Tell us the location and the type of property. We will contact you to get to know your home better and prepare the market study."
+    },
+    "decisao": {
+      "titulo": "Asking for a market study doesn't mean selling.",
+      "texto": "Find out what your home is worth first.\nThe decision can wait.",
+      "valor": {
+        "titulo": "A well-founded value",
+        "texto": "We look at the property, the location and the demand to understand what your home could be worth today."
+      },
+      "tempo": {
+        "titulo": "Time to decide",
+        "texto": "Compare your options calmly and see which home you could buy next, before making a decision."
+      },
+      "compromisso": {
+        "titulo": "No obligation",
+        "texto": "The initial study is free and creates no obligation. We only move forward when you are ready."
+      }
+    },
+    "avaliacoesTitulo": "What our clients say",
+    "avaliacoes": {
+      "googleLer": "Read on Google",
+      "googleAnonimo": "Google user",
+      "googleContagem": "Based on {n} reviews",
+      "googleContagemUma": "Based on 1 review",
+      "googleTodas": "See all reviews on Google",
+      "googleIndisponivel": "Google reviews cannot be shown at the moment."
     }
   },
   "testemunhos": {
@@ -706,6 +771,7 @@
     "verImagem": "View image {{n}}",
     "partilhar": "Share",
     "encontrados": "{{n}} properties found",
+    "encontradosUm": "1 property found",
     "ordMaisRecentes": "Newest first",
     "ordPrecoAsc": "Price: low to high",
     "ordPrecoDesc": "Price: high to low",
@@ -949,7 +1015,9 @@
     "novo": "New",
     "usado": "Used",
     "emConstrucao": "Under construction",
-    "paraRemodelar": "Needs renovation"
+    "paraRemodelar": "Needs renovation",
+    "ajustar": "Try adjusting the search filters",
+    "limparTodos": "Clear filters"
   },
   "comprar": {
     "dadosPessoais": "Your details",
