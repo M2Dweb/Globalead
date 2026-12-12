@@ -22,6 +22,10 @@ import { chaveFormulario, type CampoFormulario } from '../lib/paginaVender';
 // Concelho | Mensagem e, por baixo, o Tipo de imóvel, com a Mensagem a descer até ao fim) e, numa terceira coluna separada por
 // uma linha, as três caixas (sem asterisco), o texto legal e o botão; no telemóvel, tudo numa coluna. Os campos, as validações,
 // as autorizações e o que vai para o CRM são os mesmos (o formulário final continua com a disposição de sempre, «cartao»).
+// 12/12 (imagem do Carlos, só a página inicial): disposicao="painel" — os mesmos campos, pela mesma ordem, da «faixa», mas numa
+// caixa clara e um pouco transparente, dentro do painel azul com a fotografia (PainelEstudoMercado): sem linhas a separar as
+// colunas, com as caixas de marcar maiores e o botão em baixo, à altura do fim dos campos. Sem asteriscos, como na imagem: é
+// tudo obrigatório menos o que tem «(opcional)» no rótulo.
 // Envios duplos: um formulário não envia duas vezes ao mesmo tempo (duplo clique) e o mesmo pedido, já recebido nesta visita
 // (nos últimos 30 minutos, em qualquer dos dois formulários), não segue outra vez: aparece só a mensagem de sucesso.
 const NEWSLETTER_VERSAO = 'vender-2026-11-27';
@@ -135,13 +139,17 @@ const ORDEM: [Campo, string][] = [
 
 // O aspeto dos campos é o do formulário «Fale connosco» do site (página Imóveis), com os rótulos maiores para se lerem bem
 const labelClass = 'block text-[12px] font-semibold uppercase tracking-[0.06em] text-[#50626f]';
-const fieldClass = (erro?: boolean) =>
-  'w-full min-h-[50px] rounded-[10px] border bg-white px-3.5 py-3 text-[15px] text-[#102535] placeholder-[#8b979e] ' +
+// exemplo: a cor do exemplo dentro do campo (no painel da página inicial, mais escura, como na imagem do Carlos)
+const fieldClass = (erro?: boolean, exemplo = 'placeholder-[#8b979e]') =>
+  `w-full min-h-[50px] rounded-[10px] border bg-white px-3.5 py-3 text-[15px] text-[#102535] ${exemplo} ` +
   'transition-[border-color,box-shadow] duration-200 focus:outline-none focus:ring-[3px] ' +
   (erro ? 'border-[#d92d20] focus:border-[#d92d20] focus:ring-[#d92d20]/15' : 'border-[#d8e0e5] focus:border-[#479fd0] focus:ring-[#479fd0]/[0.12]');
 const erroClass = 'mt-1.5 text-[13px] leading-snug text-[#b42318]';
 // a faixa (formulário intermédio, 08/12): os rótulos um pouco mais escuros, como na imagem de referência do Carlos
 const labelFaixa = 'block text-[12px] font-bold uppercase tracking-[0.06em] text-[#243b4c]';
+// o painel azul da página inicial (12/12): os rótulos maiores e quase pretos, também como na imagem do Carlos
+const labelPainel = 'block text-[13px] font-bold uppercase tracking-[0.02em] text-[#0d2233]';
+const EXEMPLO_PAINEL = 'placeholder-[#6b7680]';
 
 // Os textos do formulário vêm do CRM (Site globalead.pt › Vender, secção 10); um texto vazio usa a tradução de origem.
 // Só os textos: os campos, os tipos de imóvel (o valor que vai para o CRM), o que é obrigatório, as validações e o que vai
@@ -150,12 +158,16 @@ const labelFaixa = 'block text-[12px] font-bold uppercase tracking-[0.06em] text
 // fica no CRM («Formulário intermédio» ou «Formulário final»)
 type VenderFormProps = {
   textos?: Partial<Record<CampoFormulario, string>>; versao?: string; prefixo?: string; idFormulario?: string; origem?: string;
-  disposicao?: 'cartao' | 'faixa';
+  disposicao?: 'cartao' | 'faixa' | 'painel';
 };
 
 const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd', idFormulario = ID_FORMULARIO, origem = '', disposicao = 'cartao' }) => {
   const idDe = (sufixo: string) => `${prefixo}-${sufixo}`;
-  const faixa = disposicao === 'faixa';
+  const painel = disposicao === 'painel';
+  // o painel tem os campos da faixa, só com outro aspeto
+  const faixa = disposicao === 'faixa' || painel;
+  const rotuloFaixa = painel ? labelPainel : labelFaixa;
+  const obrigatorio = painel ? '' : ' *';
   // a versão de computador do formulário final (ver COMPUTADOR)
   const computador = useComputador(disposicao === 'cartao');
   const { t, i18n } = useTranslation();
@@ -276,15 +288,16 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
   const campo = (id: string, nome: keyof FormData, rotulo: string, erro: string | undefined, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => {
     return (
       <div>
-        <label htmlFor={id} className={faixa ? labelFaixa : labelClass}>{rotulo}</label>
+        <label htmlFor={id} className={faixa ? rotuloFaixa : labelClass}>{rotulo}</label>
         <input
           id={id}
           name={nome}
           value={String(formData[nome] ?? '')}
           onChange={handleChange}
+          aria-required={painel && nome !== 'freguesia' ? true : undefined}
           aria-invalid={erro ? true : undefined}
           aria-describedby={erro ? `${id}-erro` : undefined}
-          className={`mt-2 ${fieldClass(!!erro)}${faixa ? ' min-h-[46px] py-2.5' : ''}`}
+          className={`mt-2 ${fieldClass(!!erro, painel ? EXEMPLO_PAINEL : undefined)}${faixa ? ' min-h-[46px] py-2.5' : ''}`}
           {...extra}
         />
         {erro && <p id={`${id}-erro`} className={erroClass}>{erro}</p>}
@@ -292,23 +305,34 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
     );
   };
 
-  const caixa = (id: string, marcado: boolean, mudar: (v: boolean) => void, texto: React.ReactNode, erro?: string) => (
-    <div>
-      <label htmlFor={id} className="flex cursor-pointer items-start gap-3">
-        <input
-          id={id}
-          type="checkbox"
-          checked={marcado}
-          onChange={e => mudar(e.target.checked)}
-          aria-invalid={erro ? true : undefined}
-          aria-describedby={erro ? `${id}-erro` : undefined}
-          className="mt-[3px] h-[18px] w-[18px] min-w-[18px] accent-[#0a2d49]"
-        />
-        <span className="text-[14px] leading-[1.5] text-[#243b4c]">{texto}</span>
-      </label>
-      {erro && <p id={`${id}-erro`} className={`${erroClass} pl-[30px]`}>{erro}</p>}
-    </div>
-  );
+  const caixa = (id: string, marcado: boolean, mudar: (v: boolean) => void, texto: React.ReactNode, erro?: string) => {
+    const entrada = (classe: string) => (
+      <input
+        id={id}
+        type="checkbox"
+        checked={marcado}
+        onChange={e => mudar(e.target.checked)}
+        aria-invalid={erro ? true : undefined}
+        aria-describedby={erro ? `${id}-erro` : undefined}
+        className={classe}
+      />
+    );
+    return (
+      <div>
+        <label htmlFor={id} className="flex cursor-pointer items-start gap-3">
+          {painel ? (
+            // no painel, uma caixa branca de cantos redondos, igual em todos os aparelhos (a do sistema muda de um para outro)
+            <span className="relative mt-px flex h-5 w-5 flex-none">
+              {entrada(`peer h-5 w-5 cursor-pointer appearance-none rounded-[5px] border bg-white transition-colors checked:border-[#0d2233] checked:bg-[#0d2233] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#479fd0]/50 ${erro ? 'border-[#d92d20]' : 'border-[#8493a1]'}`)}
+              <Check aria-hidden="true" strokeWidth={3.5} className="pointer-events-none absolute inset-0 m-auto h-3.5 w-3.5 text-white opacity-0 peer-checked:opacity-100" />
+            </span>
+          ) : entrada('mt-[3px] h-[18px] w-[18px] min-w-[18px] accent-[#0a2d49]')}
+          <span className={`text-[14px] leading-[1.5] ${painel ? 'text-[#0d2233]' : 'text-[#243b4c]'}`}>{texto}</span>
+        </label>
+        {erro && <p id={`${id}-erro`} className={`${erroClass} ${painel ? 'pl-8' : 'pl-[30px]'}`}>{erro}</p>}
+      </div>
+    );
+  };
 
   const erroDoEnvio = submitStatus === 'error' && (
     <p className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="alert">{tx('erroEnvio')}</p>
@@ -355,29 +379,32 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
   // O telefone e o email levam os dois asterisco (como na imagem de referência) e, desde 12/12, são os dois obrigatórios.
   const camposFaixa = (
     <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-[minmax(0,2.35fr)_minmax(0,1fr)]">
-      <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:pr-8 xl:gap-x-6 xl:pr-9">
+      <div className={`grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] ${painel ? 'xl:gap-x-8' : 'lg:pr-8 xl:gap-x-6 xl:pr-9'}`}>
         <div className="sm:col-start-1 sm:row-start-1">
-          {campo(idDe('nome'), 'nome', `${tx('nome')} *`, erros.nome, { type: 'text', autoComplete: 'name', placeholder: tx('nomePlaceholder'), maxLength: 120 })}
+          {campo(idDe('nome'), 'nome', `${tx('nome')}${obrigatorio}`, erros.nome, { type: 'text', autoComplete: 'name', placeholder: tx('nomePlaceholder'), maxLength: 120 })}
         </div>
         <div className="sm:col-start-2 sm:row-start-1">
-          {campo(idDe('telefone'), 'telemovel', `${tx('telefone')} *`, erros.telemovel, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: EXEMPLO_TELEFONE, maxLength: 40 })}
+          {campo(idDe('telefone'), 'telemovel', `${tx('telefone')}${obrigatorio}`, erros.telemovel, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: EXEMPLO_TELEFONE, maxLength: 40 })}
         </div>
         <div className="sm:col-start-1 sm:row-start-2">
-          {campo(idDe('email'), 'email', `${tx('email')} *`, erros.email, { type: 'email', autoComplete: 'email', placeholder: tx('emailPlaceholder'), maxLength: 200 })}
+          {campo(idDe('email'), 'email', `${tx('email')}${obrigatorio}`, erros.email, { type: 'email', autoComplete: 'email', placeholder: tx('emailPlaceholder'), maxLength: 200 })}
         </div>
         <div className="sm:col-start-1 sm:row-start-3">
-          {campo(idDe('concelho'), 'concelho', `${tx('concelho')} *`, erros.concelho, { type: 'text', autoComplete: 'address-level2', placeholder: tx('concelhoPlaceholder'), maxLength: 80 })}
+          {campo(idDe('concelho'), 'concelho', `${tx('concelho')}${obrigatorio}`, erros.concelho, { type: 'text', autoComplete: 'address-level2', placeholder: tx('concelhoPlaceholder'), maxLength: 80 })}
         </div>
         <div className="sm:col-start-2 sm:row-start-2">
           {campo(idDe('freguesia'), 'freguesia', tx('freguesia'), undefined, { type: 'text', placeholder: tx('freguesiaPlaceholder'), maxLength: 80 })}
         </div>
         <fieldset className="sm:col-start-1 sm:row-start-4" aria-describedby={erros.tipo ? idDe('tipo-erro') : undefined}>
-          <legend className={labelFaixa}>{tx('tipoImovel')} *</legend>
-          <div className="mt-2 flex flex-wrap gap-2 lg:gap-1.5">{tipos('rounded-[10px] border px-4 text-[14px] lg:min-h-[40px] lg:px-2.5 lg:text-[12.5px]')}</div>
+          <legend className={rotuloFaixa}>{tx('tipoImovel')}{obrigatorio}</legend>
+          {/* no painel (computador), os cinco tipos enchem a linha, à largura do campo de cima */}
+          <div className={`mt-2 flex flex-wrap gap-2 ${painel ? '' : 'lg:gap-1.5'}`}>
+            {tipos(`rounded-[10px] border px-4 text-[14px] lg:min-h-[40px] lg:px-2.5 lg:text-[12.5px]${painel ? ' xl:flex-auto xl:justify-center xl:px-2' : ''}`)}
+          </div>
           {erros.tipo && <p id={idDe('tipo-erro')} className={erroClass}>{erros.tipo}</p>}
         </fieldset>
         <div className="flex flex-col sm:col-start-2 sm:row-span-2 sm:row-start-3">
-          <label htmlFor={idDe('mensagem')} className={labelFaixa}>{tx('mensagem')}</label>
+          <label htmlFor={idDe('mensagem')} className={rotuloFaixa}>{tx('mensagem')}</label>
           <textarea
             id={idDe('mensagem')}
             name="mensagem"
@@ -386,18 +413,18 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
             onChange={handleChange}
             maxLength={1500}
             placeholder={tx('mensagemPlaceholder')}
-            className={`mt-2 ${fieldClass()} min-h-[120px] flex-1 resize-y py-2.5`}
+            className={`mt-2 ${fieldClass(false, painel ? EXEMPLO_PAINEL : undefined)} min-h-[120px] flex-1 resize-y py-2.5`}
           />
         </div>
       </div>
 
-      <div className="flex flex-col gap-3.5 border-t border-[#dbe3ea] pt-7 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1 xl:pl-9">
+      <div className={`flex flex-col ${painel ? 'gap-4 lg:pl-6 lg:pt-1 xl:pl-10' : 'gap-3.5 border-t border-[#dbe3ea] pt-7 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1 xl:pl-9'}`}>
         {caixa(idDe('comprar'), comprar, setComprar, tx('comprar'))}
         {caixa(idDe('autoriza'), autoriza, v => { setAutoriza(v); if (v) limparErro('autoriza'); }, tx('autorizaContacto'), erros.autoriza)}
         {caixa(idDe('newsletter'), newsletter, setNewsletter, tx('newsletter'))}
-        {textoLegal('mt-1 text-[12px] leading-[1.6] text-[#697a86]')}
+        {textoLegal(`mt-1 text-[12px] leading-[1.6] ${painel ? 'text-[#43535f]' : 'text-[#697a86]'}`)}
         {erroDoEnvio}
-        {botao('mt-2 min-h-[50px] w-full rounded-[10px] bg-[#0d2233] px-6 text-[15px] font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0')}
+        {botao(`${painel ? 'mt-2 lg:mt-auto lg:px-2 xl:px-6' : 'mt-2'} min-h-[50px] w-full rounded-[10px] bg-[#0d2233] px-6 text-[15px] font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0`)}
       </div>
     </div>
   );
@@ -438,7 +465,9 @@ const VenderForm: React.FC<VenderFormProps> = ({ textos, versao, prefixo = 'vd',
       id={idFormulario}
       onSubmit={handleSubmit}
       noValidate
-      className={faixa
+      className={painel
+        ? 'scroll-mt-24 rounded-[20px] bg-white/[0.82] px-4 py-6 text-[#0d2233] sm:px-7 sm:py-8 lg:backdrop-blur-md xl:px-9 xl:py-9'
+        : faixa
         ? 'scroll-mt-24 bg-[#f3f6f9] px-5 py-7 text-[#102535] sm:px-8 sm:py-8 xl:px-9 xl:py-9'
         : 'scroll-mt-24 rounded-[18px] bg-[#fbfbfa] px-5 pb-6 pt-6 text-[#102535] sm:rounded-[22px] sm:px-9 sm:pb-8 sm:pt-8'}
     >
