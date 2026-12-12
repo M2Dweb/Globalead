@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Aperture, BarChart3, CalendarCheck, Camera, Check, ChevronDown, ClipboardCheck, FileCheck, FileText, Gauge, Handshake, Home, KeyRound,
@@ -11,10 +11,9 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import SEOHead from '../components/SEOHead';
 import VenderForm, { ID_FORMULARIO, ID_FORMULARIO_FINAL } from '../components/VenderForm';
 import VideoPortfolioCarousel from '../components/VideoPortfolioCarousel';
+import '../styles/VenderInteracao.css';
 import { DEFAULT_LANG, LANGUAGES, pathForLang, type Lang } from '../i18n/languages';
-import { supabase } from '../lib/supabase';
 import { imageUrl, onImageCdnError } from '../lib/imageUrl';
-import { getTranslated, type TranslatableRow } from '../lib/translations';
 import {
   ligacaoTelefone, ligacaoWhatsapp, useConteudoVender, ORIGEM_FINAL, ORIGEM_INTERMEDIO, type Foco, type TemaVender
 } from '../lib/paginaVender';
@@ -24,17 +23,17 @@ import {
 // a origem fica guardada na visita e segue com o formulário.
 // Ordem (pedido do Carlos, 07/12 à noite): 1. topo · 2. o nosso método (até 08/12, «Estratégia») · 3. como ajudamos a vender ·
 // 4. formulário intermédio · 5. como acompanhamos a venda · 6. vídeos (o componente da página Imóveis) · 7. o que dizem os
-// proprietários (08/12: as avaliações do Google, lidas automaticamente da ficha oficial; ver AvaliacoesGoogle) · 8. a visão ·
-// 9. formulário final · 10. principais dúvidas · 11. rodapé (o do site).
-// As secções sem conteúdo não aparecem. «Quem o vai acompanhar» e «Serviços» saíram da página (os dados continuam guardados).
+// proprietários (08/12: as avaliações do Google, lidas automaticamente da ficha oficial; ver AvaliacoesGoogle) ·
+// 8. formulário final · 9. principais dúvidas · 10. rodapé (o do site). «A visão» saiu a 12/12, a pedido do Carlos.
+// As secções sem conteúdo não aparecem. «Quem o vai acompanhar», «Serviços» e «A visão» saíram da página (os dados continuam
+// guardados no CRM).
 // Design: uma página leve, com espaço entre as secções — o topo escuro com a fotografia e o gradiente azul-escuro (como na página
 // Recrutamento) → secções claras com apontamentos azuis (números e ícones de linha do mesmo azul-claro) → os formulários com o
-// gradiente azul (e uma fotografia opcional) → a visão numa caixa azul-marinho isolada → as dúvidas e o rodapé.
+// gradiente azul (e uma fotografia opcional) → as dúvidas e o rodapé. No computador, os cartões, as etapas e as perguntas reagem
+// ao passar o rato (12/12: src/styles/VenderInteracao.css).
 // Os dois formulários são o mesmo componente (VenderForm: os mesmos campos, validações, autorizações, envio e mensagens), cada um
 // com os seus ids e a sua origem («Formulário intermédio» / «Formulário final»), que segue com o pedido para o CRM.
 // TODO O CONTEÚDO É EDITÁVEL no CRM (Site globalead.pt › Vender; «Guardar e publicar»): ver src/lib/paginaVender.ts.
-//   Quem assina a visão: nome, função e fotografia da Equipa. O botão do WhatsApp da visão usa o número que o CRM põe na versão
-//   (o número de trabalho da pessoa escolhida, nas definições do CRM): não há números no código.
 
 // os ícones que se podem escolher (os mesmos nomes do editor do CRM); um nome desconhecido fica com o gráfico
 const ICONES: Record<string, LucideIcon> = {
@@ -44,13 +43,6 @@ const ICONES: Record<string, LucideIcon> = {
   aperture: Aperture, rocket: Rocket, 'user-check': UserCheck, gauge: Gauge, 'file-check': FileCheck, landmark: Landmark,
   target: Target, 'clipboard-check': ClipboardCheck, 'list-checks': ListChecks
 };
-
-interface Membro extends TranslatableRow {
-  id: string;
-  name: string;
-  role: string;
-  photo_url: string | null;
-}
 
 const fotoSrc = (url: string) => imageUrl(url.replace(/^https:\/\/(www\.)?globalead\.pt(?=\/)/, ''));
 const texto = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -69,8 +61,6 @@ const AZUL_NUMERO = '#79b2e9';
 const TRACO = 1.5;
 const LINHA = 'w-px flex-none self-stretch bg-[#d5e3f0]';
 const numero = (i: number) => String(i + 1).padStart(2, '0');
-// os parágrafos de um texto (separados por uma linha em branco)
-const paragrafos = (t: string) => t.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
 
 // Topo: o mesmo azul e os mesmos gradientes da página Recrutamento (o azul integra a fotografia com o texto, sem a esconder)
 const AZUL_TOPO = '#0d2233';
@@ -96,10 +86,10 @@ const OBJ_FOCO = 'object-cover object-[var(--foco-tm)] lg:object-[var(--foco-pc)
 // a largura de dois algarismos, por isso os títulos e os textos começam no mesmo sítio em todos os cartões. No telemóvel,
 // tudo mais pequeno, na mesma disposição.
 const Passo: React.FC<{ x: TemaVender; i: number }> = ({ x, i }) => (
-  <li className="flex items-center rounded-2xl border border-[#e2ebf3] bg-[#f7fafd] px-5 py-6 sm:px-7 sm:py-7 xl:px-8 xl:py-8">
+  <li className="vh-cartao flex items-center rounded-2xl border border-[#e2ebf3] bg-[#f7fafd] px-5 py-6 sm:px-7 sm:py-7 xl:px-8 xl:py-8">
     <span
       aria-hidden="true"
-      className="w-[1.3em] flex-none text-[44px] font-bold leading-none tracking-tight tabular-nums sm:text-[56px] lg:text-[54px] xl:text-[64px]"
+      className="vh-numero w-[1.3em] flex-none text-[44px] font-bold leading-none tracking-tight tabular-nums sm:text-[56px] lg:text-[54px] xl:text-[64px]"
       style={{ color: AZUL_NUMERO }}
     >
       {numero(i)}
@@ -117,9 +107,9 @@ const Passo: React.FC<{ x: TemaVender; i: number }> = ({ x, i }) => (
 const Bloco: React.FC<{ x: TemaVender }> = ({ x }) => {
   const Icone = ICONES[x.icone] || BarChart3;
   return (
-    <div className="flex items-center rounded-2xl border border-[#e2ebf3] bg-white px-4 py-5 shadow-[0_1px_3px_rgba(13,34,51,0.04)] sm:px-6 sm:py-6 xl:px-7 xl:py-7">
+    <div className="vh-cartao flex items-center rounded-2xl border border-[#e2ebf3] bg-white px-4 py-5 shadow-[0_1px_3px_rgba(13,34,51,0.04)] sm:px-6 sm:py-6 xl:px-7 xl:py-7">
       <span aria-hidden="true" className="flex w-8 flex-none justify-center self-stretch sm:w-11 xl:w-12">
-        <Icone className="h-8 w-8 self-center sm:h-10 sm:w-10 xl:h-11 xl:w-11" style={{ color: AZUL_ICONE }} strokeWidth={TRACO} />
+        <Icone className="vh-icone h-8 w-8 self-center sm:h-10 sm:w-10 xl:h-11 xl:w-11" style={{ color: AZUL_ICONE }} strokeWidth={TRACO} />
       </span>
       <span aria-hidden="true" className={`mx-3.5 sm:mx-5 xl:mx-6 ${LINHA}`} />
       <div className="min-w-0">
@@ -166,13 +156,13 @@ const SeccaoFormulario: React.FC<{
         <p className="max-w-4xl border-b border-white/15 pb-10 text-2xl font-bold leading-snug md:pb-14 md:text-[34px] md:leading-tight">{frase}</p>
       </div>
     )}
-    <div className={`mx-auto grid max-w-7xl grid-cols-1 gap-x-16 gap-y-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:px-8 ${frase ? 'mt-10 md:mt-14' : ''}`}>
-      <div className="lg:col-start-1 lg:row-start-1">
+    <div className={`mx-auto grid max-w-7xl grid-cols-1 gap-x-16 gap-y-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:px-8 xl:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] xl:grid-rows-[1fr_auto_auto_1fr] xl:gap-x-14 xl:gap-y-0 ${frase ? 'mt-10 md:mt-14' : ''}`}>
+      <div className="lg:col-start-1 lg:row-start-1 xl:row-start-2">
         <h2 id={idTitulo} className="text-3xl font-bold leading-tight md:text-4xl">{f.titulo}</h2>
         {f.texto && <p className="mt-5 max-w-xl whitespace-pre-line text-base leading-relaxed text-white/80 md:text-lg">{f.texto}</p>}
       </div>
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">{formulario}</div>
-      {contactos && <div className="lg:col-start-1 lg:row-start-2 lg:self-end">{contactos}</div>}
+      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:row-span-4">{formulario}</div>
+      {contactos && <div className="lg:col-start-1 lg:row-start-2 lg:self-end xl:row-start-3 xl:mt-10 xl:self-auto">{contactos}</div>}
     </div>
   </section>
 );
@@ -215,22 +205,6 @@ const VenderPage: React.FC = () => {
   const { i18n } = useTranslation();
   const { c, versao, pronto, publicado } = useConteudoVender();
   const lingua: Lang = (LANGUAGES as readonly string[]).includes(i18n.language) ? (i18n.language as Lang) : DEFAULT_LANG;
-  const [assina, setAssina] = useState<Membro | null>(null);
-
-  // Quem assina a visão (escolhido no CRM): nome, função e fotografia vêm da Equipa
-  const idAssina = c.quem.visaoPessoa;
-  useEffect(() => {
-    if (!idAssina) { setAssina(null); return; }
-    supabase
-      .from('team_members')
-      .select('id, name, role, photo_url, translations')
-      .eq('is_published', true)
-      .eq('id', idAssina)
-      .then(({ data, error }) => {
-        if (error) console.error('Erro ao carregar a equipa:', error);
-        setAssina(((data as Membro[]) || [])[0] || null);
-      });
-  }, [idAssina]);
 
   const comFoto = !!c.abertura.foto.trim();
   const [antes, depois] = (() => {
@@ -240,15 +214,6 @@ const VenderPage: React.FC = () => {
   const etapas = c.como.acompanhamento;
   const colunas = Math.min(4, Math.max(1, etapas.length));
   const temContactos = !!(c.final.telefone || c.final.whatsapp || c.final.morada);
-  // o botão do WhatsApp da visão: só com o número (posto pelo CRM) e o texto do botão
-  const whatsappVisao = texto(c.quem.visaoWhatsapp).replace(/\D/g, '').length >= 9 && texto(c.quem.visaoBotao)
-    ? ligacaoWhatsapp(c.quem.visaoWhatsapp, c.quem.visaoMensagem)
-    : '';
-  // a visão (e, se tiver texto, o «Quem somos» antes dela), numa só coluna
-  const partesVisao = [
-    { titulo: c.quem.titulo, texto: c.quem.texto },
-    { titulo: c.quem.visaoTitulo, texto: c.quem.visaoTexto }
-  ].filter(p => texto(p.texto));
 
   // à espera da versão publicada no CRM (no máximo 3 s): nunca aparece um texto antigo por um instante
   if (!pronto) {
@@ -401,9 +366,9 @@ const VenderPage: React.FC = () => {
                 const col = i % colunas;
                 const ultimaDaLinha = col === colunas - 1 || i === etapas.length - 1;
                 const linha = col === 0 && ultimaDaLinha ? '' : col === 0 ? 'left-1/2 right-0' : ultimaDaLinha ? 'left-0 right-1/2' : 'inset-x-0';
-                const ponto = 'flex h-12 w-12 flex-none items-center justify-center rounded-full border border-[#79b2e9] bg-white text-sm font-semibold text-[#1689cd]';
+                const ponto = 'vh-ponto flex h-12 w-12 flex-none items-center justify-center rounded-full border border-[#79b2e9] bg-white text-sm font-semibold text-[#1689cd]';
                 return (
-                  <li key={x.id} className="flex gap-5 lg:block">
+                  <li key={x.id} className="vh-etapa flex gap-5 lg:block">
                     <div aria-hidden="true" className="flex flex-none flex-col items-center lg:hidden">
                       <span className={ponto}>{numero(i)}</span>
                       {i < etapas.length - 1 && <span className="mt-2 w-px flex-1 bg-[#cfe0ee]" />}
@@ -442,67 +407,10 @@ const VenderPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. A visão: uma caixa azul-marinho centrada, com espaço branco à volta; o título centrado e o texto numa só coluna, de
-          largura limitada (alinhado à esquerda). Em baixo: quem assina (à esquerda) e o botão do WhatsApp (à direita); no
-          telemóvel, um por baixo do outro, com o botão a toda a largura. */}
-      {partesVisao.length > 0 && (
-        <section className={ESPACO} aria-labelledby="vender-quem">
-          <div className={MARGENS}>
-            <div className="mx-auto max-w-[62rem] rounded-3xl px-6 py-12 text-white sm:px-10 md:px-14 md:py-16 lg:py-20" style={{ backgroundColor: AZUL_TOPO }}>
-              <div className="mx-auto max-w-[44rem]">
-                {partesVisao.map((p, n) => (
-                  <div key={n} className={n > 0 ? 'mt-12' : ''}>
-                    {n === 0
-                      ? <h2 id="vender-quem" className="text-center text-3xl font-bold leading-tight md:text-4xl">{p.titulo}</h2>
-                      : <h3 className="text-center text-2xl font-bold leading-tight md:text-[28px]">{p.titulo}</h3>}
-                    <div className="mt-8 space-y-5 text-left">
-                      {paragrafos(p.texto).map((t, i) => (
-                        <p key={i} className="whitespace-pre-line text-base leading-relaxed text-white/90 md:text-lg">{t}</p>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                {(assina || whatsappVisao) && (
-                  <div className="mt-10 flex flex-col gap-6 border-t border-white/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
-                    {assina ? (
-                      <div className="flex items-center gap-4">
-                        {assina.photo_url && (
-                          <img
-                            src={fotoSrc(assina.photo_url)}
-                            onError={onImageCdnError}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className="h-16 w-16 flex-none rounded-full bg-white/10 object-cover object-top"
-                          />
-                        )}
-                        <div>
-                          <p className="font-semibold text-white">{assina.name}</p>
-                          <p className="text-sm text-white/70">{getTranslated(assina, 'role', i18n.language)}</p>
-                        </div>
-                      </div>
-                    ) : <span />}
-                    {whatsappVisao && (
-                      <a
-                        href={whatsappVisao}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-lg border border-white bg-white px-7 text-base font-semibold text-[#0d2233] transition-colors hover:border-[#79b2e9] hover:bg-[#79b2e9] hover:text-white sm:w-auto"
-                      >
-                        <FaWhatsapp className="h-5 w-5 flex-none" aria-hidden="true" />
-                        {c.quem.visaoBotao}
-                        <span className="sr-only"> (WhatsApp)</span>
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {/* (12/12, pedido do Carlos: «A que diz "a visão por trás da globalead" vamos remover a secção toda da pagina») a
+          secção «A visão» saiu da página. Os textos ficam guardados no CRM, em cada versão, mas já não aparecem. */}
 
-      {/* 9. Formulário final: a frase em destaque (opcional), o convite, o formulário e os contactos (só se houver algum) */}
+      {/* 8. Formulário final: a frase em destaque (opcional), o convite, o formulário e os contactos (só se houver algum) */}
       <SeccaoFormulario
         idTitulo="vender-final"
         f={c.final}
@@ -557,7 +465,7 @@ const VenderPage: React.FC = () => {
         )}
       />
 
-      {/* 10. Principais dúvidas (fechadas por defeito; a última secção de conteúdo): toda a largura útil da página; cada pergunta
+      {/* 9. Principais dúvidas (fechadas por defeito; a última secção de conteúdo): toda a largura útil da página; cada pergunta
           abre e fecha com um clique, com o teclado (Enter ou espaço) e no telemóvel */}
       {c.duvidas.itens.length > 0 && (
         <section className={ESPACO} aria-labelledby="vender-duvidas">
@@ -566,9 +474,9 @@ const VenderPage: React.FC = () => {
             <div className="mt-10 divide-y divide-gray-200 border-y border-gray-200">
               {c.duvidas.itens.map(item => (
                 <details key={item.id} className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-left text-lg font-semibold text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1689cd] [&::-webkit-details-marker]:hidden">
+                  <summary className="vh-pergunta flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-left text-lg font-semibold text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1689cd] [&::-webkit-details-marker]:hidden">
                     <span>{item.pergunta}</span>
-                    <ChevronDown className="h-5 w-5 flex-none text-[#1689cd] transition-transform group-open:rotate-180" aria-hidden="true" />
+                    <ChevronDown className="vh-seta h-5 w-5 flex-none text-[#1689cd] transition-transform group-open:rotate-180" aria-hidden="true" />
                   </summary>
                   <p className="whitespace-pre-line pb-6 pr-11 leading-relaxed text-gray-600">{item.resposta}</p>
                 </details>

@@ -40,19 +40,23 @@ export type DuvidaVender = { id: string; pergunta: string; resposta: string };
 export type PassoVender = { id: string; icone: string; titulo: string; texto: string };
 
 // Os textos do formulário e a tradução de onde vem cada um (os tipos de imóvel e a frase sobre os dados são os do formulário
-// «Fale connosco» do site; os avisos são os do pedidoVenda.erros)
+// «Fale connosco» do site; os avisos são os do pedidoVenda.erros). 12/12 (pedidos do Carlos): autorizaComputador é a única caixa do
+// formulário final no computador; erroSemTelefone e erroSemEmail, porque os dois contactos passaram a ser obrigatórios.
+// contactoAjuda, depoisEnvio e erroContacto já não aparecem na página (ficam guardados nas versões do CRM).
 const CHAVES_FORMULARIO = {
   cartaoTitulo: 'pedidoVenda.cartaoTitulo', obrigatorios: 'pedidoVenda.obrigatorios', nome: 'pedidoVenda.nome',
   nomePlaceholder: 'pedidoVenda.nomePlaceholder', telefone: 'pedidoVenda.telefone', email: 'pedidoVenda.email',
   emailPlaceholder: 'pedidoVenda.emailPlaceholder', contactoAjuda: 'pedidoVenda.contactoAjuda', concelho: 'pedidoVenda.concelho',
   concelhoPlaceholder: 'pedidoVenda.concelhoPlaceholder', freguesia: 'pedidoVenda.freguesia', freguesiaPlaceholder: 'pedidoVenda.freguesiaPlaceholder',
   tipoImovel: 'pedidoVenda.tipoImovel', mensagem: 'pedidoVenda.mensagem', mensagemPlaceholder: 'pedidoVenda.mensagemPlaceholder',
-  comprar: 'pedidoVenda.comprar', autorizaContacto: 'pedidoVenda.autorizaContacto', newsletter: 'pedidoVenda.newsletter',
+  comprar: 'pedidoVenda.comprar', autorizaContacto: 'pedidoVenda.autorizaContacto', autorizaComputador: 'pedidoVenda.autorizaComputador',
+  newsletter: 'pedidoVenda.newsletter',
   enviar: 'pedidoVenda.enviar', depoisEnvio: 'pedidoVenda.depoisEnvio', sucessoTitulo: 'pedidoVenda.sucessoTitulo', sucesso: 'pedidoVenda.sucesso',
   tipoApartamento: 'formulario.apartamento', tipoMoradia: 'formulario.moradia', tipoTerreno: 'formulario.terreno',
   tipoPredio: 'formulario.predio', tipoOutros: 'imoveis.contacto.outro', rgpd: 'formulario.rgpdProtecao',
   privacidade: 'pedidoVenda.privacidade', aEnviar: 'pedidoVenda.aEnviar', outroPedido: 'pedidoVenda.outroPedido', erroEnvio: 'pedidoVenda.erroEnvio',
   erroNome: 'pedidoVenda.erros.nome', erroContacto: 'pedidoVenda.erros.contacto', erroTelefone: 'pedidoVenda.erros.telefone',
+  erroSemTelefone: 'pedidoVenda.erros.semTelefone', erroSemEmail: 'pedidoVenda.erros.semEmail',
   erroEmail: 'pedidoVenda.erros.email', erroConcelho: 'pedidoVenda.erros.concelho', erroTipo: 'pedidoVenda.erros.tipo',
   erroAutoriza: 'pedidoVenda.erros.autoriza'
 } as const;
@@ -85,6 +89,7 @@ export type ConteudoVender = {
     googleTodas: string; googleContagem: string; googleContagemUma: string; googleLer: string; googleAnonimo: string; googleIndisponivel: string;
     lerTudo: string; lerMenos: string; itens: TestemunhoVender[]; galeria: FotoGaleriaVender[];
   };
+  // (12/12, pedido do Carlos) «A visão» saiu da página: estes dados ficam só guardados nas versões do CRM.
   // visaoContacto: a pessoa da equipa do CRM cujo número de trabalho abre o WhatsApp (escolhida no CRM); visaoWhatsapp: esse
   // número, posto pelo CRM ao guardar (vem das definições do CRM, nunca do código); sem número, o botão não aparece
   quem: {

@@ -96,7 +96,7 @@ const Cartao: React.FC<{ a: AvaliacaoGoogle; i: number; n: number; ligacao: stri
       className="flex w-full flex-none snap-start md:w-[calc((100%-1.5rem)/2)]"
       data-avaliacao={a.id}
     >
-      <figure className="flex w-full flex-col rounded-2xl border border-[#e4ecf4] bg-white p-6 shadow-[0_1px_3px_rgba(13,34,51,0.05)] sm:p-7">
+      <figure className="vh-cartao-fixo flex w-full flex-col rounded-2xl border border-[#e4ecf4] bg-white p-6 shadow-[0_1px_3px_rgba(13,34,51,0.05)] sm:p-7">
         <Aspas />
         <blockquote className="mt-4 line-clamp-5 whitespace-pre-line break-words text-[15px] leading-relaxed text-gray-700 sm:text-base">{a.texto}</blockquote>
         {ligacao && (
@@ -149,7 +149,7 @@ const CartaoManual: React.FC<{ x: TestemunhoVender; i: number; n: number }> = ({
       className="flex w-full flex-none snap-start md:w-[calc((100%-1.5rem)/2)]"
       data-testemunho={x.id}
     >
-      <figure className="flex w-full flex-col rounded-2xl border border-[#e4ecf4] bg-white p-6 shadow-[0_1px_3px_rgba(13,34,51,0.05)] sm:p-7">
+      <figure className="vh-cartao-fixo flex w-full flex-col rounded-2xl border border-[#e4ecf4] bg-white p-6 shadow-[0_1px_3px_rgba(13,34,51,0.05)] sm:p-7">
         <blockquote className="line-clamp-5 whitespace-pre-line break-words text-[15px] leading-relaxed text-gray-800 sm:text-base">{textoDoTestemunho(x)}</blockquote>
         <figcaption className="mt-auto flex items-center gap-3 pt-6">
           <Avatar foto={ehLigacao(x.foto || '') ? x.foto.trim() : null} nome={x.nome} grande />

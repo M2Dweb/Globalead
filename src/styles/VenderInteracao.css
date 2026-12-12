@@ -1,0 +1,30 @@
+/* 12/12/2026 — página /vender (pedido do Carlos: «Quero também que os conteudos da pagina tenham alguma interação ao passar o
+   rato para ficar mais interativo»). Efeitos suaves ao passar o rato, só nesta página e só em aparelhos com rato: no telemóvel e
+   nos ecrãs táteis fica tudo igual. Para quem pediu menos movimento no sistema, só mudam as cores.
+   - cartões de «O nosso método» e de «Como ajudamos a vender»: sobem 4 px, a borda fica azul-clara e ganham sombra; o número
+     ou o ícone fica azul mais forte (o ícone cresce um pouco);
+   - cartões das avaliações: a borda e a sombra (sem subir, porque estão dentro de um carrossel com os lados cortados);
+   - «Como acompanhamos a venda»: o círculo do número enche-se de azul;
+   - «Principais dúvidas»: a pergunta fica azul e a seta desce um pouco. */
+.vh-cartao, .vh-cartao-fixo { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.vh-cartao .vh-numero, .vh-cartao .vh-icone { transition: color .25s ease, transform .25s ease; }
+.vh-etapa .vh-ponto { transition: background-color .25s ease, border-color .25s ease, color .25s ease, transform .25s ease; }
+.vh-pergunta { transition: color .2s ease; }
+.vh-pergunta .vh-seta { transition: transform .2s ease, translate .2s ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .vh-cartao:hover { transform: translateY(-4px); border-color: #b7d3ec; box-shadow: 0 16px 32px -16px rgba(13, 34, 51, 0.24); }
+  .vh-cartao-fixo:hover { border-color: #b7d3ec; box-shadow: 0 16px 32px -16px rgba(13, 34, 51, 0.24); }
+  /* a cor do número e do ícone vem do código (style), por isso aqui precisa de !important */
+  .vh-cartao:hover .vh-numero { color: #1689cd !important; }
+  .vh-cartao:hover .vh-icone { color: #1689cd !important; transform: scale(1.08); }
+  .vh-etapa:hover .vh-ponto { background-color: #1689cd; border-color: #1689cd; color: #fff; transform: scale(1.06); }
+  .vh-pergunta:hover { color: #1689cd; }
+  .vh-pergunta:hover .vh-seta { translate: 0 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vh-cartao, .vh-cartao-fixo, .vh-cartao .vh-numero, .vh-cartao .vh-icone, .vh-etapa .vh-ponto, .vh-pergunta, .vh-pergunta .vh-seta { transition: none; }
+  .vh-cartao:hover, .vh-cartao:hover .vh-icone, .vh-etapa:hover .vh-ponto { transform: none; }
+  .vh-pergunta:hover .vh-seta { translate: none; }
+}
