@@ -8,6 +8,8 @@ import { sendEmail, FormData } from '../utils/emailService';
 // 15/12/2026 (pedido do Carlos: «deixar igual ao restante site», o texto legal estava muito diferente): os tamanhos, a caixa da
 // autorização, o texto da autorização e a ligação à Política de privacidade passam a ser os do formulário da /vender e da página
 // inicial (VenderForm). Fotografia de fundo coberta de azul-escuro, para o Carlos ver se fica bem.
+// Depois, no mesmo dia (pedidos do Carlos): o texto legal curto «Os seus dados serão tratados de acordo com a nossa Política
+// de Privacidade.», sai a «Informação adicional» e todos os campos passam a ser obrigatórios.
 
 // fotografia de fundo (só decoração, sem pessoas) e o azul por cima: #0a2d49 = rgb(10,45,73), o azul desta secção
 const FOTO_FUNDO = '/fotos/HomePage-foto.webp';
@@ -34,7 +36,8 @@ const OBJETIVOS: [string, string][] = [
 
 const ASSUNTO = 'Posicionamento do imóvel';
 
-// O email é opcional: o contacto é feito pelo telefone. A localização
+// Todos os campos são obrigatórios (pedido do Carlos, 15/12; antes o email, o tipo e o que pretende eram opcionais). A
+// «Informação adicional» saiu (15/12): a mensagem segue vazia, como quando não era preenchida. A localização
 // (concelho ou freguesia) vai no campo `distrito`, que chega ao email e ao CRM.
 // O que a pessoa pretende vai no assunto ("Posicionamento do imóvel · Vender").
 const VAZIO: FormData = {
@@ -108,14 +111,14 @@ const ImoveisContactForm: React.FC = () => {
       />
       <span aria-hidden="true" className="absolute inset-0 -z-10 min-[1001px]:hidden" style={{ backgroundImage: AZUL_TELEMOVEL }} />
       <span aria-hidden="true" className="absolute inset-0 -z-10 hidden min-[1001px]:block" style={{ backgroundImage: AZUL_COMPUTADOR }} />
-      <div className="mx-auto w-full max-w-[760px] grid grid-cols-1 gap-[46px] items-center min-[1001px]:max-w-[1240px] min-[1001px]:grid-cols-[minmax(0,0.86fr)_minmax(580px,1.14fr)] min-[1001px]:gap-[78px]">
+      <div className="mx-auto w-full max-w-[760px] grid grid-cols-1 gap-[46px] items-center min-[1001px]:max-w-[1240px] min-[1001px]:grid-cols-[minmax(0,1fr)_minmax(580px,1.5fr)] min-[1001px]:gap-[64px]">
         <div className="max-w-[680px] min-[1001px]:max-w-[520px]">
           <p className="mb-[21px] text-[11px] font-bold uppercase tracking-[0.16em] text-[#83c9ed]">
             {t('imoveis.contacto.etiqueta')}
           </p>
           <h2
             id="imoveis-contacto-titulo"
-            className="mb-[25px] text-[39px] min-[651px]:text-[50px] min-[1001px]:text-[clamp(43px,4.25vw,58px)] font-semibold leading-[1.08] tracking-[-0.04em] [text-wrap:balance]"
+            className="mb-[25px] text-[39px] min-[651px]:text-[50px] min-[1001px]:text-[clamp(43px,3.75vw,54px)] font-semibold leading-[1.08] tracking-[-0.04em] [text-wrap:balance]"
           >
             {t('imoveis.contacto.titulo')}
           </h2>
@@ -126,7 +129,7 @@ const ImoveisContactForm: React.FC = () => {
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-[18px] min-[651px]:rounded-[22px] border border-white/45 bg-[#fbfbfa] px-[19px] pt-[26px] pb-6 min-[651px]:px-[38px] min-[651px]:pt-[35px] min-[651px]:pb-[34px] text-[#102535]"
+          className="rounded-[18px] min-[651px]:rounded-[22px] border border-white/45 bg-[#fbfbfa] px-[19px] pt-[26px] pb-6 min-[651px]:px-[38px] min-[1001px]:px-[32px] min-[651px]:pt-[35px] min-[651px]:pb-[34px] text-[#102535]"
         >
           <div className="mb-[25px] border-b border-[#e3e8eb] pb-[19px]">
             <h3 className="mb-1 text-xl font-bold tracking-[-0.02em] text-[#0a2d49]">
@@ -169,7 +172,7 @@ const ImoveisContactForm: React.FC = () => {
             </div>
 
             <div className="flex flex-col gap-[7px]">
-              <label htmlFor="ic-email" className={labelClass}>{t('imoveis.contacto.email')}</label>
+              <label htmlFor="ic-email" className={labelClass}>{t('imoveis.contacto.email')} *</label>
               <input
                 id="ic-email"
                 type="email"
@@ -178,6 +181,7 @@ const ImoveisContactForm: React.FC = () => {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder={t('imoveis.contacto.emailPlaceholder')}
+                required
                 className={fieldClass}
               />
             </div>
@@ -198,13 +202,14 @@ const ImoveisContactForm: React.FC = () => {
             </div>
 
             <div className="flex flex-col gap-[7px]">
-              <label htmlFor="ic-tipo" className={labelClass}>{t('imoveis.contacto.tipoImovel')}</label>
+              <label htmlFor="ic-tipo" className={labelClass}>{t('imoveis.contacto.tipoImovel')} *</label>
               {/* Sem escolha, o select mostra "Selecione" esbatido, como um placeholder */}
               <select
                 id="ic-tipo"
                 name="escolha_imovel"
                 value={formData.escolha_imovel}
                 onChange={handleChange}
+                required
                 className={selectClass(!formData.escolha_imovel)}
               >
                 <option value="">{t('imoveis.contacto.selecione')}</option>
@@ -215,12 +220,13 @@ const ImoveisContactForm: React.FC = () => {
             </div>
 
             <div className="flex flex-col gap-[7px]">
-              <label htmlFor="ic-objetivo" className={labelClass}>{t('imoveis.contacto.pretende')}</label>
+              <label htmlFor="ic-objetivo" className={labelClass}>{t('imoveis.contacto.pretende')} *</label>
               <select
                 id="ic-objetivo"
                 name="objetivo"
                 value={objetivo}
                 onChange={e => setObjetivo(e.target.value)}
+                required
                 className={selectClass(!objetivo)}
               >
                 <option value="">{t('imoveis.contacto.selecione')}</option>
@@ -230,21 +236,12 @@ const ImoveisContactForm: React.FC = () => {
               </select>
             </div>
 
-            <div className="flex flex-col gap-[7px] min-[651px]:col-span-2">
-              <label htmlFor="ic-mensagem" className={labelClass}>{t('imoveis.contacto.mensagem')}</label>
-              <textarea
-                id="ic-mensagem"
-                name="mensagem"
-                rows={3}
-                value={formData.mensagem}
-                onChange={handleChange}
-                placeholder={t('imoveis.contacto.mensagemPlaceholder')}
-                className={`${fieldClass} min-h-[84px] resize-y`}
-              />
-            </div>
           </div>
 
-          <div className="mt-[18px] flex flex-col items-stretch gap-6 min-[651px]:flex-row min-[651px]:items-center min-[651px]:justify-between">
+          {/* como na imagem do Carlos (15/12): à esquerda a autorização e o texto legal, cada um numa linha no computador, e à
+              direita o botão de cantos pouco redondos; no telemóvel fica tudo empilhado. Para caberem, o cartão ficou mais largo
+              (colunas 1/1.5, intervalo 64 px, margem lateral 32 px; com 1fr à esquerda o título fica com todo o espaço que sobra) e o título passou de 58 para 54 px no máximo */}
+          <div className="mt-[18px] flex flex-col items-stretch gap-6 min-[651px]:flex-row min-[651px]:items-center min-[651px]:justify-between min-[651px]:gap-4">
             <div className="min-w-0 flex-1">
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
@@ -258,10 +255,11 @@ const ImoveisContactForm: React.FC = () => {
                 </span>
               </label>
               <p className="mt-2 text-[12px] leading-[1.6] text-[#697a86]">
-                {t('formulario.rgpdProtecao')}{' '}
-                <Link to="/politica-privacidade" className="font-medium text-[#243b4c] underline underline-offset-2">
-                  {t('pedidoVenda.privacidade')}
-                </Link>
+                {t('imoveis.contacto.legal')}{' '}
+                {/* a ligação nunca se parte em duas linhas (como na /vender) */}
+                <Link to="/politica-privacidade" className="whitespace-nowrap font-medium text-[#243b4c] underline underline-offset-2">
+                  {t('imoveis.contacto.legalLigacao')}
+                </Link>.
               </p>
 
               <div aria-live="polite">
@@ -281,7 +279,7 @@ const ImoveisContactForm: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-[651px]:w-auto flex-none min-w-[166px] min-h-[52px] rounded-full bg-[#0a2d49] px-6 text-[15px] font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              className="w-full min-[651px]:w-auto flex-none min-w-[160px] min-h-[52px] rounded-[10px] bg-[#0a2d49] px-6 text-[15px] font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
               {isSubmitting ? t('imoveis.contacto.aEnviar') : t('imoveis.contacto.enviar')}
             </button>

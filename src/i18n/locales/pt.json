@@ -342,6 +342,8 @@
       "texto": "Partilhe connosco algumas informações sobre o imóvel. Entraremos em contacto para compreender os seus objetivos e explicar os próximos passos.",
       "cartaoTitulo": "Conte-nos o essencial",
       "obrigatorios": "Os campos assinalados são obrigatórios.",
+      "legal": "Os seus dados serão tratados de acordo com a nossa",
+      "legalLigacao": "Política de Privacidade",
       "nome": "Nome",
       "nomePlaceholder": "O seu nome",
       "telefone": "Telefone",
