@@ -346,6 +346,8 @@
       "texto": "Share a few details about the property with us. We will get in touch to understand your goals and explain the next steps.",
       "cartaoTitulo": "Tell us the essentials",
       "obrigatorios": "Fields marked are required.",
+      "legal": "Your data will be processed in accordance with our",
+      "legalLigacao": "Privacy Policy",
       "nome": "Name",
       "nomePlaceholder": "Your name",
       "telefone": "Phone",
