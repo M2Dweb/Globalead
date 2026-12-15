@@ -6,8 +6,9 @@ import { supabase } from '../lib/supabase';
 /**
  * Faixa «Está a pensar vender o seu imóvel?» da página /imoveis (documento «Alterações website», ponto I-02, 08/12).
  *
- * Compacta (mais ou menos a altura da faixa da newsletter), a meio de «Imóveis em destaque», sem cortar uma linha de cartões
- * (FeaturedProperties decide onde entra). Uma fotografia imobiliária por trás, toda coberta por um gradiente azul-escuro, para
+ * Compacta (mais ou menos a altura da faixa da newsletter). Desde 15/12 (pedido do Carlos) fica por baixo de «Empreendimentos em
+ * destaque» e por cima de «Simplificamos a venda do seu imóvel» (ImoveisPage); antes estava a meio de «Imóveis em destaque».
+ * Uma fotografia imobiliária por trás, toda coberta por um gradiente azul-escuro, para
  * se ver só como textura; o título e o texto à esquerda e o botão «Quero vender o meu imóvel» à direita (no telemóvel, uns por
  * baixo dos outros). O botão abre a /vender na mesma janela.
  *

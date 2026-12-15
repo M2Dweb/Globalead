@@ -1,0 +1,16 @@
+/* 15/12/2026 — página /imoveis (pedido do Carlos: «tornar a página interativa como fizemos nas outras páginas»). Usa os efeitos da
+   /vender (src/styles/VenderInteracao.css) nos cartões de «Simplificamos a venda do seu imóvel» (vh-cartao, vh-icone). A faixa
+   «Está a pensar vender o seu imóvel?» fica sem efeito (o Carlos não o quer, 15/12). Aqui fica só o que é desta página:
+   - «A burocracia é nossa, o futuro é seu»: os cartões já sobem com o rato (hover-card-effect, de sempre); o ícone passa ao azul
+     mais forte e cresce um pouco, como nos cartões da /vender.
+   Só em aparelhos com rato: no telemóvel e nos ecrãs táteis fica tudo igual. Para quem pediu menos movimento, só muda a cor. */
+.im-servico .vh-icone { transition: color .25s ease, transform .25s ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .im-servico:hover .vh-icone { color: #1689cd; transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .im-servico .vh-icone { transition: none; }
+  .im-servico:hover .vh-icone { transform: none; }
+}
