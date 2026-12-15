@@ -11,6 +11,9 @@ import VideoPortfolioCarousel from '../components/VideoPortfolioCarousel';
 import FaixaVenderImoveis from '../components/FaixaVenderImoveis';
 import ImoveisContactForm from '../components/ImoveisContactForm';
 import { useTranslation } from 'react-i18next';
+// efeitos ao passar o rato, como na /vender e na página inicial (15/12, pedido do Carlos): os da /vender e os desta página
+import '../styles/VenderInteracao.css';
+import '../styles/ImoveisInteracao.css';
 
 const ImoveisPage: React.FC = () => {
 
@@ -49,32 +52,32 @@ const ImoveisPage: React.FC = () => {
 
   const services = [
     {
-      icon: <Hammer className="h-12 w-12 text-[#0d2233]" />,
+      icon: <Hammer className="vh-icone h-12 w-12 text-[#0d2233]" />,
       title: t('imoveis.obrasTitulo'),
       description: t('imoveis.obrasTexto')
     },
     {
-      icon: <Palette className="h-12 w-12 text-[#0d2233]" />,
+      icon: <Palette className="vh-icone h-12 w-12 text-[#0d2233]" />,
       title: t('imoveis.designTitulo'),
       description: t('imoveis.designTexto')
     },
     {
-      icon: <Building className="h-12 w-12 text-[#0d2233]" />,
+      icon: <Building className="vh-icone h-12 w-12 text-[#0d2233]" />,
       title: t('imoveis.promotoraTitulo'),
       description: t('imoveis.promotoraTexto')
     },
     {
-      icon: <Users className="h-12 w-12 text-[#0d2233]" />,
+      icon: <Users className="vh-icone h-12 w-12 text-[#0d2233]" />,
       title: t('imoveis.relocationTitulo'),
       description: t('imoveis.relocationTexto')
     },
     {
-      icon: <Compass className="h-12 w-12 text-[#0d2233]" />,
+      icon: <Compass className="vh-icone h-12 w-12 text-[#0d2233]" />,
       title: t('imoveis.arquiteturaTitulo'),
       description: t('imoveis.arquiteturaTexto')
     },
     {
-      icon: <Scale className="h-12 w-12 text-[#0d2233]" />,
+      icon: <Scale className="vh-icone h-12 w-12 text-[#0d2233]" />,
       title: t('imoveis.juridicoTitulo'),
       description: t('imoveis.juridicoTexto')
     }
@@ -83,35 +86,35 @@ const ImoveisPage: React.FC = () => {
   const sellingSteps = [
   {
     text: t('vender.passo1'),
-    icon: <Video className="h-12 w-12 text-[#79b2e9]" />
+    icon: <Video className="vh-icone h-12 w-12 text-[#79b2e9]" />
   },
   {
     text: t('vender.passo2'),
-    icon: <Share2 className="h-12 w-12 text-[#79b2e9]" />
+    icon: <Share2 className="vh-icone h-12 w-12 text-[#79b2e9]" />
   },
   {
     text: t('vender.passo3'),
-    icon: <Camera className="h-12 w-12 text-[#79b2e9]" />
+    icon: <Camera className="vh-icone h-12 w-12 text-[#79b2e9]" />
   },
   {
     text: t('vender.passo4'),
-    icon: <Globe className="h-12 w-12 text-[#79b2e9]" />
+    icon: <Globe className="vh-icone h-12 w-12 text-[#79b2e9]" />
   },
   {
     text: t('vender.passo5'),
-    icon: <MapPin className="h-12 w-12 text-[#79b2e9]" />
+    icon: <MapPin className="vh-icone h-12 w-12 text-[#79b2e9]" />
   },
   {
     text: t('vender.passo6'),
-    icon: <Tag className="h-12 w-12 text-[#79b2e9]" />
+    icon: <Tag className="vh-icone h-12 w-12 text-[#79b2e9]" />
   },
   {
     text: t('vender.passo7'),
-    icon: <Users className="h-12 w-12 text-[#79b2e9]" />
+    icon: <Users className="vh-icone h-12 w-12 text-[#79b2e9]" />
   },
   {
     text: t('vender.passo8'),
-    icon: <Paintbrush className="h-12 w-12 text-[#79b2e9]" />
+    icon: <Paintbrush className="vh-icone h-12 w-12 text-[#79b2e9]" />
   }
 ];
 
@@ -144,11 +147,18 @@ const ImoveisPage: React.FC = () => {
       </section>
 
       {/* Featured Properties */}
-      {/* com a faixa «Está a pensar vender o seu imóvel?» depois da primeira linha (I-02) */}
-      <FeaturedProperties meio={id => <FaixaVenderImoveis idTitulo={`imoveis-faixa-vender-${id}`} />} />
+      <FeaturedProperties />
 
       {/* Empreendimentos em destaque */}
       <FeaturedEmpreendimentos />
+
+      {/* Faixa «Está a pensar vender o seu imóvel?» (15/12, pedido do Carlos): por baixo dos empreendimentos em destaque e por cima
+          de «Simplificamos a venda do seu imóvel», no mesmo fundo cinzento dos empreendimentos (antes estava a meio dos imóveis) */}
+      <div className="bg-gray-50 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <FaixaVenderImoveis idTitulo="imoveis-faixa-vender" />
+        </div>
+      </div>
 
       {/* Selling Process Section */}
       <section className="py-20">
@@ -161,7 +171,7 @@ const ImoveisPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {sellingSteps.map((step, index) => (
-              <div key={index} className="bg-gray-50 p-6 rounded-xl flex items-start">
+              <div key={index} className="vh-cartao bg-gray-50 p-6 rounded-xl flex items-start border border-transparent">
                 <div className=" text-white w-10 h-10 rounded-full flex items-center justify-center font-bold mr-4 flex-shrink-0">
                   {step.icon}
                 </div>
@@ -190,7 +200,7 @@ const ImoveisPage: React.FC = () => {
             {services.map((service, index) => (
               <div
                 key={index}
-                className="hover-card-effect"
+                className="hover-card-effect im-servico"
               >
                 <div className="flex flex-col flex-grow">
                   {/* Ícone sempre visível */}
