@@ -1,9 +1,20 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { sendEmail, FormData } from '../utils/emailService';
 
 // Formulário curto da página Imóveis: painel azul-escuro com o texto à esquerda
 // e um cartão claro com os campos essenciais à direita.
+// 15/12/2026 (pedido do Carlos: «deixar igual ao restante site», o texto legal estava muito diferente): os tamanhos, a caixa da
+// autorização, o texto da autorização e a ligação à Política de privacidade passam a ser os do formulário da /vender e da página
+// inicial (VenderForm). Fotografia de fundo coberta de azul-escuro, para o Carlos ver se fica bem.
+
+// fotografia de fundo (só decoração, sem pessoas) e o azul por cima: #0a2d49 = rgb(10,45,73), o azul desta secção
+const FOTO_FUNDO = '/fotos/HomePage-foto.webp';
+const AZUL_COMPUTADOR =
+  'linear-gradient(100deg, rgba(10,45,73,0.97) 0%, rgba(10,45,73,0.9) 40%, rgba(10,45,73,0.7) 72%, rgba(10,45,73,0.55) 100%)';
+const AZUL_TELEMOVEL =
+  'linear-gradient(180deg, rgba(10,45,73,0.72) 0%, rgba(10,45,73,0.9) 40%, rgba(10,45,73,0.97) 70%, #0a2d49 100%)';
 
 // valor guardado (igual ao do formulário antigo) -> chave de tradução
 const TIPOS_IMOVEL: [string, string][] = [
@@ -37,7 +48,7 @@ const VAZIO: FormData = {
   page: 'imoveis'
 };
 
-const labelClass = 'block text-[9px] font-bold uppercase tracking-[0.07em] text-[#50626f]';
+const labelClass = 'block text-[12px] font-semibold uppercase tracking-[0.06em] text-[#50626f]';
 const fieldBase =
   'w-full min-h-[50px] rounded-[10px] border border-[#d8e0e5] bg-white px-3.5 py-3 placeholder-[#8b979e] ' +
   'transition-[border-color,box-shadow] duration-200 focus:outline-none focus:border-[#479fd0] focus:ring-[3px] focus:ring-[#479fd0]/[0.12]';
@@ -83,9 +94,20 @@ const ImoveisContactForm: React.FC = () => {
 
   return (
     <section
-      className="w-full bg-[#0a2d49] text-white px-3.5 py-[50px] min-[651px]:px-8 min-[651px]:py-[70px] antialiased"
+      className="relative isolate overflow-hidden w-full bg-[#0a2d49] text-white px-3.5 py-[50px] min-[651px]:px-8 min-[651px]:py-[70px] antialiased"
       aria-labelledby="imoveis-contacto-titulo"
     >
+      {/* fotografia de fundo: só decoração (sem texto alternativo), só se descarrega quando está perto do ecrã */}
+      <img
+        src={FOTO_FUNDO}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+      />
+      <span aria-hidden="true" className="absolute inset-0 -z-10 min-[1001px]:hidden" style={{ backgroundImage: AZUL_TELEMOVEL }} />
+      <span aria-hidden="true" className="absolute inset-0 -z-10 hidden min-[1001px]:block" style={{ backgroundImage: AZUL_COMPUTADOR }} />
       <div className="mx-auto w-full max-w-[760px] grid grid-cols-1 gap-[46px] items-center min-[1001px]:max-w-[1240px] min-[1001px]:grid-cols-[minmax(0,0.86fr)_minmax(580px,1.14fr)] min-[1001px]:gap-[78px]">
         <div className="max-w-[680px] min-[1001px]:max-w-[520px]">
           <p className="mb-[21px] text-[11px] font-bold uppercase tracking-[0.16em] text-[#83c9ed]">
@@ -110,7 +132,7 @@ const ImoveisContactForm: React.FC = () => {
             <h3 className="mb-1 text-xl font-bold tracking-[-0.02em] text-[#0a2d49]">
               {t('imoveis.contacto.cartaoTitulo')}
             </h3>
-            <p className="text-[10px] text-[#697a86]">{t('imoveis.contacto.obrigatorios')}</p>
+            <p className="text-[13px] text-[#697a86]">{t('imoveis.contacto.obrigatorios')}</p>
           </div>
 
           <div className="grid grid-cols-1 min-[651px]:grid-cols-2 gap-x-[18px] gap-y-[17px]">
@@ -224,18 +246,23 @@ const ImoveisContactForm: React.FC = () => {
 
           <div className="mt-[18px] flex flex-col items-stretch gap-6 min-[651px]:flex-row min-[651px]:items-center min-[651px]:justify-between">
             <div className="min-w-0 flex-1">
-              <label className="flex items-start gap-2.5 cursor-pointer">
+              <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   name="privacy_consent"
                   required
-                  className="mt-0.5 h-[15px] w-[15px] min-w-[15px] accent-[#0a2d49]"
+                  className="mt-[3px] h-[18px] w-[18px] min-w-[18px] accent-[#0a2d49]"
                 />
-                <span className="text-[8px] font-medium leading-[1.5] text-[#788891]">
-                  {t('formulario.aceitoTermos')}
+                <span className="text-[14px] leading-[1.5] text-[#243b4c]">
+                  {t('pedidoVenda.autorizaContacto')}
                 </span>
               </label>
-              <span className="mt-2 block text-[8px] leading-[1.5] text-[#87949c]">{t('formulario.rgpdProtecao')}</span>
+              <p className="mt-2 text-[12px] leading-[1.6] text-[#697a86]">
+                {t('formulario.rgpdProtecao')}{' '}
+                <Link to="/politica-privacidade" className="font-medium text-[#243b4c] underline underline-offset-2">
+                  {t('pedidoVenda.privacidade')}
+                </Link>
+              </p>
 
               <div aria-live="polite">
                 {submitStatus === 'success' && (
@@ -254,7 +281,7 @@ const ImoveisContactForm: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-[651px]:w-auto flex-none min-w-[166px] min-h-[52px] rounded-full bg-[#0a2d49] px-6 text-xs font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              className="w-full min-[651px]:w-auto flex-none min-w-[166px] min-h-[52px] rounded-full bg-[#0a2d49] px-6 text-[15px] font-bold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#83c9ed]/55 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
               {isSubmitting ? t('imoveis.contacto.aEnviar') : t('imoveis.contacto.enviar')}
             </button>
