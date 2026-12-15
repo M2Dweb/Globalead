@@ -318,6 +318,11 @@
     "sucesso": "Thank you! We have received your request and will get in touch with you."
   },
   "imoveis": {
+    "faixaVender": {
+      "titulo": "Thinking of selling your property?",
+      "texto": "See how we work and ask for a market study tailored to your property.",
+      "botao": "I want to sell my property"
+    },
     "heroLinha1": "The place we",
     "heroLinha2": "call home",
     "heroTexto": "We build a close relationship and listen carefully to what you want, so you are supported at every stage and never on your own.",

@@ -8,7 +8,7 @@ import { supabase } from '../lib/supabase';
 import FeaturedProperties from '../components/FeaturedProperties';
 import FeaturedEmpreendimentos from '../components/FeaturedEmpreendimentos';
 import VideoPortfolioCarousel from '../components/VideoPortfolioCarousel';
-import BusinessServices from '../components/BusinessServices';
+import FaixaVenderImoveis from '../components/FaixaVenderImoveis';
 import ImoveisContactForm from '../components/ImoveisContactForm';
 import { useTranslation } from 'react-i18next';
 
@@ -144,7 +144,8 @@ const ImoveisPage: React.FC = () => {
       </section>
 
       {/* Featured Properties */}
-      <FeaturedProperties />
+      {/* com a faixa «Está a pensar vender o seu imóvel?» depois da primeira linha (I-02) */}
+      <FeaturedProperties meio={id => <FaixaVenderImoveis idTitulo={`imoveis-faixa-vender-${id}`} />} />
 
       {/* Empreendimentos em destaque */}
       <FeaturedEmpreendimentos />
@@ -175,9 +176,6 @@ const ImoveisPage: React.FC = () => {
 
       {/* Portefólio em vídeo */}
       <VideoPortfolioCarousel />
-
-      {/* Crédito, certificação e seguros (a mesma secção da homepage) */}
-      <BusinessServices />
 
       {/* Services Grid */}
       <section className="py-20 bg-gray-50">

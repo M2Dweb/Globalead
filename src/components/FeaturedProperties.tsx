@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import PropertyCardSothebys from './PropertyCardSothebys';
 
-const FeaturedProperties: React.FC = () => {
+/**
+ * `meio` (só na página /imoveis): uma faixa a meio dos cartões, sem cortar uma linha (documento «Alterações website», I-02).
+ * Entra depois da primeira linha: depois do 3.º cartão no computador (3 colunas) e no telemóvel (1 coluna), e depois do 4.º
+ * no tablet (2 colunas). Para isso há duas cópias, cada uma visível só nos tamanhos dela (a outra fica com display: none);
+ * recebem ids diferentes para o título.
+ */
+const FeaturedProperties: React.FC<{ meio?: (id: string) => React.ReactNode }> = ({ meio }) => {
   const [properties, setProperties] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const { t } = useTranslation();
@@ -66,6 +72,10 @@ const FeaturedProperties: React.FC = () => {
     fetchProperties();
   }, []);
 
+  const ultimo = properties.length - 1;
+  const posTelemovelComputador = Math.min(2, ultimo);
+  const posTablet = Math.min(3, ultimo);
+
   return (
     <section className="py-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -80,8 +90,16 @@ const FeaturedProperties: React.FC = () => {
           <div className="text-center py-12 text-lg text-gray-500">{t('comum.aCarregarImoveis')}</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {properties.map((property) => (
-              <PropertyCardSothebys key={property.id} property={property} variant="imovel" />
+            {properties.map((property, i) => (
+              <React.Fragment key={property.id}>
+                <PropertyCardSothebys property={property} variant="imovel" />
+                {meio && i === posTelemovelComputador && (
+                  <div className={`col-span-full ${posTelemovelComputador === posTablet ? '' : 'md:hidden lg:block'}`}>{meio('meio-a')}</div>
+                )}
+                {meio && i === posTablet && posTablet !== posTelemovelComputador && (
+                  <div className="col-span-full hidden md:block lg:hidden">{meio('meio-b')}</div>
+                )}
+              </React.Fragment>
             ))}
           </div>
         )}

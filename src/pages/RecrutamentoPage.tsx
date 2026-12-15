@@ -94,7 +94,7 @@ const Icone: React.FC<{ nome: string; className: string }> = ({ nome, className 
   const I = ICONES[nome] || Star;
   return <I className={className} aria-hidden="true" />;
 };
-// O ícone da página /imoveis (cartões «O melhor negócio para o seu imóvel começa aqui», BusinessServices.tsx): lucide-react,
+// O ícone que a página /imoveis usava nos cartões «O melhor negócio para o seu imóvel começa aqui» (já retirados): lucide-react,
 // h-12 w-12 (48 × 48 px), traço de origem (2), azul #79b2e9, em SVG. O mesmo em todos os ícones grandes desta página.
 const ICONE_IMOVEIS = 'h-12 w-12 text-[#79b2e9]';
 

@@ -314,6 +314,11 @@
     "erroEnvio": "Não foi possível enviar o pedido. Tente novamente ou fale connosco por telefone ou WhatsApp."
   },
   "imoveis": {
+    "faixaVender": {
+      "titulo": "Está a pensar vender o seu imóvel?",
+      "texto": "Conheça a forma como trabalhamos e peça um estudo de mercado ajustado ao seu imóvel.",
+      "botao": "Quero vender o meu imóvel"
+    },
     "heroLinha1": "O lugar a que",
     "heroLinha2": "chamamos casa",
     "heroTexto": "Vamos criar uma relação próxima e escutar com atenção todos os seus desejos e expectativas, garantindo que está acompanhado e que estamos consigo sempre",
