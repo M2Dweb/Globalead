@@ -481,8 +481,8 @@
     "comercioTexto": "For retail and service premises we report on the building’s energy performance and suggest measures to cut energy costs and improve sustainability."
   },
   "contactos": {
-    "heroTitulo": "Contact",
-    "heroTexto": "At Globalead Portugal the client always comes first. We are here to give you the support you need.",
+    "heroTitulo": "How can we help?",
+    "heroTexto": "We will be glad to answer your questions and help you with whatever you need.",
     "p1": "Whether you have questions about our services, need technical assistance, want more information or are looking for something built entirely around you, our team is ready to find the right answer.",
     "p2": "Get in touch using the form below, send us an email, or call the numbers listed. Our priority is to respond quickly and effectively, and to leave you completely satisfied.",
     "telefone": "Phone",
@@ -490,12 +490,37 @@
     "horario": "Opening hours",
     "escritorio": {
       "etiqueta": "Visit us",
-      "titulo": "Globalead now has an address too.",
-      "intro": "We are closer to you than ever. Come and see us at our new office in Trofa!",
+      "titulo": "Come and meet us in Trofa",
+      "intro": "If you would rather talk in person, we will be glad to welcome you at our office, by appointment.",
       "tipo": "Office",
       "mapaTitulo": "Location of the Globalead Portugal office in Trofa",
       "direcoes": "Get directions",
       "direcoesAria": "Get directions to the Globalead Portugal office on Google Maps"
+    },
+    "form": {
+      "titulo": "Tell us how we can help",
+      "texto": "Fill in the form and we will get back to you as soon as possible.",
+      "nomeCompleto": "Full name",
+      "telefone": "Phone",
+      "email": "Email",
+      "assunto": "Subject",
+      "meio": "How would you like to be contacted?",
+      "horario": "Best time to call (optional)",
+      "mensagem": "Message",
+      "aceitoAntes": "Yes, I accept the",
+      "aceitoLigacao": "Privacy Policy",
+      "aceitoDepois": "of Globalead Portugal and the processing of my data for contact purposes.",
+      "enviar": "Send request",
+      "aEnviar": "Sending…"
+    },
+    "direto": {
+      "titulo": "Would you rather talk to us directly?",
+      "whatsappAcao": "Get in touch",
+      "telefone": "Phone",
+      "verTelefone": "Show phone",
+      "verEmail": "Show email",
+      "horario": "Opening hours",
+      "horarioValor": "09:00–19:00"
     }
   },
   "faq": {
