@@ -3,9 +3,10 @@ import React from 'react';
 /**
  * «Quanto poderá valer a sua casa?» na página inicial (12/12, pedido e imagens do Carlos, para dar cor à página).
  *
- * Um painel azul-marinho de cantos redondos, com a fotografia de uma casa por trás, coberta de azul; o título e o texto a
- * branco e, por baixo, a caixa clara com o formulário (VenderForm, disposicao="painel"). Por cima das letras e por baixo da
- * caixa há mais espaço do que na imagem dele, como pediu.
+ * Desde 17/12 (pedido do Carlos, com a secção do fim da página /imoveis como exemplo) ocupa a largura toda da página, de ponta a
+ * ponta, sem cantos redondos nem margens brancas: a fotografia de uma casa por trás, coberta de azul-marinho; o título e o
+ * texto a branco e, por baixo, a caixa clara com o formulário (VenderForm, disposicao="painel"), alinhados com o resto da
+ * página. Margens de cima e de baixo como as da secção da /imoveis (50 px no telemóvel, 70 px a partir de 651 px).
  * No computador (a partir de 1024 px), a casa fica à direita e o azul fecha para a esquerda, por baixo das letras; no telemóvel e
  * no tablet, a casa fica em cima e o azul fecha para baixo, antes do título. Assim, as letras leem-se sempre bem.
  * A fotografia (enviada pelo Carlos) é só decoração: não tem texto alternativo e só se descarrega quando está perto do ecrã.
@@ -21,26 +22,28 @@ const AZUL_TELEMOVEL =
 const PainelEstudoMercado: React.FC<{ idTitulo: string; titulo: string; texto: string; formulario: React.ReactNode }> = ({
   idTitulo, titulo, texto, formulario
 }) => (
-  <section className="bg-white py-10 md:py-12" aria-labelledby={idTitulo}>
+  <section
+    className="relative isolate overflow-hidden pb-[50px] pt-[132px] min-[651px]:pb-[70px] sm:pt-[150px] lg:pt-[70px]"
+    style={{ backgroundColor: AZUL }}
+    aria-labelledby={idTitulo}
+  >
+    <img
+      src="/fotos/estudo-mercado.webp"
+      width={2000}
+      height={667}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      className="absolute inset-x-0 top-0 -z-20 h-[250px] w-full object-cover object-[72%_30%] lg:h-[470px] lg:object-[50%_0%]"
+    />
+    <span aria-hidden="true" className="absolute inset-0 -z-10 lg:hidden" style={{ backgroundImage: AZUL_TELEMOVEL }} />
+    <span aria-hidden="true" className="absolute inset-0 -z-10 hidden lg:block" style={{ backgroundImage: AZUL_COMPUTADOR }} />
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="relative isolate overflow-hidden rounded-3xl px-3 pb-5 pt-[132px] sm:px-6 sm:pb-8 sm:pt-[150px] lg:px-9 lg:pb-12 lg:pt-14" style={{ backgroundColor: AZUL }}>
-        <img
-          src="/fotos/estudo-mercado.webp"
-          width={2000}
-          height={667}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-x-0 top-0 -z-20 h-[250px] w-full object-cover object-[72%_30%] lg:h-[470px] lg:object-[50%_0%]"
-        />
-        <span aria-hidden="true" className="absolute inset-0 -z-10 lg:hidden" style={{ backgroundImage: AZUL_TELEMOVEL }} />
-        <span aria-hidden="true" className="absolute inset-0 -z-10 hidden lg:block" style={{ backgroundImage: AZUL_COMPUTADOR }} />
-        <div className="px-2 sm:px-3 lg:px-4">
-          <h2 id={idTitulo} className="text-3xl font-bold text-white md:text-4xl">{titulo}</h2>
-          {texto && <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-relaxed text-white md:text-lg">{texto}</p>}
-        </div>
-        <div className="mt-8 md:mt-10">{formulario}</div>
+      <div className="px-2 sm:px-3 lg:px-4">
+        <h2 id={idTitulo} className="text-3xl font-bold text-white md:text-4xl">{titulo}</h2>
+        {texto && <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-relaxed text-white md:text-lg">{texto}</p>}
       </div>
+      <div className="mt-8 md:mt-10">{formulario}</div>
     </div>
   </section>
 );
