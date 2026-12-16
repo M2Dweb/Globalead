@@ -14,7 +14,8 @@ import { useTranslatedRow, translationSelect, withTranslations } from '../lib/tr
  * - o artigo mais recente em destaque e «Artigos mais recentes» em duas colunas, com «Carregar mais artigos». Sem os botões das
  *   categorias nem a newsletter «Fique a par das novidades» (o Carlos pediu para os retirar, 16/12; a subscrição continua no
  *   rodapé); cada artigo continua com a etiqueta da categoria;
- * - por baixo das notícias, a faixa «Está a pensar vender o seu imóvel?» (a mesma da /imoveis).
+ * - a faixa «Está a pensar vender o seu imóvel?» (a mesma da /imoveis) por baixo da notícia em destaque, antes de «Artigos mais
+ *   recentes» (pedido do Carlos, 16/12).
  * Sem artigos de exemplo: se a leitura falhar, aparece a mensagem de nenhum artigo (antes mostrava artigos inventados).
  */
 
@@ -203,104 +204,101 @@ const BlogPage: React.FC = () => {
               <p className="mt-1 text-sm">{t('blog.ajustarFiltros')}</p>
             </div>
           ) : (
-            <>
-              {/* Em destaque: o artigo mais recente (ou o primeiro da pesquisa) */}
-              <article className="group grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
-                <Link
-                  to={endereco(destaque)}
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  className="block overflow-hidden rounded-[14px] bg-[#eef2f6] shadow-[0_10px_30px_rgba(13,34,51,0.12)]"
-                >
-                  <img
-                    src={destaque.image}
-                    alt={titulo(destaque)}
-                    decoding="async"
-                    className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] lg:aspect-[16/9]"
-                  />
-                </Link>
-                <div>
-                  {etiqueta(destaque)}
-                  <h2 className="mt-4 text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#0d2233] md:text-[32px]">
-                    <Link to={endereco(destaque)} className="transition-colors hover:text-[#1f5d99]">
-                      {titulo(destaque)}
-                    </Link>
-                  </h2>
-                  <p className="mt-4 line-clamp-3 text-[15px] leading-[1.7] text-[#4b5b67] md:text-[16px]">{resumo(destaque)}</p>
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                    {detalhes(destaque, 'text-[14px]')}
-                    <Link
-                      to={endereco(destaque)}
-                      className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#1f5d99] transition-[gap] duration-200 hover:gap-2.5"
-                    >
-                      {t('blog.lerArtigo')}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </div>
+            /* Em destaque: o artigo mais recente (ou o primeiro da pesquisa) */
+            <article className="group grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+              <Link
+                to={endereco(destaque)}
+                tabIndex={-1}
+                aria-hidden="true"
+                className="block overflow-hidden rounded-[14px] bg-[#eef2f6] shadow-[0_10px_30px_rgba(13,34,51,0.12)]"
+              >
+                <img
+                  src={destaque.image}
+                  alt={titulo(destaque)}
+                  decoding="async"
+                  className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] lg:aspect-[16/9]"
+                />
+              </Link>
+              <div>
+                {etiqueta(destaque)}
+                <h2 className="mt-4 text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#0d2233] md:text-[32px]">
+                  <Link to={endereco(destaque)} className="transition-colors hover:text-[#1f5d99]">
+                    {titulo(destaque)}
+                  </Link>
+                </h2>
+                <p className="mt-4 line-clamp-3 text-[15px] leading-[1.7] text-[#4b5b67] md:text-[16px]">{resumo(destaque)}</p>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                  {detalhes(destaque, 'text-[14px]')}
+                  <Link
+                    to={endereco(destaque)}
+                    className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#1f5d99] transition-[gap] duration-200 hover:gap-2.5"
+                  >
+                    {t('blog.lerArtigo')}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
                 </div>
-              </article>
+              </div>
+            </article>
+          )}
 
-              {/* Artigos mais recentes, em duas colunas no computador */}
-              {visiveis.length > 0 && (
-                <>
-                  <hr className="mt-12 border-[#e3e8eb] md:mt-14" />
-                  <h2 className="mt-10 text-[26px] font-bold tracking-[-0.01em] text-[#0d2233] md:mt-12 md:text-[32px]">
-                    {t('blog.maisRecentes')}
-                  </h2>
-                  <div className="mt-4 grid md:grid-cols-2 md:gap-x-10 lg:gap-x-12">
-                    {visiveis.map(a => (
-                      <article
-                        key={a.id}
-                        className="group grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4 border-t border-[#e3e8eb] py-6 first:border-t-0 sm:grid-cols-[168px_minmax(0,1fr)] md:[&:nth-child(2)]:border-t-0 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-5"
-                      >
-                        <Link
-                          to={endereco(a)}
-                          tabIndex={-1}
-                          aria-hidden="true"
-                          className="block overflow-hidden rounded-[10px] bg-[#eef2f6]"
-                        >
-                          <img
-                            src={a.image}
-                            alt={titulo(a)}
-                            loading="lazy"
-                            decoding="async"
-                            className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
+          {/* «Está a pensar vender o seu imóvel?» por baixo da notícia em destaque (pedido do Carlos, 16/12): a mesma faixa da /imoveis */}
+          <div className="mt-12 md:mt-14">
+            <FaixaVenderImoveis idTitulo="blog-faixa-vender" />
+          </div>
+
+          {/* Artigos mais recentes, em duas colunas no computador */}
+          {visiveis.length > 0 && (
+            <>
+              <h2 className="mt-12 text-[26px] font-bold tracking-[-0.01em] text-[#0d2233] md:mt-14 md:text-[32px]">
+                {t('blog.maisRecentes')}
+              </h2>
+              <div className="mt-4 grid md:grid-cols-2 md:gap-x-10 lg:gap-x-12">
+                {visiveis.map(a => (
+                  <article
+                    key={a.id}
+                    className="group grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4 border-t border-[#e3e8eb] py-6 first:border-t-0 sm:grid-cols-[168px_minmax(0,1fr)] md:[&:nth-child(2)]:border-t-0 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-5"
+                  >
+                    <Link
+                      to={endereco(a)}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="block overflow-hidden rounded-[10px] bg-[#eef2f6]"
+                    >
+                      <img
+                        src={a.image}
+                        alt={titulo(a)}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </Link>
+                    <div className="min-w-0">
+                      {etiqueta(a)}
+                      <h3 className="mt-2 line-clamp-3 text-[16px] font-bold leading-[1.3] text-[#0d2233] lg:text-[18px]">
+                        <Link to={endereco(a)} className="transition-colors hover:text-[#1f5d99]">
+                          {titulo(a)}
                         </Link>
-                        <div className="min-w-0">
-                          {etiqueta(a)}
-                          <h3 className="mt-2 line-clamp-3 text-[16px] font-bold leading-[1.3] text-[#0d2233] lg:text-[18px]">
-                            <Link to={endereco(a)} className="transition-colors hover:text-[#1f5d99]">
-                              {titulo(a)}
-                            </Link>
-                          </h3>
-                          <p className="mt-2 hidden text-[13px] leading-[1.6] text-[#5b6b77] sm:line-clamp-3">{resumo(a)}</p>
-                          {detalhes(a, 'mt-3 text-[12.5px]')}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-
-                  {restantes.length > quantos && (
-                    <div className="mt-10 flex justify-center">
-                      <button
-                        type="button"
-                        onClick={() => setQuantos(q => q + POR_VEZ)}
-                        className="min-h-[52px] min-w-[260px] rounded-[10px] bg-[#1f5d99] px-8 text-[15px] font-semibold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#184c7e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f5d99]"
-                      >
-                        {t('blog.carregarMais')}
-                      </button>
+                      </h3>
+                      <p className="mt-2 hidden text-[13px] leading-[1.6] text-[#5b6b77] sm:line-clamp-3">{resumo(a)}</p>
+                      {detalhes(a, 'mt-3 text-[12.5px]')}
                     </div>
-                  )}
-                </>
+                  </article>
+                ))}
+              </div>
+
+              {restantes.length > quantos && (
+                <div className="mt-10 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setQuantos(q => q + POR_VEZ)}
+                    className="min-h-[52px] min-w-[260px] rounded-[10px] bg-[#1f5d99] px-8 text-[15px] font-semibold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#184c7e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f5d99]"
+                  >
+                    {t('blog.carregarMais')}
+                  </button>
+                </div>
               )}
             </>
           )}
-
-          {/* «Está a pensar vender o seu imóvel?» por baixo das notícias (pedido do Carlos, 16/12): a mesma faixa da /imoveis */}
-          <div className="mt-16 md:mt-20">
-            <FaixaVenderImoveis idTitulo="blog-faixa-vender" />
-          </div>
         </div>
       </section>
     </div>
