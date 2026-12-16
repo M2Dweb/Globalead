@@ -482,7 +482,7 @@
   },
   "contactos": {
     "heroTitulo": "How can we help?",
-    "heroTexto": "We will be glad to answer your questions and help you with whatever you need.",
+    "heroTexto": "We will be glad to answer your questions.",
     "p1": "Whether you have questions about our services, need technical assistance, want more information or are looking for something built entirely around you, our team is ready to find the right answer.",
     "p2": "Get in touch using the form below, send us an email, or call the numbers listed. Our priority is to respond quickly and effectively, and to leave you completely satisfied.",
     "telefone": "Phone",
@@ -491,7 +491,7 @@
     "escritorio": {
       "etiqueta": "Visit us",
       "titulo": "Come and meet us in Trofa",
-      "intro": "If you would rather talk in person, we will be glad to welcome you at our office, by appointment.",
+      "intro": "If you would rather talk in person, we will be glad to welcome you at our office.",
       "tipo": "Office",
       "mapaTitulo": "Location of the Globalead Portugal office in Trofa",
       "direcoes": "Get directions",
