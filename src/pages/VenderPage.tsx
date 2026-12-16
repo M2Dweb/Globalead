@@ -2,39 +2,39 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Aperture, BarChart3, CalendarCheck, Camera, Check, ChevronDown, ClipboardCheck, FileCheck, FileText, Gauge, Handshake, Home, KeyRound,
-  Landmark, ListChecks, MapPin, Megaphone, MessageCircle, PaintRoller, Phone, Rocket, Scale, Search, Share2, ShieldCheck, Target,
+  Landmark, ListChecks, Megaphone, MessageCircle, PaintRoller, Rocket, Scale, Search, Share2, ShieldCheck, Target,
   TrendingUp, UserCheck, Users, type LucideIcon
 } from 'lucide-react';
-import { FaWhatsapp } from 'react-icons/fa';
 import AvaliacoesGoogle from '../components/AvaliacoesGoogle';
 import LoadingSpinner from '../components/LoadingSpinner';
-import SeccaoEstudoMercado from '../components/SeccaoEstudoMercado';
+import PainelEstudoMercado from '../components/PainelEstudoMercado';
 import SEOHead from '../components/SEOHead';
-import VenderForm, { ID_FORMULARIO, ID_FORMULARIO_FINAL } from '../components/VenderForm';
+import VenderForm, { ID_FORMULARIO } from '../components/VenderForm';
 import VideoPortfolioCarousel from '../components/VideoPortfolioCarousel';
 import '../styles/VenderInteracao.css';
 import { DEFAULT_LANG, LANGUAGES, pathForLang, type Lang } from '../i18n/languages';
-import { focos, fotoSrc, OBJ_FOCO, posicao } from '../lib/fotoFoco';
+import { posicao } from '../lib/fotoFoco';
 import { imageUrl, onImageCdnError } from '../lib/imageUrl';
 import {
-  ligacaoTelefone, ligacaoWhatsapp, useConteudoVender, ORIGEM_FINAL, ORIGEM_INTERMEDIO, type Foco, type TemaVender
+  useConteudoVender, ORIGEM_INTERMEDIO, type TemaVender
 } from '../lib/paginaVender';
 
 // Página /vender: a apresentação do serviço aos proprietários e o pedido de estudo de mercado (em dois formulários).
 // É a página dos QR codes (?o=escritorio|montra|cartoes|folhetos|placas) e dos links de recomendação (?r=<código>) gerados no CRM;
 // a origem fica guardada na visita e segue com o formulário.
 // Ordem (pedido do Carlos, 07/12 à noite): 1. topo · 2. o nosso método (até 08/12, «Estratégia») · 3. como ajudamos a vender ·
-// 4. formulário intermédio · 5. como acompanhamos a venda · 6. vídeos (o componente da página Imóveis) · 7. o que dizem os
+// 4. (até 16/12, o formulário intermédio) · 5. como acompanhamos a venda · 6. vídeos (o componente da página Imóveis) · 7. o que dizem os
 // proprietários (08/12: as avaliações do Google, lidas automaticamente da ficha oficial; ver AvaliacoesGoogle) ·
-// 8. formulário final · 9. principais dúvidas · 10. rodapé (o do site). «A visão» saiu a 12/12, a pedido do Carlos.
+// 8. formulário do estudo de mercado (16/12, pedido do Carlos: o intermédio passou para aqui, sobre fotografia e gradiente,
+// e o final saiu) · 9. principais dúvidas · 10. rodapé (o do site). «A visão» saiu a 12/12, a pedido do Carlos.
 // As secções sem conteúdo não aparecem. «Quem o vai acompanhar», «Serviços» e «A visão» saíram da página (os dados continuam
 // guardados no CRM).
 // Design: uma página leve, com espaço entre as secções — o topo escuro com a fotografia e o gradiente azul-escuro (como na página
-// Recrutamento) → secções claras com apontamentos azuis (números e ícones de linha do mesmo azul-claro) → os formulários com o
-// gradiente azul (e uma fotografia opcional) → as dúvidas e o rodapé. No computador, os cartões, as etapas e as perguntas reagem
+// Recrutamento) → secções claras com apontamentos azuis (números e ícones de linha do mesmo azul-claro) → o formulário com a
+// fotografia e o gradiente azul-marinho (desde 16/12, só um) → as dúvidas e o rodapé. No computador, os cartões, as etapas e as perguntas reagem
 // ao passar o rato (12/12: src/styles/VenderInteracao.css).
-// Os dois formulários são o mesmo componente (VenderForm: os mesmos campos, validações, autorizações, envio e mensagens), cada um
-// com os seus ids e a sua origem («Formulário intermédio» / «Formulário final»), que segue com o pedido para o CRM.
+// Desde 16/12 há um só formulário (VenderForm, com o id «pedido-estudo» e a origem «Formulário intermédio», que segue com o
+// pedido para o CRM). Os textos do formulário final ficam guardados no CRM, mas já não aparecem.
 // TODO O CONTEÚDO É EDITÁVEL no CRM (Site globalead.pt › Vender; «Guardar e publicar»): ver src/lib/paginaVender.ts.
 
 // os ícones que se podem escolher (os mesmos nomes do editor do CRM); um nome desconhecido fica com o gráfico
@@ -110,52 +110,9 @@ const Bloco: React.FC<{ x: TemaVender }> = ({ x }) => {
   );
 };
 
-// O formulário final (07/12, à noite; até 08/12 também o intermédio): o gradiente azul (como na página Recrutamento) e, se houver, a fotografia por baixo dele
-// (decorativa, com um ponto focal para cada aparelho, sempre coberta pelo azul, para o texto se ler bem); o cartão branco do
-// formulário fica por cima, sem nada atrás dos campos. No computador: o texto à esquerda e o cartão à direita; no telemóvel: o
-// texto e, por baixo, o cartão.
-type DadosFormulario = { titulo: string; texto: string; foto: string; focoPc: Foco; focoTm: Foco };
-const GRADIENTE_FORM_PC = 'linear-gradient(90deg, #0a2d49 0%, #0b3354 52%, #10466f 100%)';
-const GRADIENTE_FORM_TM = 'linear-gradient(180deg, #0a2d49 0%, #0c3456 55%, #0f426a 100%)';
-// com fotografia: a camada azul da página Recrutamento (mais escura do lado do texto)
-const CAMADA_FORM_PC = 'linear-gradient(90deg, rgba(10,45,73,0.94) 0%, rgba(10,45,73,0.86) 38%, rgba(10,45,73,0.78) 100%)';
-const CAMADA_FORM_TM = 'linear-gradient(180deg, rgba(10,45,73,0.92) 0%, rgba(10,45,73,0.86) 45%, rgba(10,45,73,0.84) 100%)';
-const FundoFormulario: React.FC<{ f: DadosFormulario }> = ({ f }) => (
-  <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-    {texto(f.foto) ? (
-      <>
-        <img src={fotoSrc(f.foto)} onError={onImageCdnError} alt="" loading="lazy" decoding="async" className={`h-full w-full ${OBJ_FOCO}`} style={focos(f.focoPc, f.focoTm)} />
-        <div className="absolute -inset-px lg:hidden" style={{ background: CAMADA_FORM_TM }} />
-        <div className="absolute -inset-px hidden lg:block" style={{ background: CAMADA_FORM_PC }} />
-      </>
-    ) : (
-      <>
-        <div className="absolute inset-0 lg:hidden" style={{ background: GRADIENTE_FORM_TM }} />
-        <div className="absolute inset-0 hidden lg:block" style={{ background: GRADIENTE_FORM_PC }} />
-      </>
-    )}
-  </div>
-);
-const SeccaoFormulario: React.FC<{
-  idTitulo: string; f: DadosFormulario; frase?: string; formulario: React.ReactNode; contactos?: React.ReactNode;
-}> = ({ idTitulo, f, frase, formulario, contactos }) => (
-  <section className="relative isolate overflow-hidden bg-[#0a2d49] py-20 text-white md:py-28" aria-labelledby={idTitulo}>
-    <FundoFormulario f={f} />
-    {frase && (
-      <div className={MARGENS}>
-        <p className="max-w-4xl border-b border-white/15 pb-10 text-2xl font-bold leading-snug md:pb-14 md:text-[34px] md:leading-tight">{frase}</p>
-      </div>
-    )}
-    <div className={`mx-auto grid max-w-7xl grid-cols-1 gap-x-16 gap-y-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:px-8 xl:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] xl:grid-rows-[1fr_auto_auto_1fr] xl:gap-x-14 xl:gap-y-0 ${frase ? 'mt-10 md:mt-14' : ''}`}>
-      <div className="lg:col-start-1 lg:row-start-1 xl:row-start-2">
-        <h2 id={idTitulo} className="text-3xl font-bold leading-tight md:text-4xl">{f.titulo}</h2>
-        {f.texto && <p className="mt-5 max-w-xl whitespace-pre-line text-base leading-relaxed text-white/80 md:text-lg">{f.texto}</p>}
-      </div>
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:row-span-4">{formulario}</div>
-      {contactos && <div className="lg:col-start-1 lg:row-start-2 lg:self-end xl:row-start-3 xl:mt-10 xl:self-auto">{contactos}</div>}
-    </div>
-  </section>
-);
+// (16/12, pedido do Carlos) O formulário final azul-escuro saiu da página: o formulário do estudo de mercado passou para o
+// lugar dele, sobre a fotografia e o gradiente da página inicial (PainelEstudoMercado). Os textos do formulário final ficam
+// guardados no CRM, mas já não aparecem.
 
 const VenderPage: React.FC = () => {
   const { i18n } = useTranslation();
@@ -169,7 +126,6 @@ const VenderPage: React.FC = () => {
   })();
   const etapas = c.como.acompanhamento;
   const colunas = Math.min(4, Math.max(1, etapas.length));
-  const temContactos = !!(c.final.telefone || c.final.whatsapp || c.final.morada);
 
   // à espera da versão publicada no CRM (no máximo 3 s): nunca aparece um texto antigo por um instante
   if (!pronto) {
@@ -291,22 +247,7 @@ const VenderPage: React.FC = () => {
         </section>
       </div>
 
-      {/* 4. Formulário intermédio (o botão do cabeçalho do site leva a este formulário: id «pedido-estudo») */}
-      <SeccaoEstudoMercado
-        idTitulo="vender-intermedio"
-        f={c.intermedio}
-        faixa={c.intermedio}
-        formulario={
-          <VenderForm
-            textos={c.formulario}
-            versao={versao}
-            prefixo="vdi"
-            idFormulario={ID_FORMULARIO}
-            origem={texto(c.intermedio.origem) || ORIGEM_INTERMEDIO}
-            disposicao="faixa"
-          />
-        }
-      />
+      {/* 4. (16/12, pedido do Carlos) o formulário intermédio passou para o fim da página (8), no lugar do formulário final */}
 
       {/* 5. Como acompanhamos a venda: uma linha do tempo com os números centrados sobre cada coluna (no telemóvel, na vertical) */}
       {etapas.length > 0 && (
@@ -367,59 +308,32 @@ const VenderPage: React.FC = () => {
       {/* (12/12, pedido do Carlos: «A que diz "a visão por trás da globalead" vamos remover a secção toda da pagina») a
           secção «A visão» saiu da página. Os textos ficam guardados no CRM, em cada versão, mas já não aparecem. */}
 
-      {/* 8. Formulário final: a frase em destaque (opcional), o convite, o formulário e os contactos (só se houver algum) */}
-      <SeccaoFormulario
-        idTitulo="vender-final"
-        f={c.final}
-        frase={c.final.frase}
+      {/* 8. O formulário do estudo de mercado (16/12, pedidos do Carlos): o formulário intermédio passou para aqui, com o mesmo
+          modelo («exatamente este modelo»), e o formulário final azul-escuro saiu da página (os textos dele ficam guardados no CRM,
+          mas já não aparecem). Por trás, a fotografia e o gradiente azul-marinho que já usamos no fim da página inicial (a mesma
+          secção: PainelEstudoMercado), com o título e o texto a branco; por baixo, a pequena linha azul-clara e a caixa do
+          formulário intermédio, igual (VenderForm, disposicao="faixa"). O botão do cabeçalho do site leva a este formulário:
+          id «pedido-estudo» */}
+      <PainelEstudoMercado
+        idTitulo="vender-intermedio"
+        titulo={c.intermedio.titulo}
+        texto={c.intermedio.texto}
         formulario={
-          <VenderForm
-            textos={c.formulario}
-            versao={versao}
-            prefixo="vdf"
-            idFormulario={ID_FORMULARIO_FINAL}
-            origem={texto(c.final.origem) || ORIGEM_FINAL}
-          />
+          <>
+            {/* a linha fica alinhada com o título (o painel recua o título 8 a 16 px) e a 28 px do texto, como no modelo */}
+            <span aria-hidden="true" className="-mt-1 ml-2 block h-1 w-20 rounded-full bg-[#79b2e9] sm:ml-3 md:-mt-3 lg:ml-4" />
+            <div className="mt-9 overflow-hidden rounded-xl border border-[#e3e9ef] md:mt-10">
+              <VenderForm
+                textos={c.formulario}
+                versao={versao}
+                prefixo="vdi"
+                idFormulario={ID_FORMULARIO}
+                origem={texto(c.intermedio.origem) || ORIGEM_INTERMEDIO}
+                disposicao="faixa"
+              />
+            </div>
+          </>
         }
-        contactos={temContactos && (
-          <div className="border-t border-white/15 pt-7 text-[15px] text-white/80">
-            {c.final.prefere && <p className="font-semibold text-white">{c.final.prefere}</p>}
-            <ul className="mt-4 space-y-3">
-              {c.final.telefone && (
-                <li>
-                  <a href={ligacaoTelefone(c.final.telefone)} className="inline-flex items-center gap-3 hover:text-white">
-                    <Phone className="h-4 w-4 text-[#83c9ed]" aria-hidden="true" />
-                    <span>{c.final.telefone}{c.final.custoChamada && <span className="text-xs text-white/50"> ({c.final.custoChamada})</span>}</span>
-                  </a>
-                </li>
-              )}
-              {c.final.whatsapp && (
-                <li>
-                  <a href={ligacaoWhatsapp(c.final.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 hover:text-white">
-                    <FaWhatsapp className="h-4 w-4 text-[#83c9ed]" aria-hidden="true" />
-                    {c.final.whatsappTexto || 'WhatsApp'}
-                  </a>
-                </li>
-              )}
-              {c.final.morada && (
-                <li className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 flex-none text-[#83c9ed]" aria-hidden="true" />
-                  <span>
-                    {c.final.escritorio ? `${c.final.escritorio}: ` : ''}{c.final.morada}
-                    {c.final.direcoesUrl && c.final.direcoes && (
-                      <>
-                        {' · '}
-                        <a href={c.final.direcoesUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
-                          {c.final.direcoes}
-                        </a>
-                      </>
-                    )}
-                  </span>
-                </li>
-              )}
-            </ul>
-          </div>
-        )}
       />
 
       {/* 9. Principais dúvidas (fechadas por defeito; a última secção de conteúdo): toda a largura útil da página; cada pergunta
