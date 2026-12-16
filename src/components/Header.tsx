@@ -31,8 +31,9 @@ const Header: React.FC = () => {
     { key: 'nav.contactos', path: '/contactos' },
   ];
 
-  // A página Sobre fica de fora: o banner é baixo e começa por baixo do cabeçalho
-  const isHeroPage = ['/', '/imoveis', '/blog', '/contactos'].includes(location.pathname);
+  // As páginas Sobre e Blog ficam de fora: o banner é baixo e começa por baixo do cabeçalho (o Blog desde 16/12, pedido do Carlos,
+  // com o cabeçalho branco como na imagem de referência)
+  const isHeroPage = ['/', '/imoveis', '/contactos'].includes(location.pathname);
   const shouldBeTransparent = isHeroPage && !isScrolled;
 
   // Função para scroll direto para o formulário
