@@ -477,8 +477,8 @@
     "comercioTexto": "Para estabelecimentos comerciais e de serviços, destacamos o desempenho energético do edifício e sugerimos medidas para reduzir os custos de energia e melhorar a sustentabilidade."
   },
   "contactos": {
-    "heroTitulo": "Contactos",
-    "heroTexto": "Na Globalead Portugal colocamos sempre o cliente no centro. Estamos inteiramente disponíveis para lhe prestar o apoio que necessita.",
+    "heroTitulo": "Como podemos ajudar?",
+    "heroTexto": "Teremos todo o gosto em esclarecer as suas dúvidas e ajudá-lo no que precisar.",
     "p1": "Caso tenha dúvidas sobre os nossos serviços, precise de assistência técnica, pretenda informações adicionais ou procure uma solução totalmente personalizada, a nossa equipa está preparada para encontrar a resposta certa para si.",
     "p2": "Entre em contacto connosco através do formulário abaixo, envie-nos um e-mail ou ligue para os contactos indicados. A nossa prioridade é prestar-lhe um atendimento célere e eficaz, garantindo a sua máxima satisfação.",
     "telefone": "Telefone",
@@ -486,12 +486,37 @@
     "horario": "Horário",
     "escritorio": {
       "etiqueta": "Visite-nos",
-      "titulo": "A Globalead agora também tem uma morada.",
-      "intro": "Estamos mais perto de si. Estamos à sua espera no nosso novo escritório na Trofa!",
+      "titulo": "Venha conhecer-nos na Trofa",
+      "intro": "Se preferir conversar pessoalmente, teremos todo o gosto em recebê-lo no nosso escritório, mediante marcação.",
       "tipo": "Escritório",
       "mapaTitulo": "Localização do escritório da Globalead Portugal na Trofa",
       "direcoes": "Obter direções",
       "direcoesAria": "Obter direções para o escritório da Globalead Portugal no Google Maps"
+    },
+    "form": {
+      "titulo": "Conte-nos como podemos ajudar",
+      "texto": "Preencha o formulário e entraremos em contacto consigo o mais breve possível.",
+      "nomeCompleto": "Nome completo",
+      "telefone": "Telefone",
+      "email": "Email",
+      "assunto": "Assunto",
+      "meio": "Como prefere ser contactado?",
+      "horario": "Melhor horário (opcional)",
+      "mensagem": "Mensagem",
+      "aceitoAntes": "Sim, aceito a",
+      "aceitoLigacao": "Política de Privacidade",
+      "aceitoDepois": "da Globalead Portugal e o tratamento dos meus dados para efeitos de contacto.",
+      "enviar": "Enviar pedido",
+      "aEnviar": "A enviar…"
+    },
+    "direto": {
+      "titulo": "Prefere falar diretamente?",
+      "whatsappAcao": "Entrar em contacto",
+      "telefone": "Telefone",
+      "verTelefone": "Ver telefone",
+      "verEmail": "Ver email",
+      "horario": "Horário",
+      "horarioValor": "09:00–19:00h"
     }
   },
   "faq": {
