@@ -3,10 +3,12 @@ import React from 'react';
 /**
  * «Quanto poderá valer a sua casa?» na página inicial (12/12, pedido e imagens do Carlos, para dar cor à página).
  *
- * Desde 17/12 (pedido do Carlos, com a secção do fim da página /imoveis como exemplo) ocupa a largura toda da página, de ponta a
+ * Desde 16/12 (pedido do Carlos, com a secção do fim da página /imoveis como exemplo) ocupa a largura toda da página, de ponta a
  * ponta, sem cantos redondos nem margens brancas: a fotografia de uma casa por trás, coberta de azul-marinho; o título e o
  * texto a branco e, por baixo, a caixa clara com o formulário (VenderForm, disposicao="painel"), alinhados com o resto da
- * página. Margens de cima e de baixo como as da secção da /imoveis (50 px no telemóvel, 70 px a partir de 651 px).
+ * página. Margens de cima e de baixo um pouco maiores do que as da secção da /imoveis (16/12, pedido do Carlos): 100 px no
+ * computador; por baixo do formulário, 70 px no telemóvel e 100 px a partir de 651 px. Em cima, no telemóvel e no tablet,
+ * a margem continua a depender da fotografia (132 e 150 px).
  * No computador (a partir de 1024 px), a casa fica à direita e o azul fecha para a esquerda, por baixo das letras; no telemóvel e
  * no tablet, a casa fica em cima e o azul fecha para baixo, antes do título. Assim, as letras leem-se sempre bem.
  * A fotografia (enviada pelo Carlos) é só decoração: não tem texto alternativo e só se descarrega quando está perto do ecrã.
@@ -23,7 +25,7 @@ const PainelEstudoMercado: React.FC<{ idTitulo: string; titulo: string; texto: s
   idTitulo, titulo, texto, formulario
 }) => (
   <section
-    className="relative isolate overflow-hidden pb-[50px] pt-[132px] min-[651px]:pb-[70px] sm:pt-[150px] lg:pt-[70px]"
+    className="relative isolate overflow-hidden pb-[70px] pt-[132px] min-[651px]:pb-[100px] sm:pt-[150px] lg:pt-[100px]"
     style={{ backgroundColor: AZUL }}
     aria-labelledby={idTitulo}
   >
