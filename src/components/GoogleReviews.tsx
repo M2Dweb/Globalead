@@ -19,7 +19,8 @@ const GoogleReviews: React.FC = () => {
 
   return (
     <section className="gl-google-reviews" aria-labelledby="gl-google-reviews-title">
-      <div className="gl-google-reviews__container">
+      {/* so-caixa-google: na página «Sobre nós» a caixa sobe 4 px ao passar o rato (16/12, ver styles/SobreInteracao.css) */}
+      <div className="gl-google-reviews__container so-caixa-google">
         <div className="gl-google-reviews__content">
           <div>
             <p className="gl-google-reviews__eyebrow">{t('sobre.avaliacoes.etiqueta')}</p>

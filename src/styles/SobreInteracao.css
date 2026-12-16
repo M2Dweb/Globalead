@@ -1,0 +1,26 @@
+/* 16/12/2026 — página «Sobre nós» (pedido do Carlos: «acho que é importante aqueles efeitos de mexer ao passar o rato»).
+   Usa os efeitos da /vender (src/styles/VenderInteracao.css):
+   - «Ajudamos a tomar decisões inteligentes»: os cartões já sobem com o rato (hover-card-effect, de sempre); o círculo do ícone
+     enche-se de azul mais forte e cresce um pouco (vh-etapa, vh-ponto);
+   - «Quais os objetivos da Globalead Portugal?»: o mesmo cartão de «O nosso método» da /vender (pedido do Carlos com a imagem):
+     sobe 4 px, a borda fica azul-clara, ganha sombra e o número passa ao azul mais forte (vh-cartao, vh-numero);
+   - testemunhos: os cartões sobem 4 px, a borda fica azul-clara e a sombra muda (vh-cartao).
+   Aqui fica só o que é desta página:
+   - «A nossa equipa»: só o nome fica azul. As fotografias ficam paradas e a preto e branco (o Carlos não quer efeito nas
+     fotografias, 16/12);
+   - caixa das avaliações Google: sobe 4 px.
+   Só em aparelhos com rato: no telemóvel e nos ecrãs táteis fica tudo igual. Para quem pediu menos movimento, só mudam as cores.
+   Os blocos que aparecem ao deslizar (framer-motion, lib/aparecer) escrevem o transform no próprio elemento: o efeito do rato
+   fica sempre num elemento de dentro. */
+.so-pessoa .so-nome { transition: color .25s ease; }
+.so-caixa-google { transition: transform .25s ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .so-pessoa:hover .so-nome { color: #1689cd; }
+  .so-caixa-google:hover { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .so-pessoa .so-nome, .so-caixa-google { transition: none; }
+  .so-caixa-google:hover { transform: none; }
+}

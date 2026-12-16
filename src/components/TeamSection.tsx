@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Phone, Mail } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { imageUrl, onImageCdnError } from '../lib/imageUrl';
+import { aparecer } from '../lib/aparecer';
 import { getTranslated, type TranslatableRow } from '../lib/translations';
 
 interface MembroEquipa extends TranslatableRow {
@@ -55,19 +57,20 @@ const TeamSection: React.FC = () => {
   return (
     <section className="py-20 bg-[#eff2f9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-gray-500">
+        {/* 16/12 (pedido do Carlos): efeitos ao deslizar, como no resto da página «Sobre nós» (ver lib/aparecer) */}
+        <motion.p className="font-mono text-xs uppercase tracking-[0.25em] text-gray-500" {...aparecer()}>
           {t('sobre.equipa.etiqueta')}
-        </p>
-        <h2 className="mt-3 text-3xl md:text-4xl font-extrabold uppercase tracking-tight text-gray-900">
+        </motion.p>
+        <motion.h2 className="mt-3 text-3xl md:text-4xl font-extrabold uppercase tracking-tight text-gray-900" {...aparecer(0.1)}>
           {t('sobre.equipa.titulo')}
-        </h2>
-        <p className="mt-4 max-w-lg text-lg text-gray-600 leading-relaxed">
+        </motion.h2>
+        <motion.p className="mt-4 max-w-lg text-lg text-gray-600 leading-relaxed" {...aparecer(0.2)}>
           {t('sobre.equipa.texto')}
-        </p>
+        </motion.p>
 
         <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {(equipa || []).map((membro) => (
-            <article key={membro.id}>
+          {(equipa || []).map((membro, indice) => (
+            <motion.article key={membro.id} className="so-pessoa" {...aparecer((indice % 4) * 0.1)}>
               {membro.photo_url ? (
                 <img
                   src={fotoSrc(membro.photo_url)}
@@ -83,7 +86,7 @@ const TeamSection: React.FC = () => {
 
               <div className="mt-4 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-gray-900">{membro.name}</h3>
+                  <h3 className="so-nome font-semibold text-gray-900">{membro.name}</h3>
                   <p className="mt-0.5 text-sm text-gray-500">{getTranslated(membro, 'role', i18n.language)}</p>
                 </div>
 
@@ -119,7 +122,7 @@ const TeamSection: React.FC = () => {
                   )}
                 </div>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       </div>
