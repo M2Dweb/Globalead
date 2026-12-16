@@ -1,42 +1,76 @@
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { dateLocaleFor } from '../i18n/languages';
-import React, { useState, useEffect } from 'react';
-import { Calendar, Search, Filter } from 'lucide-react';
-import { supabase } from '../lib/supabase';
 import { Link } from 'react-router-dom';
-import ContentRenderer from '../components/ContentRenderer';
-import NewsletterBanner from '../components/NewsletterBanner';
+import { ArrowRight, Calendar, Clock, Search } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { dateLocaleFor } from '../i18n/languages';
+import FaixaVenderImoveis from '../components/FaixaVenderImoveis';
 import { useTranslatedRow, translationSelect, withTranslations } from '../lib/translations';
+
+/*
+ * Página /blog (16/12/2026, pedido do Carlos, com uma imagem de referência):
+ * - topo compacto com a fotografia do blog coberta por um gradiente azul (como na página inicial e no formulário da
+ *   /imoveis), o título «Informação para decidir melhor» e a pesquisa à direita;
+ * - o artigo mais recente em destaque e «Artigos mais recentes» em duas colunas, com «Carregar mais artigos». Sem os botões das
+ *   categorias nem a newsletter «Fique a par das novidades» (o Carlos pediu para os retirar, 16/12; a subscrição continua no
+ *   rodapé); cada artigo continua com a etiqueta da categoria;
+ * - por baixo das notícias, a faixa «Está a pensar vender o seu imóvel?» (a mesma da /imoveis).
+ * Sem artigos de exemplo: se a leitura falhar, aparece a mensagem de nenhum artigo (antes mostrava artigos inventados).
+ */
+
+type Artigo = {
+  id: number | string;
+  ref?: string;
+  image?: string;
+  category?: string;
+  date?: string;
+  read_time?: string;
+  [campo: string]: unknown;
+};
+
+// categoria guardada no artigo -> texto da etiqueta
+const CATEGORIAS: [string, string][] = [
+  ['imobiliario', 'blog.imobiliario'],
+  ['financas', 'blog.financas'],
+  ['seguros', 'blog.seguros'],
+  ['ce', 'blog.certificacao'],
+];
+
+// artigos por baixo do destaque, e os que «Carregar mais artigos» acrescenta de cada vez
+const POR_VEZ = 6;
+
+// fotografia do topo (a do blog, já no site; só decoração; no telemóvel mostra-se o lado direito, sem as letras do jornal) e os
+// gradientes azuis (no computador, o mesmo da página inicial)
+const FOTO_TOPO = '/fotos/BlogPage-foto.webp';
+const GRADIENTE_COMPUTADOR =
+  'linear-gradient(100deg, #1d2c4a 0%, rgba(29,44,74,0.95) 32%, rgba(27,60,104,0.74) 58%, rgba(24,74,130,0.56) 100%)';
+const GRADIENTE_TELEMOVEL = 'linear-gradient(180deg, rgba(29,44,74,0.9) 0%, rgba(24,74,130,0.82) 100%)';
+
+// o resumo pode trazer marcação do editor: na lista mostra-se só o texto (o DOMParser não corre código nem carrega imagens)
+const textoSimples = (html: string) => {
+  if (!html) return '';
+  try {
+    return new DOMParser().parseFromString(html, 'text/html').body.textContent?.replace(/\s+/g, ' ').trim() || '';
+  } catch {
+    return html;
+  }
+};
 
 const BlogPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   // Artigos no idioma da página, com recurso ao português.
   const tRow = useTranslatedRow();
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [blogPosts, setBlogPosts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const [postsPerPage] = useState(9);
-
-  const categories = [
-    { id: 'all', name: t('blog.todos'), count: 0 },
-    { id: 'imobiliario', name: t('blog.imobiliario'), count: 0 },
-    { id: 'financas', name: t('blog.financas'), count: 0 },
-    { id: 'seguros', name: t('blog.seguros'), count: 0 },
-    { id: 'ce', name: t('blog.certificacao'), count: 0 },
-    //{ id: 'energia', name: 'Energia', count: 0 },
-    //{ id: 'telecom', name: 'Telecomunicações', count: 0 },
-    //{ id: 'alarmes', name: 'Alarmes', count: 0 },
-  ];
+  const [pesquisa, setPesquisa] = useState('');
+  const [artigos, setArtigos] = useState<Artigo[]>([]);
+  const [aCarregar, setACarregar] = useState(true);
+  const [quantos, setQuantos] = useState(POR_VEZ);
 
   useEffect(() => {
-    const fetchBlogPosts = async () => {
+    let ativo = true;
+    (async () => {
       try {
-        // Só os campos que a listagem mostra. `content` fica de fora de
-        // propósito: com as imagens coladas no editor, esta consulta chegava a
-        // trazer megabytes para uma página que nem sequer mostra o artigo.
+        // Só os campos que a listagem mostra. `content` fica de fora de propósito: com as imagens coladas no editor,
+        // esta consulta chegava a trazer megabytes para uma página que nem sequer mostra o artigo.
         const CAMPOS = 'id, ref, title, excerpt, image, category, date, author, read_time';
         const consulta = (select: string) =>
           supabase.from('blog_posts').select(select).order('date', { ascending: false });
@@ -44,323 +78,231 @@ const BlogPage: React.FC = () => {
         // Sem a coluna `translations` (migração por correr), repete sem ela.
         let { data, error } = await consulta(`${CAMPOS}, ${translationSelect(['title', 'excerpt'])}`);
         if (error) ({ data, error } = await consulta(CAMPOS));
-
-        if (error) {
-          console.error('Erro ao carregar posts:', error);
-          // Fallback data
-          setBlogPosts([
-            {
-              id: 1,
-              title: "Como escolher o melhor seguro habitação",
-              excerpt: "Guia completo para escolher a melhor proteção para a sua casa",
-              content: "Conteúdo do artigo...",
-              category: "seguros",
-              date: "2024-01-15",
-              author: "Globalead Portugal",
-              image: "https://images.pexels.com/photos/1181467/pexels-photo-1181467.jpeg?auto=compress&cs=tinysrgb&w=600",
-              read_time: "5 min"
-            },
-            {
-              id: 2,
-              title: "Tendências do mercado imobiliário 2024",
-              excerpt: "Análise das principais tendências do setor imobiliário",
-              content: "Conteúdo do artigo...",
-              category: "imoveis",
-              date: "2024-01-10",
-              author: "Globalead Portugal",
-              image: "https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&cs=tinysrgb&w=600",
-              read_time: "7 min"
-            },
-            {
-              id: 3,
-              title: "Certificação energética: tudo o que precisa saber",
-              excerpt: "Guia completo sobre certificados energéticos",
-              content: "Conteúdo do artigo...",
-              category: "certificacao",
-              date: "2024-01-05",
-              author: "Globalead Portugal",
-              image: "https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg?auto=compress&cs=tinysrgb&w=600",
-              read_time: "6 min"
-            }
-          ]);
-        } else {
-          setBlogPosts(withTranslations(data as Record<string, unknown>[] | null));
-        }
-      } catch (error) {
-        console.error('Erro ao carregar posts:', error);
-        setBlogPosts([]);
+        if (error) console.error('Erro ao carregar artigos:', error);
+        if (ativo) setArtigos(error ? [] : (withTranslations(data as Record<string, unknown>[] | null) as Artigo[]));
+      } catch (erro) {
+        console.error('Erro ao carregar artigos:', erro);
+        if (ativo) setArtigos([]);
       } finally {
-        setLoading(false);
+        if (ativo) setACarregar(false);
       }
+    })();
+    return () => {
+      ativo = false;
     };
-
-    fetchBlogPosts();
   }, []);
 
-  // Reset to first page when category or search changes
+  // outra pesquisa: volta a mostrar só os primeiros
   useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedCategory, searchTerm]);
+    setQuantos(POR_VEZ);
+  }, [pesquisa]);
 
-  const filteredPosts = blogPosts.filter(post => {
-    const matchesCategory = selectedCategory === 'all' || post.category === selectedCategory;
-    const titulo: string = tRow(post, 'title') || '';
-    const resumo: string = tRow(post, 'excerpt') || '';
-    const matchesSearch = titulo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      resumo.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesCategory && matchesSearch;
+  const nomeCategoria = (id?: string) => {
+    const c = CATEGORIAS.find(([chave]) => chave === id);
+    return c ? t(c[1]) : '';
+  };
+  const titulo = (a: Artigo) => String(tRow(a, 'title') || '');
+  const resumo = (a: Artigo) => textoSimples(String(tRow(a, 'excerpt') || ''));
+  const endereco = (a: Artigo) => `/blog/${a.ref || a.id}`;
+
+  const termo = pesquisa.trim().toLowerCase();
+  const filtrados = artigos.filter(a => {
+    if (!termo) return true;
+    return titulo(a).toLowerCase().includes(termo) || resumo(a).toLowerCase().includes(termo);
   });
+  const destaque = filtrados[0];
+  const restantes = filtrados.slice(1);
+  const visiveis = restantes.slice(0, quantos);
 
-  // Calculate pagination
-  const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
-  const indexOfLastPost = currentPage * postsPerPage;
-  const indexOfFirstPost = indexOfLastPost - postsPerPage;
-  const currentPosts = filteredPosts.slice(indexOfFirstPost, indexOfLastPost);
-
-  const paginate = (pageNumber: number) => {
-    if (pageNumber >= 1 && pageNumber <= totalPages) {
-      setCurrentPage(pageNumber);
-      // Scroll to top of posts section
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  const etiqueta = (a: Artigo) => {
+    const nome = nomeCategoria(a.category);
+    return nome ? (
+      <span className="inline-block rounded-[5px] bg-[#2a78d4] px-2.5 py-[5px] text-[12px] font-semibold leading-none text-white">
+        {nome}
+      </span>
+    ) : null;
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-white">
-        <section className="relative min-h-screen bg-gradient-to-br from-blue-900 to-[#79b2e9] text-white py-20 flex items-center overflow-hidden">
-          <div className="absolute inset-0 bg-black opacity-40"></div>
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="absolute inset-0 w-full h-full object-cover opacity-30"
-            poster="/fotos/BlogPage-foto.webp"
-          >
-            <source src="/videos/BlogPage-video(1).mp4" type="video/mp4" />
-          </video>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center relative z-10">
-              <h1 className="text-4xl md:text-5xl font-bold mb-6">
-                Últimas notícias
-              </h1>
-              <p className="text-xl text-blue-100 max-w-4xl mx-auto">
-                A carregar artigos...
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
-    );
-  }
+  const detalhes = (a: Artigo, classe: string) => (
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[#697a86] ${classe}`}>
+      {a.date && (
+        <span className="inline-flex items-center gap-1.5">
+          <Calendar className="h-4 w-4 flex-none" aria-hidden="true" />
+          {new Date(a.date).toLocaleDateString(dateLocaleFor(i18n.language))}
+        </span>
+      )}
+      {a.date && a.read_time && <span aria-hidden="true" className="h-3.5 w-px bg-[#d3dce2]" />}
+      {a.read_time && (
+        <span className="inline-flex items-center gap-1.5">
+          <Clock className="h-4 w-4 flex-none" aria-hidden="true" />
+          {t('blog.leitura', { tempo: a.read_time })}
+        </span>
+      )}
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="relative min-h-screen bg-gradient-to-br from-blue-900 to-[#79b2e9] text-white py-20 flex items-center overflow-hidden">
-        <div className="absolute inset-0 bg-black opacity-40"></div>
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover opacity-30"
-          poster="/fotos/BlogPage-foto.webp"
-        >
-          <source src="/videos/BlogPage-video(1).mp4" type="video/mp4" />
-        </video>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center relative z-10">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">
+    // o cabeçalho do site é branco nesta página (como na «Sobre nós»): tudo começa por baixo dele (72 px)
+    <div className="min-h-screen bg-white pt-[72px]">
+      {/* Topo: fotografia do blog com o gradiente azul, título e pesquisa */}
+      <section className="relative isolate overflow-hidden bg-[#1d2c4a] text-white" aria-labelledby="blog-titulo">
+        <img
+          src={FOTO_TOPO}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-[85%_50%] lg:object-center"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 lg:hidden"
+          style={{ backgroundImage: GRADIENTE_TELEMOVEL }}
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 hidden lg:block"
+          style={{ backgroundImage: GRADIENTE_COMPUTADOR }}
+        />
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-center lg:gap-16 lg:px-8 lg:py-16">
+          <div>
+            <h1 id="blog-titulo" className="text-[32px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px]">
               {t('blog.heroTitulo')}
             </h1>
-            <p className="text-xl text-blue-100 max-w-4xl mx-auto">
-              {t('blog.heroTexto')}
-            </p>
+            <p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-white/80 md:text-[17px]">{t('blog.heroTexto')}</p>
+          </div>
+          <div role="search">
+            <label htmlFor="blog-pesquisa" className="sr-only">
+              {t('blog.pesquisar')}
+            </label>
+            <div className="relative">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#697a86]"
+              />
+              <input
+                id="blog-pesquisa"
+                type="search"
+                value={pesquisa}
+                onChange={e => setPesquisa(e.target.value)}
+                placeholder={t('blog.pesquisar')}
+                className="h-[56px] w-full rounded-[10px] border border-white/60 bg-white pl-12 pr-4 text-[16px] text-[#102535] placeholder-[#8b979e] shadow-[0_12px_32px_rgba(4,20,38,0.25)] focus:outline-none focus:ring-[3px] focus:ring-[#79b2e9]/70"
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Blog Content */}
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Search and Filters */}
-          <div className="mb-12">
-            <div className="flex flex-col md:flex-row gap-6 items-center justify-between">
-
-              {/* Search */}
-              <div className="relative w-full max-w-md">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder={t('blog.pesquisar')}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              {/* Category Filter */}
-              <div>
-                <div className="flex items-center gap-2 mb-3 text-gray-600">
-                  <Filter className="h-5 w-5" />
-                  <span className="text-sm font-medium">Filtrar por categoria:</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {categories.map(category => (
-                    <button
-                      key={category.id}
-                      onClick={() => setSelectedCategory(category.id)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center justify-center ${selectedCategory === category.id
-                          ? 'bg-[#0d2233] text-white'
-                          : 'bg-white text-gray-700 hover:bg-gray-100'
-                        }`}
-                    >
-                      {category.id === 'all' ? (
-                        <img
-                          src="/fotos/globalead-icon.png" // caminho do logo
-                          alt="Todos"
-                          className="h-6 w-auto"
-                        />
-                      ) : (
-                        category.name
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
+      <section className="bg-white pb-16 pt-12 md:pb-20 md:pt-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {aCarregar ? (
+            <p className="py-10 text-center text-[#697a86]">{t('blog.aCarregarArtigos')}</p>
+          ) : !destaque ? (
+            <div className="py-6 text-center text-[#697a86]">
+              <Search className="mx-auto mb-4 h-10 w-10" aria-hidden="true" />
+              <p className="text-lg text-[#243b4c]">{t('blog.nenhumArtigo')}</p>
+              <p className="mt-1 text-sm">{t('blog.ajustarFiltros')}</p>
             </div>
-          </div>
-
-          {/* Blog Posts Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {currentPosts.map(post => (
-              <article key={post.id} className="hover-card-effect group">
-                <div className="relative group mb-6 -mx-8 -mt-8 overflow-hidden rounded-t-2xl">
-                  <a href={`/blog/${post.ref || post.id}`}>
-                    <img
-                      src={post.image}
-                      alt={tRow(post, 'title')}
-                      className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </a>
-
-                  <div className="absolute top-4 left-4 bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-medium">
-                    {categories.find(cat => cat.id === post.category)?.name}
+          ) : (
+            <>
+              {/* Em destaque: o artigo mais recente (ou o primeiro da pesquisa) */}
+              <article className="group grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+                <Link
+                  to={endereco(destaque)}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="block overflow-hidden rounded-[14px] bg-[#eef2f6] shadow-[0_10px_30px_rgba(13,34,51,0.12)]"
+                >
+                  <img
+                    src={destaque.image}
+                    alt={titulo(destaque)}
+                    decoding="async"
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] lg:aspect-[16/9]"
+                  />
+                </Link>
+                <div>
+                  {etiqueta(destaque)}
+                  <h2 className="mt-4 text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#0d2233] md:text-[32px]">
+                    <Link to={endereco(destaque)} className="transition-colors hover:text-[#1f5d99]">
+                      {titulo(destaque)}
+                    </Link>
+                  </h2>
+                  <p className="mt-4 line-clamp-3 text-[15px] leading-[1.7] text-[#4b5b67] md:text-[16px]">{resumo(destaque)}</p>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                    {detalhes(destaque, 'text-[14px]')}
+                    <Link
+                      to={endereco(destaque)}
+                      className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#1f5d99] transition-[gap] duration-200 hover:gap-2.5"
+                    >
+                      {t('blog.lerArtigo')}
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
                   </div>
-
-                  <div className="absolute top-4 right-4 bg-black bg-opacity-50 text-white px-2 py-1 rounded text-sm">
-                    {post.read_time}
-                  </div>
-                </div>
-
-
-                <div className="flex flex-col flex-grow">
-                  <div className="flex items-center text-sm text-gray-500 mb-3">
-                    <Calendar className="h-4 w-4 mr-1" />
-                    <span>{new Date(post.date).toLocaleDateString(dateLocaleFor(i18n.language))}</span>
-                    <span className="mx-2">•</span>
-                    <span>{t('home.por', { autor: post.author })}</span>
-                  </div>
-
-                  <h3 className="text-xl font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-[#0d2233] transition-colors">
-                    {tRow(post, 'title')}
-                  </h3>
-
-                  <div className="text-gray-600 text-sm mb-4 line-clamp-3 flex-grow">
-                    <ContentRenderer content={tRow(post, 'excerpt')} className="line-clamp-3" />
-                  </div>
-
-                  <Link
-                    to={`/blog/${post.ref || post.id}`}
-                    className="w-full bg-white text-[#0d2233] border border-[#0d2233] py-2 px-4 rounded-lg hover:bg-[#79b2e9] hover:text-white hover:border-[#79b2e9] transition-colors text-center inline-block font-medium"
-                  >
-                    {t('home.saberMais')}
-                  </Link>
                 </div>
               </article>
-            ))}
+
+              {/* Artigos mais recentes, em duas colunas no computador */}
+              {visiveis.length > 0 && (
+                <>
+                  <hr className="mt-12 border-[#e3e8eb] md:mt-14" />
+                  <h2 className="mt-10 text-[26px] font-bold tracking-[-0.01em] text-[#0d2233] md:mt-12 md:text-[32px]">
+                    {t('blog.maisRecentes')}
+                  </h2>
+                  <div className="mt-4 grid md:grid-cols-2 md:gap-x-10 lg:gap-x-12">
+                    {visiveis.map(a => (
+                      <article
+                        key={a.id}
+                        className="group grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4 border-t border-[#e3e8eb] py-6 first:border-t-0 sm:grid-cols-[168px_minmax(0,1fr)] md:[&:nth-child(2)]:border-t-0 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-5"
+                      >
+                        <Link
+                          to={endereco(a)}
+                          tabIndex={-1}
+                          aria-hidden="true"
+                          className="block overflow-hidden rounded-[10px] bg-[#eef2f6]"
+                        >
+                          <img
+                            src={a.image}
+                            alt={titulo(a)}
+                            loading="lazy"
+                            decoding="async"
+                            className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        </Link>
+                        <div className="min-w-0">
+                          {etiqueta(a)}
+                          <h3 className="mt-2 line-clamp-3 text-[16px] font-bold leading-[1.3] text-[#0d2233] lg:text-[18px]">
+                            <Link to={endereco(a)} className="transition-colors hover:text-[#1f5d99]">
+                              {titulo(a)}
+                            </Link>
+                          </h3>
+                          <p className="mt-2 hidden text-[13px] leading-[1.6] text-[#5b6b77] sm:line-clamp-3">{resumo(a)}</p>
+                          {detalhes(a, 'mt-3 text-[12.5px]')}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  {restantes.length > quantos && (
+                    <div className="mt-10 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => setQuantos(q => q + POR_VEZ)}
+                        className="min-h-[52px] min-w-[260px] rounded-[10px] bg-[#1f5d99] px-8 text-[15px] font-semibold text-white transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#184c7e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f5d99]"
+                      >
+                        {t('blog.carregarMais')}
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </>
+          )}
+
+          {/* «Está a pensar vender o seu imóvel?» por baixo das notícias (pedido do Carlos, 16/12): a mesma faixa da /imoveis */}
+          <div className="mt-16 md:mt-20">
+            <FaixaVenderImoveis idTitulo="blog-faixa-vender" />
           </div>
-
-          {/* No Results */}
-          {filteredPosts.length === 0 && (
-            <div className="text-center py-12">
-              <div className="text-gray-500 mb-4">
-                <Search className="h-12 w-12 mx-auto mb-4" />
-                <p className="text-lg">{t('blog.nenhumArtigo')}</p>
-                <p className="text-sm">{t('blog.ajustarFiltros')}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex justify-center mt-12">
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => paginate(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <span className="text-gray-600">{t('blog.anterior')}</span>
-                </button>
-
-                {/* Page Numbers */}
-                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                  let pageNumber;
-                  if (totalPages <= 5) {
-                    pageNumber = i + 1;
-                  } else if (currentPage <= 3) {
-                    pageNumber = i + 1;
-                  } else if (currentPage >= totalPages - 2) {
-                    pageNumber = totalPages - 4 + i;
-                  } else {
-                    pageNumber = currentPage - 2 + i;
-                  }
-
-                  return (
-                    <button
-                      key={pageNumber}
-                      onClick={() => paginate(pageNumber)}
-                      className={`px-4 py-2 rounded-lg ${currentPage === pageNumber
-                        ? 'bg-[#0d2233] text-white'
-                        : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {pageNumber}
-                    </button>
-                  );
-                })}
-
-                {totalPages > 5 && currentPage < totalPages - 2 && (
-                  <>
-                    <span className="px-2 text-gray-500">...</span>
-                    <button
-                      onClick={() => paginate(totalPages)}
-                      className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-                    >
-                      {totalPages}
-                    </button>
-                  </>
-                )}
-
-                <button
-                  onClick={() => paginate(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <span className="text-gray-600">{t('blog.seguinte')}</span>
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </section>
-
-      {/* Newsletter */}
-      <NewsletterBanner source="blog" />
     </div>
   );
 };
