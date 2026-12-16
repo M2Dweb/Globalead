@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { dateLocaleFor } from '../i18n/languages';
 import '../styles/GoogleReviews.css';
 
-// Valores do perfil da Globalead no Google, atualizados à mão.
+// Valores do perfil da Globalead no Google, atualizados à mão (16/12, pedido do Carlos: 11 avaliações). A contagem automática
+// (/api/avaliacoes-google, usada na /vender) ainda está por configurar.
 const NOTA = 5;
-const AVALIACOES = 9;
+const AVALIACOES = 11;
 // Abre a pesquisa da Globalead no Google Maps. Trocar pelo link direto do
 // perfil (Perfil da Empresa no Google > Partilhar perfil) quando o houver.
 const GOOGLE_REVIEWS_URL = 'https://www.google.com/maps/search/?api=1&query=Globalead%20Portugal';
