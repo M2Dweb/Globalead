@@ -431,6 +431,888 @@
     "faqTitulo": "Pedir um crédito habitação passo a passo",
     "lacerda": "No exercício da sua atividade, a Globalead Portugal estabeleceu uma parceria estratégica com a Lacerda & Kiala Lda., com o objetivo de reforçar a qualidade, a abrangência e a proximidade dos serviços financeiros disponibilizados aos seus clientes. Esta colaboração alia a experiência da Globalead na gestão integrada de soluções personalizadas à competência técnica da Lacerda & Kiala Lda. no setor da intermediação de crédito. A Lacerda & Kiala Lda. encontra-se registada no Banco de Portugal, sob o n.º 0007977, como intermediário de crédito vinculado, sem regime de exclusividade, dispondo de contratos celebrados com as seguintes instituições: Banco Santander Totta, S.A., Banco BPI, S.A., Caixa Geral de Depósitos, S.A., Banco CTT, S.A., Union de Créditos Inmobiliários, S.A. – Establecimiento Financiero de Crédito (Sociedad Unipersonal) – Sucursal em Portugal, Bankinter, S.A. – Sucursal em Portugal, Abanca Corporación Bancaria, S.A. – Sucursal em Portugal, Banco BIC Português, S.A., Novo Banco, S.A., e Sicam – Caixa Central e Caixas de Crédito Agrícola Mútuo.No âmbito da sua autorização, a Lacerda & Kiala Lda. está habilitada a: Apresentar ou propor contratos de crédito a consumidores; Prestar assistência a consumidores através da realização de atos preparatórios ou de gestão pré-contratual relativamente a contratos de crédito não apresentados por si; Celebrar contratos de crédito com consumidores em nome das instituições mutuantes; Prestar serviços de consultoria especializada. Importa referir que a marca Lacerda & Kiala Lda. é detida pela Doutor Finanças Unipessoal Lda. O registo da Lacerda & Kiala Lda. pode ser consultado no site oficial do Banco de Portugal, nos termos do Regime Jurídico dos Intermediários de Crédito."
   },
+  "creditoPagina": {
+    "etiqueta": "Crédito habitação",
+    "titulo": "Encontre o crédito certo para a sua casa.",
+    "subtitulo": "Analisamos a sua situação financeira, comparamos soluções de diferentes instituições e explicamos todas as condições de forma clara.",
+    "nota": "A concessão de crédito está sujeita à análise e aprovação das instituições financeiras.",
+    "vantagens": [
+      {
+        "titulo": "Mais opções",
+        "texto": "Analisamos soluções de diferentes instituições."
+      },
+      {
+        "titulo": "Menos burocracia",
+        "texto": "Ajudamos a organizar a documentação e o processo."
+      },
+      {
+        "titulo": "Tudo mais claro",
+        "texto": "Compreenda taxas, custos e condições antes de decidir."
+      },
+      {
+        "titulo": "Até à escritura",
+        "texto": "Acompanhamento próximo em todas as etapas."
+      }
+    ],
+    "ajudaTitulo": "Em que podemos ajudar?",
+    "ajudaIntro": "Cada pessoa tem objetivos, rendimentos e compromissos financeiros diferentes. Por isso, começamos por compreender a sua situação e só depois procuramos as soluções que melhor se ajustam ao que pretende fazer.",
+    "ajuda": [
+      {
+        "titulo": "Comprar casa",
+        "texto": "Analisamos a sua capacidade financeira, o valor de entrada disponível e a prestação que poderá suportar. Ajudamos a perceber quanto poderá financiar e quais as condições mais adequadas para avançar com segurança."
+      },
+      {
+        "titulo": "Rever o crédito",
+        "texto": "Analisamos a taxa de juro, o spread, o prazo, os seguros e os restantes custos do seu crédito atual. Verificamos se uma transferência ou renegociação poderá permitir reduzir a prestação ou o custo total do financiamento."
+      },
+      {
+        "titulo": "Construir ou renovar",
+        "texto": "Procuramos soluções de financiamento adequadas para construção, ampliação, reabilitação ou realização de obras. Analisamos o orçamento, o projeto, o valor do imóvel e a forma como o capital poderá ser disponibilizado."
+      },
+      {
+        "titulo": "Organizar créditos",
+        "texto": "Avaliamos os seus encargos mensais e as condições dos créditos existentes. Quando aplicável, estudamos alternativas que possam simplificar os pagamentos, reorganizar prazos e tornar o orçamento familiar mais equilibrado."
+      }
+    ],
+    "analiseTitulo": "O que é analisado antes de pedir um crédito?",
+    "analiseIntro": "A aprovação de um crédito não depende apenas do valor do imóvel ou do rendimento mensal. As instituições financeiras avaliam vários elementos para perceber se o financiamento é adequado e se o cliente terá capacidade para cumprir o contrato ao longo do tempo.",
+    "analise": [
+      {
+        "titulo": "Rendimentos e estabilidade profissional",
+        "texto": "Avaliar rendimentos, vínculo profissional, antiguidade e regularidade das entradas do agregado."
+      },
+      {
+        "titulo": "Encargos e taxa de esforço",
+        "texto": "Analisar despesas regulares, prestações existentes e o peso total dos encargos no rendimento."
+      },
+      {
+        "titulo": "Capitais próprios e finalidade",
+        "texto": "Perceber o valor disponível para entrada, impostos e outros custos associados à operação."
+      },
+      {
+        "titulo": "Histórico financeiro e perfil do pedido",
+        "texto": "Consultar responsabilidades de crédito e avaliar o montante, prazo e finalidade pretendidos."
+      }
+    ],
+    "bancosTitulo": "Comparamos soluções de diferentes instituições",
+    "bancosAnterior": "Ver bancos anteriores",
+    "bancosSeguinte": "Ver bancos seguintes",
+    "simuladoresEtiqueta": "Simuladores",
+    "simuladoresTitulo": "Faça uma primeira simulação.",
+    "simuladoresTexto": "Escolha o simulador mais adequado ao que pretende calcular. Pode estimar o valor do imóvel que poderá comprar, a prestação mensal e os principais impostos associados à aquisição e propriedade de uma casa.",
+    "simuladores": [
+      {
+        "titulo": "Que casa posso comprar?",
+        "texto": "Estime o valor do imóvel que poderá comprar de acordo com os seus rendimentos, encargos e capitais próprios.",
+        "cabecalho": {
+          "titulo": "Quanto poderá investir na compra de uma casa?",
+          "texto": "Preencha os dados abaixo para obter uma primeira estimativa do valor do imóvel que poderá comprar."
+        }
+      },
+      {
+        "titulo": "Prestação do crédito habitação",
+        "texto": "Calcule uma estimativa da prestação mensal com base no montante, prazo e taxa de juro."
+      },
+      {
+        "titulo": "IMT e Imposto do Selo",
+        "texto": "Estime os impostos associados à compra do imóvel, de acordo com o valor e a finalidade da aquisição."
+      },
+      {
+        "titulo": "IMI anual",
+        "texto": "Calcule uma estimativa do Imposto Municipal sobre Imóveis que poderá pagar anualmente."
+      }
+    ],
+    "funcionaTitulo": "Do primeiro contacto à escritura.",
+    "funcionaIntro": "Acompanhamos o processo de forma organizada, explicando o que acontece em cada etapa e indicando o que será necessário para avançar.",
+    "passos": [
+      {
+        "titulo": "Conte-nos o que pretende",
+        "texto": "Partilhe connosco o seu objetivo, o valor do imóvel, o prazo em que pretende avançar e algumas informações sobre a sua situação financeira. Este primeiro contacto permite-nos compreender o pedido e preparar a análise."
+      },
+      {
+        "titulo": "Analisamos o seu perfil",
+        "texto": "Avaliamos os seus rendimentos, despesas, outros créditos, capitais próprios e capacidade financeira. Identificamos também a documentação necessária para apresentar o processo."
+      },
+      {
+        "titulo": "Comparamos propostas",
+        "texto": "Solicitamos e analisamos propostas de diferentes instituições. Comparamos as condições, os custos, os seguros e os produtos associados, explicando as principais diferenças."
+      },
+      {
+        "titulo": "Acompanhamos até à escritura",
+        "texto": "Ajudamos com a documentação, avaliação do imóvel, aprovação, preparação do contrato e restantes etapas. Mantemo-lo informado até à conclusão do processo e realização da escritura."
+      }
+    ],
+    "propostaTitulo": "O que deve comparar numa proposta de crédito?",
+    "propostaIntro": "Uma prestação mais baixa não significa necessariamente que o crédito seja mais barato. Para comparar propostas de forma correta, é importante analisar todas as condições e o custo total do financiamento.",
+    "propostaGrupos": [
+      {
+        "titulo": "Custos do crédito",
+        "itens": [
+          {
+            "titulo": "TAN",
+            "texto": "A Taxa Anual Nominal é utilizada para calcular os juros do empréstimo. Não inclui seguros, comissões, impostos ou outros encargos."
+          },
+          {
+            "titulo": "TAEG",
+            "texto": "A Taxa Anual de Encargos Efetiva Global inclui juros, comissões, impostos, seguros obrigatórios e outros encargos associados. É um dos principais indicadores para comparar propostas com o mesmo montante e prazo."
+          },
+          {
+            "titulo": "MTIC",
+            "texto": "O Montante Total Imputado ao Consumidor representa o valor global estimado que será pago durante todo o contrato, incluindo capital, juros e restantes encargos."
+          }
+        ]
+      },
+      {
+        "titulo": "Condições do contrato",
+        "itens": [
+          {
+            "titulo": "Spread",
+            "texto": "O spread é a margem definida pela instituição financeira e, nos contratos com taxa variável, é somado ao indexante. Um spread mais baixo pode depender da contratação de seguros ou de outros produtos."
+          },
+          {
+            "titulo": "Taxa fixa, variável ou mista",
+            "texto": "Na taxa fixa, a taxa de juro mantém-se durante o período acordado. Na variável, a prestação acompanha a evolução do indexante. A taxa mista combina um período de taxa fixa com um período de taxa variável."
+          },
+          {
+            "titulo": "Seguros e produtos associados",
+            "texto": "Algumas propostas apresentam melhores condições quando são contratados seguros, cartões, contas ou outros produtos. Deve ser analisado o custo total desses produtos e o efeito do seu cancelamento nas condições do crédito."
+          }
+        ]
+      }
+    ],
+    "documentosTitulo": "Que documentação poderá ser necessária?",
+    "documentosIntro": "Os documentos pedidos variam consoante a sua situação e a finalidade do crédito. Depois de uma primeira análise, indicamos apenas o que é necessário para o seu processo.",
+    "documentosEtiqueta": "Documentos habitualmente pedidos",
+    "documentos": [
+      {
+        "titulo": "Dados pessoais e identificação",
+        "resumo": "Documento de identificação, NIF, morada e situação familiar.",
+        "intro": "Servem para identificar cada titular do pedido e confirmar os dados pessoais que constam do processo.",
+        "documentos": [
+          {
+            "titulo": "Documento de identificação",
+            "texto": "Cartão de Cidadão ou passaporte válido de cada titular do pedido."
+          },
+          {
+            "titulo": "Número de identificação fiscal",
+            "texto": "NIF português ou documento fiscal equivalente, quando aplicável."
+          },
+          {
+            "titulo": "Comprovativo de morada",
+            "texto": "Fatura recente de serviços, certidão de domicílio fiscal ou documento equivalente."
+          },
+          {
+            "titulo": "Situação familiar",
+            "texto": "Comprovativo de estado civil e respetivo regime, apenas quando necessário."
+          }
+        ],
+        "faixa": {
+          "titulo": "Depois da primeira análise",
+          "texto": "Confirmamos consigo os documentos necessários e evitamos pedidos que não se aplicam ao seu caso."
+        }
+      },
+      {
+        "titulo": "Rendimentos e situação profissional",
+        "resumo": "IRS, recibos de vencimento, vínculo profissional e outros rendimentos.",
+        "intro": "Permitem confirmar os rendimentos do agregado e a estabilidade da situação profissional, dois dos pontos mais importantes da análise.",
+        "documentos": [
+          {
+            "titulo": "Declaração de IRS e nota de liquidação",
+            "texto": "A última declaração entregue e a respetiva nota de liquidação, que confirmam os rendimentos anuais."
+          },
+          {
+            "titulo": "Recibos de vencimento",
+            "texto": "Normalmente os dos últimos meses, que mostram o rendimento mensal atual."
+          },
+          {
+            "titulo": "Declaração da entidade empregadora",
+            "texto": "Confirma o vínculo profissional, a antiguidade e o tipo de contrato."
+          },
+          {
+            "titulo": "Contrato de trabalho",
+            "texto": "Pedido apenas por algumas instituições, para confirmar as condições e a duração do vínculo."
+          },
+          {
+            "titulo": "Outros rendimentos regulares",
+            "texto": "Comprovativos de rendas, pensões ou outros valores recebidos com regularidade."
+          }
+        ],
+        "faixa": {
+          "titulo": "Pedidos com mais de um titular",
+          "texto": "Quando o crédito é pedido por mais de uma pessoa, são analisados os rendimentos de cada titular."
+        }
+      },
+      {
+        "titulo": "Responsabilidades e situação financeira",
+        "resumo": "Extratos bancários, créditos existentes, despesas regulares e Mapa de Responsabilidades de Crédito.",
+        "intro": "Mostram os compromissos financeiros já assumidos e permitem calcular a taxa de esforço com o novo crédito.",
+        "documentos": [
+          {
+            "titulo": "Extratos bancários",
+            "texto": "Dos meses mais recentes, para confirmar a entrada dos rendimentos e os movimentos habituais da conta."
+          },
+          {
+            "titulo": "Mapa de Responsabilidades de Crédito",
+            "texto": "Emitido pelo Banco de Portugal, apresenta os créditos e as garantias em nome de cada titular."
+          },
+          {
+            "titulo": "Créditos existentes",
+            "texto": "Contratos ou extratos dos créditos em curso, com o valor em dívida e a prestação mensal."
+          },
+          {
+            "titulo": "Despesas e encargos regulares",
+            "texto": "Informação sobre as despesas fixas e outros compromissos mensais do agregado."
+          }
+        ],
+        "faixa": {
+          "titulo": "Como obter o Mapa de Responsabilidades",
+          "texto": "Cada titular pode obtê-lo gratuitamente no site do Banco de Portugal."
+        }
+      },
+      {
+        "titulo": "Trabalhadores independentes e empresários",
+        "resumo": "Início de atividade, recibos verdes, declarações fiscais, contabilidade e Segurança Social.",
+        "intro": "Nos rendimentos de atividade própria, as instituições costumam analisar um período mais longo, para confirmar a regularidade dos valores recebidos.",
+        "documentos": [
+          {
+            "titulo": "Declaração de início de atividade",
+            "texto": "Confirma a data de início e o tipo de atividade exercida."
+          },
+          {
+            "titulo": "Recibos verdes",
+            "texto": "Faturas-recibo emitidas no Portal das Finanças, que mostram a regularidade dos rendimentos."
+          },
+          {
+            "titulo": "Declarações fiscais",
+            "texto": "Declarações de IRS e, no caso de empresas, a declaração de IRC e a IES (Informação Empresarial Simplificada)."
+          },
+          {
+            "titulo": "Informação contabilística",
+            "texto": "Balanço, demonstração de resultados ou balancete recente, quando existe contabilidade organizada."
+          },
+          {
+            "titulo": "Segurança Social",
+            "texto": "Comprovativos das contribuições e da situação contributiva regularizada."
+          }
+        ],
+        "faixa": {
+          "titulo": "Regime simplificado ou contabilidade organizada",
+          "texto": "Os documentos variam consoante o regime de tributação da atividade."
+        }
+      },
+      {
+        "titulo": "Documentação do imóvel",
+        "resumo": "Caderneta predial, certidão permanente, licença de utilização, certificado energético e plantas.",
+        "intro": "Identificam o imóvel e a sua situação legal. São necessários para a avaliação bancária, a aprovação do crédito e a escritura.",
+        "documentos": [
+          {
+            "titulo": "Caderneta predial",
+            "texto": "Emitida pelas Finanças, identifica o imóvel, o artigo matricial e o valor patrimonial tributário."
+          },
+          {
+            "titulo": "Certidão permanente do registo predial",
+            "texto": "Indica quem é o proprietário e se existem hipotecas, penhoras ou outros encargos sobre o imóvel."
+          },
+          {
+            "titulo": "Licença de utilização",
+            "texto": "Confirma que o imóvel pode ser usado para habitação. Alguns imóveis mais antigos estão dispensados."
+          },
+          {
+            "titulo": "Certificado energético",
+            "texto": "Indica a classe energética do imóvel e é obrigatório na venda."
+          },
+          {
+            "titulo": "Plantas e outros documentos",
+            "texto": "Plantas do imóvel e outros elementos que a instituição peça para a avaliação."
+          }
+        ],
+        "faixa": {
+          "titulo": "Quem entrega estes documentos",
+          "texto": "Na compra, a maioria é fornecida pelo vendedor ou pelo promotor do imóvel."
+        }
+      }
+    ],
+    "formTitulo": "Vamos analisar o seu caso?",
+    "formTexto": "Partilhe algumas informações sobre o financiamento que procura. Entraremos em contacto para compreender melhor a sua situação e indicar os próximos passos.",
+    "form": {
+      "objetivoLegenda": "Objetivo do pedido",
+      "objetivos": [
+        {
+          "titulo": "Comprar um imóvel",
+          "texto": "Encontrar financiamento para uma nova casa."
+        },
+        {
+          "titulo": "Rever o crédito atual",
+          "texto": "Procurar condições mais adequadas ao seu caso."
+        },
+        {
+          "titulo": "Construir a minha casa",
+          "texto": "Financiar a construção de um imóvel."
+        }
+      ],
+      "pedidoTitulo": "Informação sobre o pedido",
+      "contactoTitulo": "Dados de contacto",
+      "escolherOpcao": "Selecione uma opção",
+      "escolher": "Selecione",
+      "fase": "Em que fase se encontra?",
+      "fases": [
+        "Quero perceber até que valor posso comprar",
+        "Estou à procura de imóvel",
+        "Quero apoio na procura de imóvel",
+        "Já escolhi o imóvel e quero avançar"
+      ],
+      "valor": "Valor que pretende financiar",
+      "valorExemplo": "Ex.: 200 000 €",
+      "titulares": "Número de titulares",
+      "titularesOpcoes": [
+        "1 titular",
+        "2 titulares",
+        "Mais de 2 titulares"
+      ],
+      "vender": "Pretende vender algum imóvel que possui atualmente?",
+      "simNao": [
+        "Sim",
+        "Não"
+      ],
+      "banco": "Qual é o banco do seu crédito atual?",
+      "bancoExemplo": "Pesquise ou escolha o banco",
+      "bancos": [
+        "ABANCA",
+        "ActivoBank",
+        "Banco BPI",
+        "Banco CTT",
+        "Banco Montepio",
+        "Bankinter",
+        "Caixa Geral de Depósitos",
+        "Crédito Agrícola",
+        "Millennium BCP",
+        "Novo Banco",
+        "Santander",
+        "UCI"
+      ],
+      "outroBanco": "Outro banco",
+      "spread": "Spread atual",
+      "spreadExemplo": "Ex.: 1,00 %",
+      "capital": "Capital atualmente em dívida",
+      "capitalExemplo": "Ex.: 150 000 €",
+      "situacao": "Situação profissional dos titulares",
+      "situacoes": [
+        "Ambos têm vínculo sem termo",
+        "Apenas um tem vínculo sem termo",
+        "Nenhum tem vínculo sem termo"
+      ],
+      "terreno": "Já possui o terreno?",
+      "terrenoOpcoes": [
+        "Sim",
+        "Não",
+        "Estou a analisar opções"
+      ],
+      "nome": "Nome",
+      "nomeExemplo": "O seu nome",
+      "apelido": "Apelido",
+      "apelidoExemplo": "O seu apelido",
+      "email": "Email",
+      "emailExemplo": "o.seu@email.pt",
+      "telefone": "Telefone",
+      "telefoneExemplo": "910 000 000",
+      "telefoneInvalido": "Indique um telefone válido.",
+      "horario": "Horário preferencial para contacto",
+      "horarios": [
+        "Qualquer horário",
+        "Durante a manhã",
+        "Durante a hora de almoço",
+        "Durante a tarde"
+      ],
+      "aceitoAntes": "Li e aceito a",
+      "aceitoLigacao": "Política de Privacidade",
+      "aceitoDepois": "e autorizo a Globalead Portugal a contactar-me relativamente a este pedido.",
+      "botao": "Pedir análise do meu caso",
+      "aEnviar": "A enviar…",
+      "sucessoTitulo": "Obrigado! Recebemos o seu pedido.",
+      "sucesso": "Vamos entrar em contacto consigo pelo telefone ou email que indicou.",
+      "erroEnvio": "Não foi possível enviar o pedido. Tente novamente ou fale connosco por telefone ou WhatsApp."
+    },
+    "faq": {
+      "titulo": "Tudo o que precisa de saber sobre crédito habitação",
+      "intro": [
+        "Reunimos as principais dúvidas sobre crédito habitação."
+      ],
+      "categorias": [
+        {
+          "titulo": "Antes de pedir crédito",
+          "perguntas": [
+            {
+              "pergunta": "Quanto posso pedir de crédito habitação?",
+              "resposta": [
+                "O montante que poderá pedir depende dos seus rendimentos líquidos, despesas regulares, outros créditos, situação profissional, idade, prazo do contrato, finalidade do financiamento e valor do imóvel.",
+                "Na aquisição de habitação própria e permanente, o montante financiado não deve, em regra, ultrapassar 90% do menor valor entre o preço de compra e a avaliação realizada pela instituição financeira.",
+                "Quando o crédito tem outras finalidades, o limite geral pode ser inferior.",
+                "Além do valor do imóvel, a instituição avalia a capacidade do cliente para suportar a prestação atual e um eventual aumento futuro das taxas de juro.",
+                "O resultado de uma simulação é apenas indicativo. A decisão final pertence sempre à instituição financeira."
+              ]
+            },
+            {
+              "pergunta": "Quanto preciso de ter disponível para a entrada?",
+              "resposta": [
+                "Num crédito para aquisição de habitação própria e permanente, o financiamento pode, em regra, atingir até 90% do menor valor entre o preço de compra e a avaliação bancária.",
+                "Isto significa que o cliente poderá necessitar de, pelo menos, 10% do valor considerado pela instituição financeira.",
+                "No entanto, também deve ter disponibilidade para suportar impostos, escritura, registos, avaliação, comissões, seguros e outros encargos associados à compra.",
+                "Se a avaliação bancária for inferior ao preço acordado, o cliente terá de suportar a diferença com capitais próprios.",
+                "Existem regimes específicos, como a garantia pública para jovens, que podem permitir um financiamento superior, desde que sejam cumpridos todos os requisitos e a instituição aprove o crédito."
+              ]
+            },
+            {
+              "pergunta": "O que é a taxa de esforço?",
+              "resposta": [
+                "A taxa de esforço representa a percentagem do rendimento líquido mensal utilizada para pagar prestações de crédito.",
+                "O cálculo deve incluir a prestação do novo crédito e todos os compromissos financeiros existentes, como crédito automóvel, crédito pessoal, cartões de crédito e outros empréstimos.",
+                "Nos novos contratos, o valor total das prestações não deve, em regra, ultrapassar 45% do rendimento líquido do agregado familiar. Existem exceções limitadas e outros testes de esforço aplicados pelas instituições.",
+                "Uma taxa de esforço mais baixa proporciona normalmente uma maior margem para suportar despesas imprevistas ou alterações nas taxas de juro."
+              ]
+            },
+            {
+              "pergunta": "Qual pode ser o prazo máximo do crédito?",
+              "resposta": [
+                "O prazo depende da idade dos titulares, da finalidade do crédito, das condições da instituição e da capacidade financeira do cliente.",
+                "Como referência geral para novos contratos:",
+                {
+                  "lista": [
+                    "Até aos 30 anos, o prazo máximo pode chegar aos 40 anos.",
+                    "Entre os 31 e os 35 anos, o prazo máximo pode chegar aos 37 anos.",
+                    "Acima dos 35 anos, o prazo máximo pode chegar aos 35 anos."
+                  ]
+                },
+                "A instituição pode aprovar um prazo inferior depois de analisar a idade dos titulares, os rendimentos, os encargos e a idade prevista no final do contrato.",
+                "Um prazo mais longo pode reduzir a prestação mensal, mas aumenta normalmente os juros e o custo total do crédito."
+              ]
+            },
+            {
+              "pergunta": "O que é analisado para aprovar um crédito?",
+              "resposta": [
+                "A instituição financeira avalia a capacidade presente e futura do cliente para cumprir o contrato.",
+                "Entre os elementos que podem ser considerados encontram-se:",
+                {
+                  "lista": [
+                    "Rendimentos líquidos",
+                    "Situação e estabilidade profissional",
+                    "Tipo de contrato de trabalho",
+                    "Despesas regulares do agregado familiar",
+                    "Outros créditos e responsabilidades financeiras",
+                    "Histórico de cumprimento de contratos",
+                    "Idade dos titulares",
+                    "Prazo pretendido",
+                    "Capitais próprios disponíveis",
+                    "Valor e finalidade do imóvel",
+                    "Informação existente na Central de Responsabilidades de Crédito do Banco de Portugal"
+                  ]
+                },
+                "A aprovação nunca está garantida. Mesmo quando o cliente cumpre os limites gerais, a instituição pode decidir não conceder o financiamento."
+              ]
+            },
+            {
+              "pergunta": "Como posso preparar melhor um pedido de crédito?",
+              "resposta": [
+                "Antes de apresentar o pedido, é importante organizar a documentação, conhecer os créditos existentes e perceber qual a prestação mensal que o orçamento familiar consegue suportar.",
+                "Também é aconselhável evitar novos compromissos financeiros durante a análise, regularizar eventuais situações em atraso e garantir que os dados fiscais e bancários estão atualizados.",
+                "Uma análise inicial permite identificar antecipadamente possíveis limitações e escolher um valor de compra mais ajustado à situação financeira."
+              ]
+            }
+          ]
+        },
+        {
+          "titulo": "Análise, propostas e contratação",
+          "perguntas": [
+            {
+              "pergunta": "Por que motivo devo recorrer a um intermediário de crédito?",
+              "resposta": [
+                "Um intermediário de crédito ajuda a analisar a situação do cliente, apresentar o processo a diferentes instituições e explicar as condições recebidas.",
+                "Pode também apoiar na preparação da documentação, acompanhar pedidos adicionais, esclarecer dúvidas e ajudar a comparar propostas.",
+                "Desta forma, o cliente não precisa de tratar individualmente de todas as etapas junto de diferentes instituições.",
+                "A concessão do crédito e as respetivas condições continuam sempre dependentes da análise e aprovação das instituições financeiras."
+              ]
+            },
+            {
+              "pergunta": "O serviço de intermediação de crédito tem algum custo?",
+              "resposta": [
+                "O serviço de intermediação de crédito disponibilizado através da Globalead Portugal não tem custos para o cliente.",
+                "A remuneração é assegurada pelas instituições financeiras com as quais o intermediário mantém contrato de vinculação, nos termos legalmente aplicáveis.",
+                "O cliente deve receber, antes da prestação do serviço, informação sobre a identificação do intermediário, os serviços prestados, as instituições representadas e a forma de remuneração."
+              ]
+            },
+            {
+              "pergunta": "Que documentos podem ser necessários?",
+              "resposta": [
+                "A documentação depende da situação profissional, dos rendimentos, da finalidade do crédito e da instituição financeira.",
+                "Habitualmente, podem ser solicitados:",
+                {
+                  "lista": [
+                    "Documento de identificação",
+                    "Número de identificação fiscal",
+                    "Comprovativo de morada",
+                    "Declaração de IRS e nota de liquidação",
+                    "Recibos de vencimento",
+                    "Declaração da entidade empregadora",
+                    "Contrato de trabalho, quando solicitado",
+                    "Extratos bancários",
+                    "Mapa de Responsabilidades de Crédito do Banco de Portugal",
+                    "Comprovativos de outros rendimentos",
+                    "Informação sobre despesas e créditos existentes"
+                  ]
+                },
+                "No caso de trabalhadores independentes ou empresários, também podem ser solicitados recibos verdes, declarações fiscais, comprovativos da Segurança Social e elementos contabilísticos da atividade ou empresa.",
+                "Para analisar o imóvel, podem ainda ser necessários documentos como a caderneta predial, certidão permanente, licença de utilização, certificado energético e plantas.",
+                "A lista é indicativa e cada instituição pode solicitar documentação adicional."
+              ]
+            },
+            {
+              "pergunta": "O que acontece depois de entregar os documentos?",
+              "resposta": [
+                "Depois de receber a documentação, o intermediário verifica se o processo está suficientemente completo para ser apresentado às instituições.",
+                "As instituições analisam os rendimentos, despesas, responsabilidades financeiras e restantes elementos necessários para avaliar a solvabilidade.",
+                "Durante esta fase, podem ser solicitados esclarecimentos ou documentos adicionais.",
+                "Quando existirem propostas, estas são apresentadas ao cliente para comparação. A existência de uma simulação ou proposta inicial não representa uma aprovação definitiva."
+              ]
+            },
+            {
+              "pergunta": "A avaliação bancária do imóvel é obrigatória?",
+              "resposta": [
+                "Nos créditos garantidos por hipoteca, a instituição financeira necessita de avaliar o imóvel que servirá de garantia.",
+                "A avaliação deve ser realizada por um perito independente e registado na Comissão do Mercado de Valores Mobiliários.",
+                "Se o custo for suportado pelo cliente, este tem direito a receber o relatório de avaliação.",
+                "Em determinadas condições, pode ser apresentado um relatório realizado anteriormente para outra instituição. A nova instituição pode aceitá-lo ou recusá-lo quando não cumpra os requisitos legais ou já não represente adequadamente o valor de mercado.",
+                "O custo da avaliação varia de acordo com o preçário de cada instituição e deve ser confirmado antes de avançar."
+              ]
+            },
+            {
+              "pergunta": "O que acontece se a avaliação for inferior ao preço de compra?",
+              "resposta": [
+                "Para calcular a percentagem de financiamento, a instituição considera normalmente o menor valor entre o preço de compra e a avaliação.",
+                "Se o imóvel for comprado por 250.000€ mas for avaliado em 230.000€, a percentagem de financiamento será calculada, em regra, sobre os 230.000€.",
+                "Neste caso, o cliente poderá ter de utilizar mais capitais próprios para suportar a diferença entre o financiamento aprovado e o preço acordado.",
+                "Uma avaliação inferior também pode levar à revisão do montante do crédito ou das condições inicialmente apresentadas."
+              ]
+            },
+            {
+              "pergunta": "O que é a FINE?",
+              "resposta": [
+                "A FINE é a Ficha de Informação Normalizada Europeia.",
+                "Este documento apresenta as principais características e os custos do crédito, permitindo comparar propostas de diferentes instituições de forma mais clara.",
+                "A FINE inclui, entre outros elementos:",
+                {
+                  "lista": [
+                    "Montante do empréstimo",
+                    "Prazo do contrato",
+                    "Tipo de taxa de juro",
+                    "TAN",
+                    "TAEG",
+                    "MTIC",
+                    "Spread e indexante",
+                    "Valor e periodicidade das prestações",
+                    "Comissões e despesas",
+                    "Seguros exigidos",
+                    "Produtos associados",
+                    "Condições de reembolso antecipado",
+                    "Consequências do incumprimento"
+                  ]
+                },
+                "A FINE deve ser disponibilizada durante a simulação. Quando o crédito é aprovado, o cliente recebe uma nova FINE com as condições aprovadas."
+              ]
+            },
+            {
+              "pergunta": "Como devem ser comparadas as propostas?",
+              "resposta": [
+                "As propostas não devem ser comparadas apenas através do spread ou da prestação inicial.",
+                "É importante analisar:",
+                {
+                  "lista": [
+                    "TAN",
+                    "TAEG",
+                    "MTIC",
+                    "Prazo",
+                    "Tipo de taxa",
+                    "Valor da prestação",
+                    "Comissões",
+                    "Seguros",
+                    "Produtos associados",
+                    "Condições de bonificação do spread",
+                    "Custos da conta bancária",
+                    "Condições de amortização antecipada"
+                  ]
+                },
+                "A TAEG ajuda a comparar o custo anual global de propostas equivalentes. O MTIC mostra o valor total estimado que será pago durante todo o contrato.",
+                "Uma prestação mais baixa pode resultar de um prazo mais longo e representar um custo total superior."
+              ]
+            },
+            {
+              "pergunta": "Quanto tempo pode demorar a aprovação?",
+              "resposta": [
+                "Não existe um prazo igual para todos os processos.",
+                "A duração depende da documentação entregue, da situação financeira, da rapidez das instituições, da avaliação do imóvel e da existência de pedidos adicionais.",
+                "Um processo completo e organizado tende a avançar mais rapidamente.",
+                "No entanto, não deve ser indicada uma data definitiva para a aprovação ou escritura antes de a instituição concluir a análise."
+              ]
+            },
+            {
+              "pergunta": "Existe um período de reflexão antes da escritura?",
+              "resposta": [
+                "Sim.",
+                "Depois da aprovação, a instituição deve entregar uma nova FINE com as condições aprovadas e a minuta do contrato.",
+                "A instituição fica vinculada à proposta apresentada durante um prazo mínimo de 30 dias.",
+                "O cliente e, quando aplicável, o fiador dispõem de um período mínimo de reflexão de sete dias. Durante esse período, o contrato de crédito não pode ser celebrado.",
+                "Este prazo permite analisar as condições, esclarecer dúvidas e confirmar se o contrato corresponde ao que foi acordado."
+              ]
+            }
+          ]
+        },
+        {
+          "titulo": "Taxas, custos e condições",
+          "perguntas": [
+            {
+              "pergunta": "O que é o spread?",
+              "resposta": [
+                "O spread é uma componente da taxa de juro definida pela instituição financeira para cada contrato.",
+                "Nos créditos com taxa variável, a taxa de juro resulta normalmente da soma do indexante, habitualmente a Euribor, com o spread.",
+                "O valor do spread pode depender do risco do cliente, da percentagem de financiamento, do valor do imóvel, do prazo e da política comercial da instituição.",
+                "Algumas instituições oferecem uma redução do spread quando o cliente contrata determinados produtos ou serviços facultativos."
+              ]
+            },
+            {
+              "pergunta": "Qual é a diferença entre TAN, TAEG e MTIC?",
+              "resposta": [
+                "A TAN, Taxa Anual Nominal, corresponde à taxa utilizada para calcular os juros do empréstimo. Não inclui todos os restantes encargos.",
+                "A TAEG, Taxa Anual de Encargos Efetiva Global, representa o custo anual global do crédito e inclui juros, comissões, impostos, seguros exigidos e outros encargos relevantes.",
+                "O MTIC, Montante Total Imputado ao Consumidor, corresponde ao valor total estimado que o cliente pagará durante todo o contrato, incluindo o capital e os custos associados.",
+                "Para comparar propostas com o mesmo montante e prazo, a TAEG e o MTIC são normalmente mais completos do que a análise isolada da TAN ou do spread."
+              ]
+            },
+            {
+              "pergunta": "O que é a Euribor?",
+              "resposta": [
+                "A Euribor é uma taxa de referência do mercado monetário do euro, administrada pelo European Money Markets Institute.",
+                "É calculada através de uma metodologia híbrida que utiliza, sempre que possível, transações reais e outras informações do mercado.",
+                "Nos créditos com taxa variável, a Euribor é normalmente utilizada como indexante e é somada ao spread.",
+                "Os prazos mais utilizados no crédito habitação são Euribor a três, seis ou doze meses.",
+                "A periodicidade contratada determina a frequência com que o indexante e a prestação podem ser revistos."
+              ]
+            },
+            {
+              "pergunta": "Qual é a diferença entre taxa fixa, variável e mista?",
+              "resposta": [
+                "Na taxa fixa, a taxa de juro mantém-se durante o período definido no contrato. Isto oferece maior previsibilidade, embora a taxa inicial possa ser superior.",
+                "Na taxa variável, a taxa resulta normalmente da soma da Euribor com o spread. A prestação pode subir ou descer de acordo com a evolução do indexante.",
+                "Na taxa mista, existe inicialmente um período de taxa fixa, seguido de um período de taxa variável.",
+                "A escolha deve considerar o orçamento familiar, o prazo, a capacidade para suportar variações e o custo global de cada opção."
+              ]
+            },
+            {
+              "pergunta": "Sou obrigado a contratar os seguros no banco?",
+              "resposta": [
+                "A instituição pode exigir seguros adequados relacionados com o crédito, como seguro de vida ou multirriscos.",
+                "No entanto, deve aceitar um seguro contratado junto de outro prestador quando este ofereça um nível de garantia equivalente.",
+                "A instituição pode propor outros produtos facultativos, como cartões, contas ou seguros adicionais, em troca de condições mais favoráveis.",
+                "Antes de aceitar, deve comparar o custo do crédito com e sem esses produtos e perceber o efeito que um eventual cancelamento terá sobre o spread e a prestação."
+              ]
+            },
+            {
+              "pergunta": "O banco pode alterar o spread durante o contrato?",
+              "resposta": [
+                "O banco não pode alterar arbitrariamente o spread definido no contrato.",
+                "O spread pode ser alterado por acordo entre o cliente e a instituição durante uma renegociação.",
+                "Quando existe uma bonificação associada à manutenção de determinados produtos ou serviços, a instituição pode aplicar o spread sem bonificação se o cliente deixar de cumprir as condições previstas no contrato.",
+                "No crédito à habitação, esse aumento deve respeitar as condições e os prazos legalmente aplicáveis."
+              ]
+            }
+          ]
+        },
+        {
+          "titulo": "Apoios para jovens",
+          "perguntas": [
+            {
+              "pergunta": "Em que consiste a garantia pública para jovens?",
+              "resposta": [
+                "A garantia pública destina-se a facilitar o acesso à primeira habitação própria e permanente por jovens elegíveis.",
+                "O regime pode permitir que a instituição financie entre 85% e 100% do menor valor entre o preço de compra e a avaliação.",
+                "O Estado presta uma garantia sobre a parte do financiamento que excede 85%, até ao limite máximo de 15% do valor da transação.",
+                "A garantia do Estado não significa que o Estado pague a casa ou as prestações do cliente.",
+                "O cliente continua responsável pelo pagamento de todo o empréstimo, dos juros, das comissões e dos restantes encargos.",
+                "A instituição continua obrigada a analisar o risco e não é obrigada a conceder o crédito."
+              ]
+            },
+            {
+              "pergunta": "Quem pode beneficiar da garantia pública?",
+              "resposta": [
+                "Entre os principais requisitos encontram-se:",
+                {
+                  "lista": [
+                    "Ter entre 18 e 35 anos, inclusive",
+                    "Ter domicílio fiscal em Portugal",
+                    "Não ser proprietário de um prédio urbano ou fração habitacional",
+                    "Não ter beneficiado anteriormente da garantia pública",
+                    "Ter rendimentos que não ultrapassem o 8.º escalão do IRS",
+                    "Ter a situação fiscal e contributiva regularizada",
+                    "Comprar a primeira habitação própria e permanente"
+                  ]
+                },
+                "O valor da transação não pode ultrapassar 450.000€.",
+                "Todos os compradores têm de ser também mutuários do crédito e cumprir os requisitos de elegibilidade.",
+                "O pedido deve ser apresentado junto de uma instituição aderente ao regime."
+              ]
+            },
+            {
+              "pergunta": "A garantia pública assegura a aprovação ou melhores juros?",
+              "resposta": [
+                "Não.",
+                "A garantia pública pode permitir um financiamento superior, mas não garante a aprovação do crédito.",
+                "A instituição continua a avaliar os rendimentos, despesas, taxa de esforço, estabilidade profissional e capacidade futura de pagamento.",
+                "A garantia também não representa uma bonificação automática da taxa de juro.",
+                "Um empréstimo de valor superior pode resultar numa prestação e num montante total de juros mais elevados."
+              ]
+            },
+            {
+              "pergunta": "Até quando pode ser utilizada a garantia pública?",
+              "resposta": [
+                "A Portaria n.º 564/2026 prorrogou o prazo para a formalização dos contratos abrangidos até 31 de dezembro de 2027.",
+                "A prorrogação entra em vigor em 1 de janeiro de 2027.",
+                "A garantia vigora durante os primeiros dez anos do contrato e não pode ultrapassar 15% do valor da transação.",
+                "A medida apenas está disponível junto de instituições que tenham aderido ao respetivo protocolo."
+              ]
+            },
+            {
+              "pergunta": "Posso beneficiar da isenção de IMT e Imposto do Selo?",
+              "resposta": [
+                "Os jovens com idade igual ou inferior a 35 anos podem beneficiar de isenção na primeira aquisição de um imóvel destinado exclusivamente à sua habitação própria e permanente.",
+                "Entre os principais requisitos encontram-se:",
+                {
+                  "lista": [
+                    "Não ser considerado dependente para efeitos de IRS",
+                    "Não ser proprietário de imóvel urbano habitacional no momento da compra",
+                    "Não ter sido proprietário de imóvel urbano habitacional nos três anos anteriores",
+                    "Respeitar os limites de valor definidos anualmente"
+                  ]
+                },
+                "Quando o preço ultrapassa o limite da isenção total, pode existir uma isenção parcial sobre parte do valor.",
+                "Os requisitos devem ser confirmados no Portal das Finanças antes da escritura, uma vez que os limites são atualizados."
+              ]
+            }
+          ]
+        },
+        {
+          "titulo": "Durante o contrato",
+          "perguntas": [
+            {
+              "pergunta": "Pode ser cobrada uma comissão de processamento da prestação?",
+              "resposta": [
+                "Não.",
+                "Desde 28 de junho de 2023, as instituições não podem cobrar comissões de processamento das prestações dos contratos de crédito à habitação e hipotecário.",
+                "A proibição abrange tanto contratos novos como contratos celebrados antes de 2021.",
+                "Devem ser distinguidas estas comissões de outros custos que possam estar previstos no contrato, como encargos relacionados com contas, seguros ou serviços facultativos."
+              ]
+            },
+            {
+              "pergunta": "Posso amortizar antecipadamente o crédito?",
+              "resposta": [
+                "Sim.",
+                "O cliente pode reembolsar antecipadamente uma parte ou a totalidade do crédito, devendo comunicar essa intenção à instituição com a antecedência legalmente prevista, normalmente 30 dias.",
+                "A comissão aplicável depende do tipo de taxa e da legislação em vigor na data da amortização.",
+                "Até 31 de dezembro de 2026, os limites gerais são:",
+                {
+                  "lista": [
+                    "Até 0,5% do capital amortizado durante um período de taxa variável.",
+                    "Até 2% do capital amortizado durante um período de taxa fixa."
+                  ]
+                },
+                "A partir de 2027 está prevista uma alteração legislativa relativa à cobrança da comissão durante os períodos de taxa variável."
+              ]
+            },
+            {
+              "pergunta": "Posso renegociar ou transferir o meu crédito?",
+              "resposta": [
+                "Sim.",
+                "O cliente pode solicitar à instituição atual uma alteração do spread, prazo, tipo de taxa ou outras condições. A renegociação depende do acordo da instituição, mas não pode ser cobrada uma comissão pela análise da renegociação.",
+                "Também pode avaliar a transferência do crédito para outra instituição.",
+                "Antes de avançar, deve comparar a nova prestação, o prazo, a TAEG, o MTIC, os seguros, as comissões e os custos associados à transferência.",
+                "Uma prestação inferior não representa necessariamente uma poupança global."
+              ]
+            },
+            {
+              "pergunta": "Que encargos podem ser cobrados se falhar uma prestação?",
+              "resposta": [
+                "Quando uma prestação não é paga na data prevista, o cliente entra em mora.",
+                "A instituição pode cobrar juros moratórios, através de uma sobretaxa anual máxima de 3% adicionada à taxa de juro do contrato.",
+                "Pode ainda ser cobrada uma comissão única de recuperação de valores em dívida por cada prestação vencida e não paga.",
+                "Essa comissão não pode, em regra, ultrapassar 4% do valor da prestação, com um mínimo de 12€ e um máximo de 150€.",
+                "Também podem ser repercutidas despesas suportadas perante terceiros, desde que sejam devidamente comprovadas."
+              ]
+            },
+            {
+              "pergunta": "O que acontece se entrar em incumprimento?",
+              "resposta": [
+                "A instituição deve contactar o cliente e avaliar a situação.",
+                "O PERSI, Procedimento Extrajudicial de Regularização de Situações de Incumprimento, procura facilitar um acordo entre o cliente e a instituição e evitar o recurso imediato aos tribunais.",
+                "A instituição deve iniciar o PERSI entre o 31.º e o 60.º dia após o não pagamento, quando se encontrem reunidas as condições legais.",
+                "Durante o PERSI, podem ser apresentadas soluções como alteração de prazo, período de carência, diferimento de capital ou consolidação, dependendo da situação e da aceitação da instituição.",
+                "O contrato não pode ser resolvido apenas por uma prestação em atraso. A resolução exige, entre outras condições legais, a falta de pagamento de três prestações sucessivas e a concessão de um prazo adicional mínimo de 30 dias para regularização.",
+                "O cliente deve contactar a instituição assim que antecipe dificuldades no pagamento, sem esperar pela acumulação de prestações vencidas."
+              ]
+            }
+          ]
+        }
+      ],
+      "notaLegal": [
+        "A informação disponibilizada tem caráter geral e informativo.",
+        "Não constitui aconselhamento financeiro, proposta contratual, aprovação de crédito ou garantia de obtenção de financiamento.",
+        "A concessão de crédito está sujeita à análise e aprovação das instituições financeiras.",
+        "A informação relativa a benefícios fiscais, garantias públicas, taxas, comissões e limites legais pode ser alterada. Deve ser confirmada junto das entidades oficiais e na documentação pré-contratual aplicável."
+      ],
+      "revisao": "Informação revista em dezembro de 2026."
+    },
+    "sim": {
+      "pedirAnalise": "Pedir análise gratuita",
+      "rendimento": "Rendimento líquido mensal do agregado",
+      "outrosCreditos": "Prestações de outros créditos, por mês",
+      "poupanca": "Poupança disponível para a entrada",
+      "prazo": "Prazo (anos)",
+      "taxa": "Taxa de juro (TAN)",
+      "casaAte": "Pode procurar casas até",
+      "credito": "Crédito",
+      "prestacaoMensal": "Prestação mensal",
+      "entrada": "Entrada",
+      "limiteEntrada": "O valor está limitado pela entrada: em regra, os bancos financiam até 90% do valor da casa.",
+      "casaNota": "Considerámos uma prestação até 35% do rendimento e um financiamento até 90% do valor da casa. A este valor somam-se os impostos (IMT e Imposto do Selo) e as despesas de escritura e registo.",
+      "valorCasa": "Valor da casa",
+      "montanteCredito": "Montante do crédito",
+      "totalJuros": "Total de juros",
+      "totalPagar": "Total a pagar (capital e juros)",
+      "aviso90": "Em regra, os bancos financiam até 90% do valor da casa.",
+      "prestacaoNota": "Prestação constante durante todo o prazo. Não inclui seguros, comissões nem impostos.",
+      "valorCompra": "Valor da compra",
+      "destino": "Destino da casa",
+      "destinoHpp": "Habitação própria e permanente",
+      "destinoSecundaria": "Habitação secundária ou para arrendar",
+      "jovem": "Tenho até 35 anos e é a minha primeira habitação própria e permanente",
+      "valorCredito": "Valor do crédito (se pedir crédito)",
+      "totalImpostos": "Total de impostos",
+      "imt": "IMT",
+      "seloCompra": "Imposto do Selo na compra (0,8%)",
+      "seloCredito": "Imposto do Selo no crédito (0,6%)",
+      "impostosNota": "Tabelas de 2026 para o Continente. Jovens até 35 anos: isenção total até 330 539 €; até 660 982 €, os impostos incidem só sobre a parte acima de 330 539 €. Se só um dos compradores tiver até 35 anos, a isenção aplica-se apenas à parte desse comprador.",
+      "vpt": "Valor patrimonial tributário (VPT)",
+      "vptAjuda": "Está na caderneta predial do imóvel.",
+      "taxaImi": "Taxa de IMI do município",
+      "taxaImiAjuda": "Cada município fixa a taxa entre 0,3% e 0,45%.",
+      "dependentes": "Dependentes a cargo (IMI Familiar)",
+      "dependentesOpcoes": [
+        "Nenhum",
+        "1 dependente",
+        "2 dependentes",
+        "3 ou mais"
+      ],
+      "imiAnual": "IMI por ano",
+      "taxaAplicada": "Taxa aplicada",
+      "imiFamiliar": "Dedução do IMI Familiar",
+      "imiNota": "Para prédios urbanos. A dedução do IMI Familiar aplica-se à habitação própria e permanente, se o município a tiver aprovado. O valor final é o da nota de cobrança das Finanças."
+    }
+  },
   "comum": {
     "temDuvidas": "Tem dúvidas?",
     "entreContacto": "Entre em contacto!",
@@ -1538,8 +2420,8 @@
       "keywords": "seguros, seguro automóvel, seguro de vida, seguro de saúde, seguro habitação, Portugal"
     },
     "credito": {
-      "title": "Crédito Habitação e Simulador | Globalead Portugal",
-      "description": "Simule o seu crédito habitação e descubra a prestação mensal. A Globalead negoceia com os principais bancos as melhores condições — intermediação de crédito gratuita.",
+      "title": "Crédito Habitação | Análise e Comparação | Globalead Portugal",
+      "description": "Analisamos o seu perfil, comparamos soluções de crédito habitação e acompanhamos todo o processo até à escritura. Peça uma análise gratuita e sem compromisso.",
       "keywords": "crédito habitação, simulador crédito habitação, prestação mensal, taxa de juro, intermediário de crédito, Portugal"
     },
     "certificacao": {

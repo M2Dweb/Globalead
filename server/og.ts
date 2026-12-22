@@ -67,9 +67,9 @@ const PAGE_META: Record<string, Meta> = {
       'Veja o catálogo de imóveis disponíveis: apartamentos, moradias, terrenos e empreendimentos em todo o país.',
   },
   '/credito': {
-    title: 'Crédito Habitação e Simulador | Globalead Portugal',
+    title: 'Crédito Habitação | Análise e Comparação | Globalead Portugal',
     description:
-      'Simule o seu crédito habitação e descubra a prestação mensal. Negociamos com os principais bancos — intermediação gratuita.',
+      'Analisamos o seu perfil, comparamos soluções de crédito habitação e acompanhamos todo o processo até à escritura. Peça uma análise gratuita e sem compromisso.',
   },
   '/certificacao': {
     title: 'Certificação Energética | Globalead Portugal',
