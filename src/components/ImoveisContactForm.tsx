@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 import { sendEmail, FormData } from '../utils/emailService';
 
 // Formulário curto da página Imóveis: painel azul-escuro com o texto à esquerda
@@ -112,7 +114,8 @@ const ImoveisContactForm: React.FC = () => {
       <span aria-hidden="true" className="absolute inset-0 -z-10 min-[1001px]:hidden" style={{ backgroundImage: AZUL_TELEMOVEL }} />
       <span aria-hidden="true" className="absolute inset-0 -z-10 hidden min-[1001px]:block" style={{ backgroundImage: AZUL_COMPUTADOR }} />
       <div className="mx-auto w-full max-w-[760px] grid grid-cols-1 gap-[46px] items-center min-[1001px]:max-w-[1240px] min-[1001px]:grid-cols-[minmax(0,1fr)_minmax(580px,1.5fr)] min-[1001px]:gap-[64px]">
-        <div className="max-w-[680px] min-[1001px]:max-w-[520px]">
+        {/* 22/12: o texto e o formulário aparecem ao deslizar, um a seguir ao outro */}
+        <motion.div className="max-w-[680px] min-[1001px]:max-w-[520px]" {...aparecer()}>
           <p className="mb-[21px] text-[11px] font-bold uppercase tracking-[0.16em] text-[#83c9ed]">
             {t('imoveis.contacto.etiqueta')}
           </p>
@@ -125,9 +128,10 @@ const ImoveisContactForm: React.FC = () => {
           <p className="max-w-[680px] min-[1001px]:max-w-[470px] text-sm leading-[1.75] text-white/70">
             {t('imoveis.contacto.texto')}
           </p>
-        </div>
+        </motion.div>
 
-        <form
+        <motion.form
+          {...aparecer(0.12)}
           onSubmit={handleSubmit}
           className="rounded-[18px] min-[651px]:rounded-[22px] border border-white/45 bg-[#fbfbfa] px-[19px] pt-[26px] pb-6 min-[651px]:px-[38px] min-[1001px]:px-[32px] min-[651px]:pt-[35px] min-[651px]:pb-[34px] text-[#102535]"
         >
@@ -284,7 +288,7 @@ const ImoveisContactForm: React.FC = () => {
               {isSubmitting ? t('imoveis.contacto.aEnviar') : t('imoveis.contacto.enviar')}
             </button>
           </div>
-        </form>
+        </motion.form>
       </div>
     </section>
   );

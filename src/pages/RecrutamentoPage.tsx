@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { motion, MotionConfig } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   Briefcase, Calendar, Camera, Check, ChevronDown, Clock, FileText, GraduationCap, Handshake, HeartHandshake, Home, KeyRound,
@@ -15,6 +16,10 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import SEOHead from '../components/SEOHead';
 import { DEFAULT_LANG, LANGUAGES, pathForLang, type Lang } from '../i18n/languages';
 import { origemDaVisita } from '../lib/origemVisita';
+import { aparecer } from '../lib/aparecer';
+// 16/12 (pedido do Carlos: «tornar a página dinâmica», como na /sobre): os efeitos do rato são os da /vender e da /sobre
+import '../styles/VenderInteracao.css';
+import '../styles/SobreInteracao.css';
 
 // Página /recrutamento (v5, 05/12/2026). Os textos e as fotografias são editados no CRM da Globalead (Site globalead.pt ›
 // Recrutamento): cada «Guardar e publicar» do CRM aparece logo aqui (tabela site_paginas; src/lib/paginaRecrutamento.ts).
@@ -584,9 +589,9 @@ const Perguntas: React.FC<{ itens: { pergunta: string; resposta: string }[] }> =
     <div ref={lista} className="mt-10 divide-y divide-gray-200 border-y border-gray-200">
       {itens.filter(x => tem(x.pergunta)).map((x, i) => (
         <details key={i} name="perguntas-recrutamento" className="group" onToggle={aoAbrir}>
-          <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-left text-lg font-semibold text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#479fd0] [&::-webkit-details-marker]:hidden">
+          <summary className="vh-pergunta flex w-full cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-left text-lg font-semibold text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#479fd0] [&::-webkit-details-marker]:hidden">
             <span>{x.pergunta}</span>
-            <ChevronDown className="h-5 w-5 flex-none text-[#0d2233] transition-transform group-open:rotate-180" aria-hidden="true" />
+            <ChevronDown className="vh-seta h-5 w-5 flex-none text-[#0d2233] transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           {tem(x.resposta) && <Paragrafos texto={x.resposta} className="pb-6" classeP="leading-relaxed text-gray-600" />}
         </details>
@@ -654,6 +659,9 @@ const RecrutamentoPage: React.FC = () => {
   }
 
   return (
+    // 16/12 (pedido do Carlos): os blocos aparecem a subir quando entram no ecrã (lib/aparecer) e os cartões, os passos, os nomes
+    // da equipa e as perguntas reagem ao rato (VenderInteracao.css, SobreInteracao.css). As fotografias ficam paradas.
+    <MotionConfig reducedMotion="user">
     <div className="bg-white pt-[72px]">
       {/* O título e a descrição no Google (CRM, secção 10); vazios: os do site */}
       <SEOHead
@@ -680,13 +688,13 @@ const RecrutamentoPage: React.FC = () => {
         )}
         <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 md:pt-16 lg:flex lg:min-h-[600px] lg:items-center lg:px-8 lg:py-20">
           <div className="lg:w-[46%]">
-            {tem(A.etiqueta) && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#83c9ed]">{A.etiqueta}</p>}
-            <h1 id="rc-titulo" className={`text-[32px] font-bold leading-tight md:text-[42px] md:leading-[1.12] ${tem(A.etiqueta) ? 'mt-4' : ''}`}>
+            {tem(A.etiqueta) && <motion.p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#83c9ed]" {...aparecer(0.05)}>{A.etiqueta}</motion.p>}
+            <motion.h1 id="rc-titulo" className={`text-[32px] font-bold leading-tight md:text-[42px] md:leading-[1.12] ${tem(A.etiqueta) ? 'mt-4' : ''}`} {...aparecer(0.1)}>
               <SemPartir texto={A.titulo} />
-            </h1>
-            {tem(A.texto) && <Paragrafos texto={A.texto} className="mt-5 max-w-xl" classeP="text-base leading-relaxed text-blue-100 md:text-lg" />}
+            </motion.h1>
+            {tem(A.texto) && <motion.div {...aparecer(0.2)}><Paragrafos texto={A.texto} className="mt-5 max-w-xl" classeP="text-base leading-relaxed text-blue-100 md:text-lg" /></motion.div>}
             {(tem(A.botao) || tem(A.botao2)) && (
-              <div className="mt-8 flex flex-wrap gap-3">
+              <motion.div className="mt-8 flex flex-wrap gap-3" {...aparecer(0.3)}>
                 {tem(A.botao) && (
                   <a
                     href={FORMULARIO}
@@ -703,7 +711,7 @@ const RecrutamentoPage: React.FC = () => {
                     {A.botao2}
                   </a>
                 )}
-              </div>
+              </motion.div>
             )}
           </div>
         </div>
@@ -725,17 +733,19 @@ const RecrutamentoPage: React.FC = () => {
       {/* 2. Porquê a Globalead Portugal: ícones centrados no topo (os da /imoveis); títulos e textos à esquerda */}
       <section className="py-16 md:py-20" aria-labelledby="rc-porque">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 id="rc-porque" className={tituloSeccao}><SemPartir texto={P.titulo} /></h2>
-          {tem(P.texto) && <Paragrafos texto={P.texto} className="mt-4 max-w-3xl" classeP="text-lg leading-relaxed text-gray-600" />}
+          <motion.h2 id="rc-porque" className={tituloSeccao} {...aparecer()}><SemPartir texto={P.titulo} /></motion.h2>
+          {tem(P.texto) && <motion.div {...aparecer(0.1)}><Paragrafos texto={P.texto} className="mt-4 max-w-3xl" classeP="text-lg leading-relaxed text-gray-600" /></motion.div>}
           <div className="mt-10 grid grid-cols-1 gap-5 md:auto-rows-fr md:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {P.cartoes.map((x, i) => (
-              <div key={i} className="flex h-full flex-col rounded-xl bg-gray-50 p-6 md:p-7">
+              <motion.div key={i} className="h-full" {...aparecer((i % 3) * 0.12)}>
+              <div className="vh-cartao flex h-full flex-col rounded-xl border border-transparent bg-gray-50 p-6 md:p-7">
                 <div className="flex justify-center">
-                  <Icone nome={x.icone} className={ICONE_IMOVEIS} />
+                  <Icone nome={x.icone} className={`${ICONE_IMOVEIS} vh-icone`} />
                 </div>
                 <h3 className="mt-6 text-lg font-semibold text-gray-900">{x.titulo}</h3>
                 {tem(x.texto) && <Paragrafos texto={x.texto} className="mt-1.5" classeP="leading-relaxed text-gray-700" />}
               </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -746,7 +756,7 @@ const RecrutamentoPage: React.FC = () => {
       <section id="funcao" className="relative isolate overflow-hidden bg-[#0a2d49] py-16 text-white md:py-24" aria-labelledby="rc-funcao">
         <PadraoLogo />
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:px-8 xl:grid-cols-[minmax(0,0.74fr)_minmax(0,1.26fr)] xl:gap-14">
-          <div>
+          <motion.div {...aparecer()}>
             {tem(F.etiqueta) && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#79b2e9]">{F.etiqueta}</p>}
             <h2 id="rc-funcao" className={`text-3xl font-bold leading-tight md:text-4xl ${tem(F.etiqueta) ? 'mt-4' : ''}`}><SemPartir texto={F.titulo} /></h2>
             {tem(F.texto) && <Paragrafos texto={F.texto} className="mt-5 max-w-xl" classeP="text-base leading-relaxed text-white md:text-lg" />}
@@ -756,14 +766,14 @@ const RecrutamentoPage: React.FC = () => {
                 {F.regiao}
               </p>
             )}
-          </div>
+          </motion.div>
 
-          <div className="rounded-[18px] bg-white p-5 text-[#102535] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)] sm:rounded-[22px] sm:p-7 lg:p-8">
+          <motion.div className="rounded-[18px] bg-white p-5 text-[#102535] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)] sm:rounded-[22px] sm:p-7 lg:p-8" {...aparecer(0.15)}>
             {/* Os dois percursos partilham as mesmas linhas (título, texto, pontos, botão): os títulos, centrados, começam à mesma altura e os
                 botões, do mesmo tamanho, ficam alinhados em baixo. No telemóvel ficam um por baixo do outro. */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-x-5 md:gap-y-0">
               {F.perfis.map((x, i) => (
-                <div key={i} className="flex flex-col rounded-2xl border border-[#e3ebf2] bg-[#f6f9fc] p-5 sm:p-6 md:row-span-4 md:grid md:grid-rows-subgrid">
+                <div key={i} className="vh-cartao flex flex-col rounded-2xl border border-[#e3ebf2] bg-[#f6f9fc] p-5 sm:p-6 md:row-span-4 md:grid md:grid-rows-subgrid">
                   <h3 className="text-center text-xl font-bold text-[#0a2d49]">{x.titulo}</h3>
                   <div>{tem(x.texto) && <Paragrafos texto={x.texto} className="mt-3" classeP="text-[15px] leading-relaxed text-[#50626f]" />}</div>
                   <ul className="mt-4 space-y-2.5">
@@ -784,7 +794,7 @@ const RecrutamentoPage: React.FC = () => {
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -793,7 +803,7 @@ const RecrutamentoPage: React.FC = () => {
           No telemóvel: o número centrado, o título por baixo e o texto a seguir, também centrados. */}
       <section className="py-16 md:py-20" aria-labelledby="rc-processo">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 id="rc-processo" className={tituloSeccao}><SemPartir texto={S.titulo} /></h2>
+          <motion.h2 id="rc-processo" className={tituloSeccao} {...aparecer()}><SemPartir texto={S.titulo} /></motion.h2>
           <div className="relative mt-10">
             <span
               aria-hidden="true"
@@ -802,13 +812,13 @@ const RecrutamentoPage: React.FC = () => {
             />
             <ol className={`relative grid grid-cols-1 gap-10 md:gap-x-6 md:gap-y-0 ${COLUNAS_PASSOS[n]}`}>
               {passos.map((p, i) => (
-                <li key={i} className="md:row-span-3 md:grid md:grid-rows-subgrid">
-                  <span className="relative mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#0d2233] text-lg font-bold text-white ring-8 ring-white">
+                <motion.li key={i} className="vh-etapa md:row-span-3 md:grid md:grid-rows-subgrid" {...aparecer(i * 0.12)}>
+                  <span className="vh-ponto relative mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#0d2233] text-lg font-bold text-white ring-8 ring-white">
                     {i + 1}
                   </span>
                   <h3 className="mt-5 text-center text-lg font-semibold text-gray-900">{p.titulo}</h3>
                   <div>{tem(p.texto) && <Paragrafos texto={p.texto} className="mt-1.5 text-center" classeP="leading-relaxed text-gray-700" />}</div>
-                </li>
+                </motion.li>
               ))}
             </ol>
           </div>
@@ -818,13 +828,13 @@ const RecrutamentoPage: React.FC = () => {
       {/* 5. A equipa: as pessoas, as fotografias e as funções vêm da Equipa do site */}
       <section id="equipa" className="scroll-mt-20 bg-gray-50 py-16 md:py-20" aria-labelledby="rc-equipa">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 id="rc-equipa" className={tituloSeccao}><SemPartir texto={EQ.titulo} /></h2>
-          {tem(EQ.texto) && <Paragrafos texto={EQ.texto} className="mt-4 max-w-3xl" classeP="text-lg leading-relaxed text-gray-600" />}
+          <motion.h2 id="rc-equipa" className={tituloSeccao} {...aparecer()}><SemPartir texto={EQ.titulo} /></motion.h2>
+          {tem(EQ.texto) && <motion.div {...aparecer(0.1)}><Paragrafos texto={EQ.texto} className="mt-4 max-w-3xl" classeP="text-lg leading-relaxed text-gray-600" /></motion.div>}
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
-            {membros.map(m => {
+            {membros.map((m, i) => {
               const e = m.photo_url ? enquadramento(m.photo_url) : undefined;
               return (
-                <figure key={m.id}>
+                <motion.figure key={m.id} className="so-pessoa" {...aparecer((i % 4) * 0.08)}>
                   <div className="relative aspect-[4/5] w-full overflow-hidden rounded-md bg-gray-200">
                     {m.photo_url && (
                       <img
@@ -839,10 +849,10 @@ const RecrutamentoPage: React.FC = () => {
                     )}
                   </div>
                   <figcaption className="mt-3">
-                    <p className="font-semibold leading-snug text-gray-900">{m.name}</p>
+                    <p className="so-nome font-semibold leading-snug text-gray-900">{m.name}</p>
                     <p className="mt-0.5 text-sm leading-snug text-gray-500">{getTranslated(m, 'role', i18n.language)}</p>
                   </figcaption>
-                </figure>
+                </motion.figure>
               );
             })}
           </div>
@@ -854,7 +864,7 @@ const RecrutamentoPage: React.FC = () => {
       <section id="candidatura" className="relative isolate scroll-mt-20 overflow-hidden bg-[#0a2d49] py-14 text-white md:py-20" aria-labelledby="rc-final">
         {fundoImagem ? <FundoImagem im={fundoImagem} /> : <PadraoLogo />}
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-x-14 gap-y-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:px-8">
-          <div>
+          <motion.div {...aparecer()}>
             {tem(K.etiqueta) && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#83c9ed]">{K.etiqueta}</p>}
             <h2 id="rc-final" className={`text-3xl font-bold leading-tight md:text-4xl ${tem(K.etiqueta) ? 'mt-4' : ''}`}><SemPartir texto={K.titulo} /></h2>
             {tem(K.texto) && <Paragrafos texto={K.texto} className="mt-5 max-w-xl" classeP="text-base leading-relaxed text-white/80 md:text-lg" />}
@@ -910,21 +920,23 @@ const RecrutamentoPage: React.FC = () => {
                 </ul>
               </div>
             )}
-          </div>
-          <div>
+          </motion.div>
+          {/* só esbate, sem subir: os botões «Candidatar-me» levam a este formulário e a página tem de parar no sítio certo */}
+          <motion.div {...aparecer(0.15)} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
             <FormularioCandidatura f={C.formulario} versaoTextos={versao} percurso={percurso} aoReceber={aoReceber} />
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* 7. Perguntas frequentes: depois do formulário, a toda a largura do contentor; a seta no extremo direito */}
       <section className="py-16 md:py-20" aria-labelledby="rc-perguntas">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 id="rc-perguntas" className={tituloSeccao}><SemPartir texto={G.titulo} /></h2>
-          <Perguntas itens={G.itens} />
+          <motion.h2 id="rc-perguntas" className={tituloSeccao} {...aparecer()}><SemPartir texto={G.titulo} /></motion.h2>
+          <motion.div {...aparecer(0.1)}><Perguntas itens={G.itens} /></motion.div>
         </div>
       </section>
     </div>
+    </MotionConfig>
   );
 };
 

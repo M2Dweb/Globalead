@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { motion, MotionConfig } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 import { supabase } from '../lib/supabase';
 import FilterDropdown from '../components/FilterDropdown';
 import PropertyCardSothebys from '../components/PropertyCardSothebys';
@@ -203,7 +205,10 @@ const PropertyListPage: React.FC = () => {
     );
   }
 
+  // 22/12 (pedido do Carlos: «quero esse efeito em todas as paginas do site»): a contagem e os cartões dos imóveis aparecem ao
+  // deslizar, como na /credito (src/lib/aparecer.ts). O topo, os filtros (fixos ao descer) e a paginação ficam parados.
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-[#0d2233] to-[#79b2e9] text-white py-20">
@@ -257,7 +262,7 @@ const PropertyListPage: React.FC = () => {
 
             {/* Properties Grid */}
             <div className="lg:col-span-4">
-              <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-8">
+              <motion.div className="flex flex-col md:flex-row md:justify-between md:items-center mb-8" {...aparecer()}>
                 <h2 className="text-2xl font-bold text-gray-900 mb-4 md:mb-0">
                   {filteredProperties.length === 1 ? t('imovel.encontradosUm') : t('imovel.encontrados', { n: filteredProperties.length })}
                 </h2>
@@ -272,15 +277,18 @@ const PropertyListPage: React.FC = () => {
                   <option value="area-asc">{t('imovel.ordAreaAsc')}</option>
                   <option value="area-desc">{t('imovel.ordAreaDesc')}</option>
                 </select>
-              </div>
+              </motion.div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {currentProperties.map((property) => (
-                  <PropertyCardSothebys
-                    key={property.id}
-                    property={property}
-                    variant={property.type === 'empreendimento' ? 'empreendimento' : 'imovel'}
-                  />
+                {/* cada cartão dentro de um invólucro «grid» (o cartão continua a ocupar a altura da fila); os da mesma fila um a
+                    seguir ao outro. Ao mudar os filtros ou de página, os cartões novos aparecem da mesma forma. */}
+                {currentProperties.map((property, index) => (
+                  <motion.div key={property.id} className="grid" {...aparecer((index % 3) * 0.12)}>
+                    <PropertyCardSothebys
+                      property={property}
+                      variant={property.type === 'empreendimento' ? 'empreendimento' : 'imovel'}
+                    />
+                  </motion.div>
                 ))}
               </div>
 
@@ -371,6 +379,7 @@ const PropertyListPage: React.FC = () => {
       {/* Newsletter */}
       <NewsletterBanner source="catalogo" />
     </div>
+    </MotionConfig>
   );
 };
 

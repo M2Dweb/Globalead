@@ -1,5 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { motion, MotionConfig } from 'framer-motion';
+import { aparecer, aparecerAlto } from '../lib/aparecer';
 import { DEFAULT_LANG } from '../i18n/languages';
 
 type Bloco =
@@ -28,7 +30,10 @@ const LegalDocument: React.FC<LegalDocumentProps> = ({ documento }) => {
 
   if (!Array.isArray(blocos)) return null;
 
+  // 22/12 (pedido do Carlos: «quero esse efeito em todas as paginas do site»): os títulos, os parágrafos e as listas aparecem ao
+  // deslizar, como na /credito (src/lib/aparecer.ts); o título do topo e a nota de tradução ficam parados. O texto não muda.
   return (
+    <MotionConfig reducedMotion="user">
     <main className="bg-white text-gray-800">
       <div className="max-w-5xl mx-auto px-4 pt-28 pb-12">
         {blocos.map((bloco, i) => {
@@ -47,32 +52,33 @@ const LegalDocument: React.FC<LegalDocumentProps> = ({ documento }) => {
 
           if (bloco.tipo === 'h2') {
             return (
-              <h2 key={i} className="text-xl font-semibold mt-8 mb-3">
+              <motion.h2 key={i} className="text-xl font-semibold mt-8 mb-3" {...aparecer()}>
                 {bloco.texto}
-              </h2>
+              </motion.h2>
             );
           }
 
           if (bloco.tipo === 'ul') {
             return (
-              <ul key={i} className="list-disc pl-6 space-y-2 text-sm leading-relaxed mb-4">
+              <motion.ul key={i} className="list-disc pl-6 space-y-2 text-sm leading-relaxed mb-4" {...aparecerAlto()}>
                 {bloco.itens.map((item, j) => (
                   <li key={j} className="whitespace-pre-line">
                     {item}
                   </li>
                 ))}
-              </ul>
+              </motion.ul>
             );
           }
 
           return (
-            <p key={i} className="text-sm leading-relaxed mb-4 whitespace-pre-line">
+            <motion.p key={i} className="text-sm leading-relaxed mb-4 whitespace-pre-line" {...aparecer()}>
               {bloco.texto}
-            </p>
+            </motion.p>
           );
         })}
       </div>
     </main>
+    </MotionConfig>
   );
 };
 

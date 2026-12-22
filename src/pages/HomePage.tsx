@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { MotionConfig } from 'framer-motion';
 import ContextoMetodo from '../components/ContextoMetodo';
 import FeaturedProperties2 from '../components/FeaturedProperties2';
 import FeaturedEmpreendimentos from '../components/FeaturedEmpreendimentos';
@@ -16,6 +17,9 @@ import { DEFAULT_LANG } from '../i18n/languages';
 // 17/12 (pedido do Carlos): saíram a barra de pesquisa por baixo do topo, as avaliações («O que dizem os nossos clientes») e
 // as três últimas notícias; o formulário passou a ocupar a largura toda da página, como o da página /imoveis.
 // O formulário é o componente da página /vender, com os conteúdos do CRM (Site globalead.pt › Vender).
+// 22/12 (pedido do Carlos: «quero esse efeito em todas as paginas do site»): os blocos por baixo do topo aparecem ao deslizar,
+// como na /credito (src/lib/aparecer.ts, nos componentes); o topo fica parado. Quem pediu ao sistema menos movimento vê só o
+// esbater (MotionConfig).
 
 const HomePage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -24,6 +28,7 @@ const HomePage: React.FC = () => {
   const emPortugues = (i18n.language || DEFAULT_LANG).slice(0, 2) === DEFAULT_LANG;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white">
       {/* Hero Section: mais baixa do que o ecrã (era para se ver a barra de pesquisa, retirada a 17/12; a altura ficou igual),
           no telemóvel com a letra um pouco mais pequena e o título em duas linhas */}
@@ -78,6 +83,7 @@ const HomePage: React.FC = () => {
         />
       )}
     </div>
+    </MotionConfig>
   );
 };
 

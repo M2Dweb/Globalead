@@ -1,5 +1,7 @@
 import React, { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 
 interface NewsletterBannerProps {
   /**
@@ -55,16 +57,17 @@ const NewsletterBanner: React.FC<NewsletterBannerProps> = ({ source }) => {
     // Mesmo fundo do rodapé (bg-gray-900). No telemóvel o conteúdo fica centrado.
     <section className="bg-gray-900 text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-14 flex flex-col items-center lg:flex-row lg:items-center lg:justify-between gap-8">
-        <div className="text-center lg:text-left lg:max-w-lg">
+        {/* 22/12: o texto e a caixa do email aparecem ao deslizar, um a seguir ao outro; o fundo escuro fica fixo */}
+        <motion.div className="text-center lg:text-left lg:max-w-lg" {...aparecer()}>
           <h2 className="text-2xl md:text-3xl font-bold uppercase">
             {t('newsletter.titulo')}
           </h2>
           <p className="mt-3 text-sm text-gray-400 leading-relaxed">
             {t('newsletter.texto')}
           </p>
-        </div>
+        </motion.div>
 
-        <div className="w-full max-w-md lg:flex-shrink-0">
+        <motion.div className="w-full max-w-md lg:flex-shrink-0" {...aparecer(0.12)}>
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2 sm:gap-0">
             <label htmlFor={inputId} className="sr-only">
               {t('footer.email')}
@@ -97,7 +100,7 @@ const NewsletterBanner: React.FC<NewsletterBannerProps> = ({ source }) => {
               <p className="mt-3 text-sm text-red-400">{t('footer.erro')}</p>
             )}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

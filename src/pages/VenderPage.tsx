@@ -1,5 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { motion, MotionConfig } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 import {
   Aperture, BarChart3, CalendarCheck, Camera, Check, ChevronDown, ClipboardCheck, FileCheck, FileText, Gauge, Handshake, Home, KeyRound,
   Landmark, ListChecks, Megaphone, MessageCircle, PaintRoller, Rocket, Scale, Search, Share2, ShieldCheck, Target,
@@ -75,8 +77,10 @@ const GRADIENTE_TOPO_TM =
 // azul-claro da Globalead, a linha vertical fina e o conteúdo, sem ícones (nem o espaço deles). A coluna do número tem sempre
 // a largura de dois algarismos, por isso os títulos e os textos começam no mesmo sítio em todos os cartões. No telemóvel,
 // tudo mais pequeno, na mesma disposição.
+// 22/12: aparece ao deslizar; o efeito fica no <li> (invólucro), porque o cartão sobe ao passar o rato com transform no CSS.
 const Passo: React.FC<{ x: TemaVender; i: number }> = ({ x, i }) => (
-  <li className="vh-cartao flex items-center rounded-2xl border border-[#e2ebf3] bg-[#f7fafd] px-5 py-6 sm:px-7 sm:py-7 xl:px-8 xl:py-8">
+  <motion.li className="grid" {...aparecer((i % 2) * 0.12)}>
+  <div className="vh-cartao flex items-center rounded-2xl border border-[#e2ebf3] bg-[#f7fafd] px-5 py-6 sm:px-7 sm:py-7 xl:px-8 xl:py-8">
     <span
       aria-hidden="true"
       className="vh-numero w-[1.3em] flex-none text-[44px] font-bold leading-none tracking-tight tabular-nums sm:text-[56px] lg:text-[54px] xl:text-[64px]"
@@ -89,7 +93,8 @@ const Passo: React.FC<{ x: TemaVender; i: number }> = ({ x, i }) => (
       <h3 className="text-[17px] font-semibold leading-snug text-gray-900 sm:text-[19px] xl:text-xl">{x.titulo}</h3>
       <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-gray-700 sm:text-base">{x.texto}</p>
     </div>
-  </li>
+  </div>
+  </motion.li>
 );
 
 // Um bloco de «Como ajudamos a vender» (07/12, à noite): o ícone de linha numa coluna própria, centrado na vertical, a linha
@@ -138,15 +143,18 @@ const VenderPage: React.FC = () => {
 
   // «Incluído …, sem custo adicional:» a negrito (o que vem antes dos dois pontos); o resto normal
   const incluido = c.como.incluido && (
-    <p className="mt-12 flex items-start gap-3 leading-relaxed text-gray-700">
+    <motion.p className="mt-12 flex items-start gap-3 leading-relaxed text-gray-700" {...aparecer()}>
       <Check className="mt-0.5 h-5 w-5 flex-none text-[#79b2e9]" aria-hidden="true" />
       <span>
         {antes && <strong className="font-semibold text-[#0d2233]">{antes}</strong>}{antes ? ' ' : ''}{depois}
       </span>
-    </p>
+    </motion.p>
   );
 
+  // 22/12 (pedido do Carlos: «quero esse efeito em todas as paginas do site»): os blocos por baixo do topo aparecem ao deslizar,
+  // como na /credito (src/lib/aparecer.ts); o topo fica parado. O formulário do fim só esbate (ver PainelEstudoMercado).
   return (
+    <MotionConfig reducedMotion="user">
     <div className="bg-white pt-[72px]">{/* o espaço do cabeçalho fixo (como na página Sobre) */}
       {/* O título e a descrição no Google e nas partilhas (CRM); por cima dos de origem, que o App.tsx põe */}
       <SEOHead
@@ -222,7 +230,7 @@ const VenderPage: React.FC = () => {
         {c.metodo.passos.length > 0 && (
           <section className={ESPACO} aria-labelledby="vender-metodo">
             <div className={MARGENS}>
-              <h2 id="vender-metodo" className={tituloSeccao}>{c.metodo.titulo}</h2>
+              <motion.h2 id="vender-metodo" className={tituloSeccao} {...aparecer()}>{c.metodo.titulo}</motion.h2>
               <ol className="mt-12 grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2 lg:gap-6">
                 {c.metodo.passos.map((p, i) => <Passo key={p.id} x={p} i={i} />)}
               </ol>
@@ -234,13 +242,18 @@ const VenderPage: React.FC = () => {
             direita (mais larga), como na imagem de referência; no telemóvel, um por baixo do outro, pela ordem */}
         <section className={ESPACO} style={{ backgroundColor: AZUL_CLARO }} aria-labelledby="vender-como">
           <div className={MARGENS}>
-            <h2 id="vender-como" className={tituloSeccao}>{c.como.titulo}</h2>
+            <motion.h2 id="vender-como" className={tituloSeccao} {...aparecer()}>{c.como.titulo}</motion.h2>
             <div
               className={`mt-12 grid grid-cols-1 gap-4 sm:gap-5 lg:gap-6 ${
                 c.como.temas.length === 4 ? 'lg:grid-flow-col lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:grid-rows-2' : 'lg:grid-cols-2'
               }`}
             >
-              {c.como.temas.map(x => <Bloco key={x.id} x={x} />)}
+              {/* cada bloco dentro de um invólucro com o efeito (o bloco sobe ao passar o rato com transform no CSS) */}
+              {c.como.temas.map((x, i) => (
+                <motion.div key={x.id} className="grid" {...aparecer((i % 2) * 0.12)}>
+                  <Bloco x={x} />
+                </motion.div>
+              ))}
             </div>
             {!etapas.length && incluido}
           </div>
@@ -254,7 +267,7 @@ const VenderPage: React.FC = () => {
         <section className={ESPACO} aria-labelledby={c.como.acompanhamentoTitulo ? 'vender-acompanhamos' : undefined}>
           <div className={MARGENS}>
             {c.como.acompanhamentoTitulo && (
-              <h2 id="vender-acompanhamos" className={`text-center ${tituloSeccao}`}>{c.como.acompanhamentoTitulo}</h2>
+              <motion.h2 id="vender-acompanhamos" className={`text-center ${tituloSeccao}`} {...aparecer()}>{c.como.acompanhamentoTitulo}</motion.h2>
             )}
             <ol
               className="mt-14 grid grid-cols-1 lg:grid-cols-[repeat(var(--colunas),minmax(0,1fr))] lg:gap-y-14"
@@ -266,7 +279,8 @@ const VenderPage: React.FC = () => {
                 const linha = col === 0 && ultimaDaLinha ? '' : col === 0 ? 'left-1/2 right-0' : ultimaDaLinha ? 'left-0 right-1/2' : 'inset-x-0';
                 const ponto = 'vh-ponto flex h-12 w-12 flex-none items-center justify-center rounded-full border border-[#79b2e9] bg-white text-sm font-semibold text-[#1689cd]';
                 return (
-                  <li key={x.id} className="vh-etapa flex gap-5 lg:block">
+                  // a etapa aparece ao deslizar (ao passar o rato só mexe o número, por dentro); as da mesma linha uma a seguir à outra
+                  <motion.li key={x.id} className="vh-etapa flex gap-5 lg:block" {...aparecer(col * 0.12)}>
                     <div aria-hidden="true" className="flex flex-none flex-col items-center lg:hidden">
                       <span className={ponto}>{numero(i)}</span>
                       {i < etapas.length - 1 && <span className="mt-2 w-px flex-1 bg-[#cfe0ee]" />}
@@ -279,7 +293,7 @@ const VenderPage: React.FC = () => {
                       <h3 className="text-lg font-semibold text-gray-900">{x.titulo}</h3>
                       <p className="mt-2 whitespace-pre-line leading-relaxed text-gray-700">{x.texto}</p>
                     </div>
-                  </li>
+                  </motion.li>
                 );
               })}
             </ol>
@@ -299,9 +313,13 @@ const VenderPage: React.FC = () => {
           caixa mostra a classificação, o número e os testemunhos escritos no CRM (ver AvaliacoesGoogle) */}
       <section className={ESPACO} aria-labelledby="vender-testemunhos">
         <div className={MARGENS}>
-          <h2 id="vender-testemunhos" className={tituloSeccao}>{c.testemunhos.titulo}</h2>
-          {c.testemunhos.subtitulo && <p className="mt-3 text-base leading-relaxed text-gray-600 md:text-lg">{c.testemunhos.subtitulo}</p>}
-          <AvaliacoesGoogle textos={c.testemunhos} escritoNoCrm={publicado} className="mt-10 md:mt-12" />
+          <motion.div {...aparecer()}>
+            <h2 id="vender-testemunhos" className={tituloSeccao}>{c.testemunhos.titulo}</h2>
+            {c.testemunhos.subtitulo && <p className="mt-3 text-base leading-relaxed text-gray-600 md:text-lg">{c.testemunhos.subtitulo}</p>}
+          </motion.div>
+          <motion.div className="mt-10 md:mt-12" {...aparecer(0.12)}>
+            <AvaliacoesGoogle textos={c.testemunhos} escritoNoCrm={publicado} />
+          </motion.div>
         </div>
       </section>
 
@@ -341,8 +359,8 @@ const VenderPage: React.FC = () => {
       {c.duvidas.itens.length > 0 && (
         <section className={ESPACO} aria-labelledby="vender-duvidas">
           <div className={MARGENS}>
-            <h2 id="vender-duvidas" className={tituloSeccao}>{c.duvidas.titulo}</h2>
-            <div className="mt-10 divide-y divide-gray-200 border-y border-gray-200">
+            <motion.h2 id="vender-duvidas" className={tituloSeccao} {...aparecer()}>{c.duvidas.titulo}</motion.h2>
+            <motion.div className="mt-10 divide-y divide-gray-200 border-y border-gray-200" {...aparecer(0.1)}>
               {c.duvidas.itens.map(item => (
                 <details key={item.id} className="group">
                   <summary className="vh-pergunta flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-left text-lg font-semibold text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1689cd] [&::-webkit-details-marker]:hidden">
@@ -352,11 +370,12 @@ const VenderPage: React.FC = () => {
                   <p className="whitespace-pre-line pb-6 pr-11 leading-relaxed text-gray-600">{item.resposta}</p>
                 </details>
               ))}
-            </div>
+            </motion.div>
           </div>
         </section>
       )}
     </div>
+    </MotionConfig>
   );
 };
 

@@ -1,4 +1,6 @@
 import React from 'react';
+import { motion } from 'framer-motion';
+import { aparecer, esbater } from '../lib/aparecer';
 
 /**
  * «Quanto poderá valer a sua casa?» na página inicial (12/12, pedido e imagens do Carlos, para dar cor à página).
@@ -13,6 +15,8 @@ import React from 'react';
  * no tablet, a casa fica em cima e o azul fecha para baixo, antes do título. Assim, as letras leem-se sempre bem.
  * A fotografia (enviada pelo Carlos) é só decoração: não tem texto alternativo e só se descarrega quando está perto do ecrã.
  * A página /vender continua com a sua secção (SeccaoEstudoMercado).
+ * 22/12: o título e o texto aparecem ao deslizar; o formulário só esbate (sem subir), porque é para ele que a página salta
+ * (botão «Quanto vale a minha casa?» do cabeçalho) e, se subisse, a página parava 40 px abaixo do início dele.
  */
 const AZUL = '#1d2c4a';
 const AZUL_COMPUTADOR =
@@ -41,11 +45,11 @@ const PainelEstudoMercado: React.FC<{ idTitulo: string; titulo: string; texto: s
     <span aria-hidden="true" className="absolute inset-0 -z-10 lg:hidden" style={{ backgroundImage: AZUL_TELEMOVEL }} />
     <span aria-hidden="true" className="absolute inset-0 -z-10 hidden lg:block" style={{ backgroundImage: AZUL_COMPUTADOR }} />
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="px-2 sm:px-3 lg:px-4">
+      <motion.div className="px-2 sm:px-3 lg:px-4" {...aparecer()}>
         <h2 id={idTitulo} className="text-3xl font-bold text-white md:text-4xl">{titulo}</h2>
         {texto && <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-relaxed text-white md:text-lg">{texto}</p>}
-      </div>
-      <div className="mt-8 md:mt-10">{formulario}</div>
+      </motion.div>
+      <motion.div className="mt-8 md:mt-10" {...esbater(0.12)}>{formulario}</motion.div>
     </div>
   </section>
 );

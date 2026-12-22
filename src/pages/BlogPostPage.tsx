@@ -3,6 +3,8 @@ import { dateLocaleFor } from '../i18n/languages';
 import React, { useState, useEffect } from 'react';
 import { Calendar } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import { motion, MotionConfig } from 'framer-motion';
+import { aparecer, aparecerAlto } from '../lib/aparecer';
 import { supabase, getBlogPostByRef } from '../lib/supabase';
 import ContentRenderer from '../components/ContentRenderer';
 import NewsletterBanner from '../components/NewsletterBanner';
@@ -69,7 +71,11 @@ const BlogPostPage: React.FC = () => {
       : caminhoPt
   }`;
 
+  // 22/12 (pedido do Carlos: «quero esse efeito em todas as paginas do site»): o artigo, as outras notícias e o botão aparecem ao
+  // deslizar, como na /credito (src/lib/aparecer.ts); a fotografia do topo fica parada. O artigo usa a variante para blocos altos
+  // (começa assim que entra no ecrã: um artigo comprido nunca chegaria a ter um quinto à vista).
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white">
       <SEOHead
         title={`${postTitle} | Globalead Portugal`}
@@ -95,7 +101,7 @@ const BlogPostPage: React.FC = () => {
       {/* Conteúdo + Sidebar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
         {/* Artigo */}
-        <article className="lg:col-span-2 space-y-6">
+        <motion.article className="lg:col-span-2 space-y-6" {...aparecerAlto()}>
           <div className="flex items-center text-sm text-gray-500 space-x-4">
             <span><Calendar className="inline mr-1" /> {new Date(post.date).toLocaleDateString(dateLocaleFor(i18n.language))}</span>
             <span>•</span>
@@ -103,16 +109,16 @@ const BlogPostPage: React.FC = () => {
           </div>
 
           <ContentRenderer content={tRow(post, 'content')} className="prose-headings:text-gray-900 prose-p:text-gray-700" />
-        </article>
+        </motion.article>
 
         {/* Sidebar com outras notícias */}
         <aside className="space-y-6">
-          <h3 className="text-lg font-semibold mb-4">{t('blog.outrasNoticias')}</h3>
+          <motion.h3 className="text-lg font-semibold mb-4" {...aparecer()}>{t('blog.outrasNoticias')}</motion.h3>
           <div className="grid grid-cols-1 gap-6">
-            {otherPosts.map(op => (
+            {otherPosts.map((op, i) => (
+              <motion.div key={op.id} {...aparecer(Math.min(i, 2) * 0.1)}>
               <Link
                 to={`/blog/${op.ref || op.id}`}
-                key={op.id}
                 className="group block bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden hover:shadow-lg transition-shadow duration-300"
               >
                 <div className="relative h-32">
@@ -140,23 +146,25 @@ const BlogPostPage: React.FC = () => {
                   </div>
                 </div>
               </Link>
+              </motion.div>
             ))}
           </div>
 
-          <div className="mt-6 flex justify-center">
+          <motion.div className="mt-6 flex justify-center" {...aparecer()}>
             <Link
               to="/blog"
               className="bg-white text-[#0d2233] border border-[#0d2233] py-2 px-6 rounded-lg hover:bg-[#79b2e9] hover:text-white hover:border-[#79b2e9] transition-colors text-center font-medium inline-block"
             >
               Ver mais →
             </Link>
-          </div>
+          </motion.div>
         </aside>
       </div>
 
       {/* Newsletter */}
       <NewsletterBanner source="artigo" />
     </div>
+    </MotionConfig>
   );
 };
 

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import PropertyCardSothebys from './PropertyCardSothebys';
+import { motion } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 
 /**
  * `meio` (só na página /imoveis): uma faixa a meio dos cartões, sem cortar uma linha (documento «Alterações website», I-02).
@@ -79,12 +81,12 @@ const FeaturedProperties: React.FC<{ meio?: (id: string) => React.ReactNode }> =
   return (
     <section className="py-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Cabeçalho estilo Sotheby's */}
-        <div className="section-heading">
+        {/* Cabeçalho estilo Sotheby's (22/12: aparece ao deslizar, como em todas as páginas) */}
+        <motion.div className="section-heading" {...aparecer()}>
           <h2 className="section-heading__title">{t('comum.imoveisDestaque')}</h2>
           <span className="section-heading__divider" />
           <span className="section-heading__subtitle">{t('comum.imoveisDestaqueSub')}</span>
-        </div>
+        </motion.div>
 
         {loading ? (
           <div className="text-center py-12 text-lg text-gray-500">{t('comum.aCarregarImoveis')}</div>
@@ -92,7 +94,10 @@ const FeaturedProperties: React.FC<{ meio?: (id: string) => React.ReactNode }> =
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {properties.map((property, i) => (
               <React.Fragment key={property.id}>
-                <PropertyCardSothebys property={property} variant="imovel" />
+                {/* invólucro «grid» (o cartão continua a ocupar a altura da fila); os da mesma fila um a seguir ao outro */}
+                <motion.div className="grid" {...aparecer((i % 3) * 0.12)}>
+                  <PropertyCardSothebys property={property} variant="imovel" />
+                </motion.div>
                 {meio && i === posTelemovelComputador && (
                   <div className={`col-span-full ${posTelemovelComputador === posTablet ? '' : 'md:hidden lg:block'}`}>{meio('meio-a')}</div>
                 )}
@@ -104,11 +109,11 @@ const FeaturedProperties: React.FC<{ meio?: (id: string) => React.ReactNode }> =
           </div>
         )}
 
-        <div className="flex justify-center mt-12">
+        <motion.div className="flex justify-center mt-12" {...aparecer()}>
           <button onClick={() => navigate('/imoveis/lista')} className="btn-outline">
             {t('comum.todosImoveis')}
           </button>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

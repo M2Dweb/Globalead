@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Clock, Search } from 'lucide-react';
+import { motion, MotionConfig } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 import { supabase } from '../lib/supabase';
 import { dateLocaleFor } from '../i18n/languages';
 import FaixaVenderImoveis from '../components/FaixaVenderImoveis';
@@ -142,8 +144,12 @@ const BlogPage: React.FC = () => {
     </div>
   );
 
+  // 22/12 (pedido do Carlos: «quero esse efeito em todas as paginas do site»): o artigo em destaque, o título «mais recentes», os
+  // artigos e o botão aparecem ao deslizar, como na /credito (src/lib/aparecer.ts). O topo fica parado e a faixa «Está a pensar
+  // vender o seu imóvel?» continua sem efeito (decisão do Carlos, 15/12).
   return (
     // o cabeçalho do site é branco nesta página (como na «Sobre nós»): tudo começa por baixo dele (72 px)
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white pt-[72px]">
       {/* Topo: fotografia do blog com o gradiente azul, título e pesquisa */}
       <section className="relative isolate overflow-hidden bg-[#1d2c4a] text-white" aria-labelledby="blog-titulo">
@@ -205,7 +211,7 @@ const BlogPage: React.FC = () => {
             </div>
           ) : (
             /* Em destaque: o artigo mais recente (ou o primeiro da pesquisa) */
-            <article className="group grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+            <motion.article className="group grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12" {...aparecer()}>
               <Link
                 to={endereco(destaque)}
                 tabIndex={-1}
@@ -238,7 +244,7 @@ const BlogPage: React.FC = () => {
                   </Link>
                 </div>
               </div>
-            </article>
+            </motion.article>
           )}
 
           {/* «Está a pensar vender o seu imóvel?» por baixo da notícia em destaque (pedido do Carlos, 16/12): a mesma faixa da /imoveis */}
@@ -249,13 +255,15 @@ const BlogPage: React.FC = () => {
           {/* Artigos mais recentes, em duas colunas no computador */}
           {visiveis.length > 0 && (
             <>
-              <h2 className="mt-12 text-[26px] font-bold tracking-[-0.01em] text-[#0d2233] md:mt-14 md:text-[32px]">
+              <motion.h2 className="mt-12 text-[26px] font-bold tracking-[-0.01em] text-[#0d2233] md:mt-14 md:text-[32px]" {...aparecer()}>
                 {t('blog.maisRecentes')}
-              </h2>
+              </motion.h2>
               <div className="mt-4 grid md:grid-cols-2 md:gap-x-10 lg:gap-x-12">
-                {visiveis.map(a => (
-                  <article
+                {/* os artigos da mesma linha um a seguir ao outro; os que entram com «Carregar mais» aparecem da mesma forma */}
+                {visiveis.map((a, i) => (
+                  <motion.article
                     key={a.id}
+                    {...aparecer((i % 2) * 0.12)}
                     className="group grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4 border-t border-[#e3e8eb] py-6 first:border-t-0 sm:grid-cols-[168px_minmax(0,1fr)] md:[&:nth-child(2)]:border-t-0 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-5"
                   >
                     <Link
@@ -282,12 +290,12 @@ const BlogPage: React.FC = () => {
                       <p className="mt-2 hidden text-[13px] leading-[1.6] text-[#5b6b77] sm:line-clamp-3">{resumo(a)}</p>
                       {detalhes(a, 'mt-3 text-[12.5px]')}
                     </div>
-                  </article>
+                  </motion.article>
                 ))}
               </div>
 
               {restantes.length > quantos && (
-                <div className="mt-10 flex justify-center">
+                <motion.div className="mt-10 flex justify-center" {...aparecer()}>
                   <button
                     type="button"
                     onClick={() => setQuantos(q => q + POR_VEZ)}
@@ -295,13 +303,14 @@ const BlogPage: React.FC = () => {
                   >
                     {t('blog.carregarMais')}
                   </button>
-                </div>
+                </motion.div>
               )}
             </>
           )}
         </div>
       </section>
     </div>
+    </MotionConfig>
   );
 };
 

@@ -1,6 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { createLucideIcon, Handshake, type LucideIcon } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 import '../styles/VenderInteracao.css';
 
 /**
@@ -67,12 +69,15 @@ const ContextoMetodo: React.FC<{ className?: string }> = ({ className = '' }) =>
   return (
     <section className={`bg-white ${className}`} aria-labelledby="inicio-contexto">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 id="inicio-contexto" className="text-balance text-center text-3xl font-bold leading-tight text-gray-900 md:text-4xl xl:text-[34px]">
+        <motion.h2 id="inicio-contexto" className="text-balance text-center text-3xl font-bold leading-tight text-gray-900 md:text-4xl xl:text-[34px]" {...aparecer()}>
           {t('home.contexto.titulo')}
-        </h2>
+        </motion.h2>
         <ul className="mt-10 grid grid-cols-1 gap-4 sm:gap-5 md:mt-12 lg:auto-rows-fr lg:grid-cols-2 lg:gap-6">
-          {CARTOES.map(({ id, icone: Icone }) => (
-            <li key={id} className="vh-cartao flex items-center rounded-2xl border border-[#e2ebf3] bg-[#f7fafd] px-5 py-6 sm:px-7 sm:py-7 xl:px-8 xl:py-8">
+          {/* 22/12: cada cartão aparece ao deslizar dentro de um invólucro (o cartão sobe ao passar o rato com transform no CSS:
+              o efeito não pode ficar no próprio cartão); os da mesma fila um a seguir ao outro */}
+          {CARTOES.map(({ id, icone: Icone }, indice) => (
+            <motion.li key={id} className="grid" {...aparecer((indice % 2) * 0.12)}>
+            <div className="vh-cartao flex items-center rounded-2xl border border-[#e2ebf3] bg-[#f7fafd] px-5 py-6 sm:px-7 sm:py-7 xl:px-8 xl:py-8">
               <Icone
                 aria-hidden="true"
                 className="vh-icone h-11 w-11 flex-none sm:h-14 sm:w-14 xl:h-[72px] xl:w-[72px] [&>*]:[vector-effect:non-scaling-stroke]"
@@ -83,7 +88,8 @@ const ContextoMetodo: React.FC<{ className?: string }> = ({ className = '' }) =>
                 <h3 className="text-[17px] font-semibold leading-snug text-gray-900 sm:text-[19px] xl:text-xl">{t(`home.contexto.${id}.titulo`)}</h3>
                 <p className="mt-1.5 text-[15px] leading-relaxed text-gray-700 sm:text-base">{t(`home.contexto.${id}.texto`)}</p>
               </div>
-            </li>
+            </div>
+            </motion.li>
           ))}
         </ul>
       </div>

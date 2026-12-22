@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import { motion, MotionConfig } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 import { sendEmail, FormData } from '../utils/emailService';
 import OfficeLocation from '../components/OfficeLocation';
 import { ligacaoTelefone, ligacaoWhatsapp } from '../lib/paginaVender';
@@ -136,7 +138,10 @@ const ContactosPage: React.FC = () => {
     </div>
   );
 
+  // 22/12 (pedido do Carlos: «quero esse efeito em todas as paginas do site»): os blocos por baixo do topo aparecem ao deslizar,
+  // como na /credito (src/lib/aparecer.ts); o topo fica parado.
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white">
       {/* Topo: vídeo e fotografia da página (os de antes) com o gradiente, título e texto */}
       <section className="relative isolate overflow-hidden bg-[#0d2233] text-white" aria-labelledby="contactos-titulo">
@@ -163,12 +168,14 @@ const ContactosPage: React.FC = () => {
       {/* Formulário e «Prefere falar diretamente?» */}
       <section className="bg-white pb-14 pt-12 md:pb-16 md:pt-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 id="contactos-form-titulo" className="text-[28px] font-bold leading-tight tracking-[-0.01em] text-[#0d2233] md:text-[34px]">
-            {t('contactos.form.titulo')}
-          </h2>
-          <p className="mt-2 text-[16px] leading-[1.6] text-[#3d5163] md:text-[17px]">{t('contactos.form.texto')}</p>
+          <motion.div {...aparecer()}>
+            <h2 id="contactos-form-titulo" className="text-[28px] font-bold leading-tight tracking-[-0.01em] text-[#0d2233] md:text-[34px]">
+              {t('contactos.form.titulo')}
+            </h2>
+            <p className="mt-2 text-[16px] leading-[1.6] text-[#3d5163] md:text-[17px]">{t('contactos.form.texto')}</p>
+          </motion.div>
 
-          <form onSubmit={enviar} aria-labelledby="contactos-form-titulo" className="mt-7 grid gap-4 md:grid-cols-2 md:gap-x-6">
+          <motion.form {...aparecer(0.12)} onSubmit={enviar} aria-labelledby="contactos-form-titulo" className="mt-7 grid gap-4 md:grid-cols-2 md:gap-x-6">
             {texto('ct-nome', 'nomeCompleto', t('contactos.form.nomeCompleto'), { autoComplete: 'name' })}
             {texto('ct-telefone', 'telemovel', t('contactos.form.telefone'), { type: 'tel', autoComplete: 'tel', inputMode: 'tel' })}
             {texto('ct-email', 'email', t('contactos.form.email'), { type: 'email', autoComplete: 'email' })}
@@ -229,10 +236,11 @@ const ContactosPage: React.FC = () => {
                 <p className="rounded-[8px] border border-red-300 bg-red-50 px-4 py-3 text-[15px] text-red-800">{t('formulario.erro')}</p>
               )}
             </div>
-          </form>
+          </motion.form>
 
           {/* Prefere falar diretamente? */}
-          <section
+          <motion.section
+            {...aparecer()}
             aria-labelledby="contactos-direto"
             className="mt-12 rounded-[18px] px-6 py-7 text-white shadow-[0_18px_40px_rgba(10,34,56,0.22)] md:mt-14 md:px-9 md:py-8"
             style={{ backgroundImage: 'linear-gradient(120deg, #0d2a45 0%, #0a2136 100%)' }}
@@ -279,13 +287,14 @@ const ContactosPage: React.FC = () => {
                 <p className="mt-2 text-[20px] font-semibold md:text-[22px] lg:text-[18px] xl:text-[22px]">{t('contactos.direto.horarioValor')}</p>
               </div>
             </div>
-          </section>
+          </motion.section>
         </div>
       </section>
 
       {/* Venha conhecer-nos na Trofa */}
       <OfficeLocation />
     </div>
+    </MotionConfig>
   );
 };
 
