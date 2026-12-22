@@ -1,0 +1,38 @@
+/* 18/12/2026 — página /credito, 5.ª versão (pedido do Carlos: «Todos os cartões da página devem ter uma animação subtil ao
+   passar o rato»). Só nesta página e só em aparelhos com rato: no telemóvel e nos ecrãs táteis fica tudo igual.
+   - cartões (.cr-cartao): sobem 4 px, a sombra fica um pouco mais visível e a borda passa a azul-claro; o ícone (.cr-icone) ou o
+     número (.cr-numero) passa ao azul mais forte. Nada muda de tamanho e o resto da página não se mexe (só o transform).
+   - o cartão já em destaque (.cr-destaque: a vantagem com fundo azul-escuro, o simulador aberto) só sobe: mantém as cores.
+   - quem pediu ao sistema menos movimento: o cartão não sobe; só mudam as cores. */
+.cr-cartao { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background-color .22s ease; }
+.cr-cartao .cr-icone, .cr-cartao .cr-numero { transition: color .22s ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .cr-cartao:hover { transform: translateY(-4px); }
+  .cr-cartao:not(.cr-destaque):hover { border-color: #b7d3ec; box-shadow: 0 18px 34px -18px rgba(13, 34, 51, 0.32); }
+  .cr-cartao:not(.cr-destaque):hover .cr-icone,
+  .cr-cartao:not(.cr-destaque):hover .cr-numero { color: #1689cd; }
+  /* vantagem em azul-escuro (21/12): também fica com a sombra um pouco mais visível ao passar o rato */
+  .cr-vantagem.cr-destaque:hover { box-shadow: 0 20px 36px -14px rgba(13, 34, 51, 0.42); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-cartao { transition: box-shadow .22s ease, border-color .22s ease, background-color .22s ease; }
+  .cr-cartao:hover { transform: none; }
+}
+
+/* Objetivos do formulário (21/12): ao passar o rato sobem 2 px e ganham sombra; ao escolher, o fundo passa a azul-escuro
+   com uma transição curta e o cartão dá um pequeno toque (escala de 0,98 para 1). */
+.cr-objetivo { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease; }
+.cr-objetivo:has(input:focus-visible) { outline: 2px solid #1689cd; outline-offset: 2px; }
+.cr-objetivo-escolhido { animation: cr-escolher .28s ease; }
+@keyframes cr-escolher { from { transform: scale(.98); } to { transform: scale(1); } }
+@media (hover: hover) and (pointer: fine) {
+  .cr-objetivo:hover { transform: translateY(-2px); }
+  .cr-objetivo:not(.cr-objetivo-escolhido):hover { border-color: #b7d3ec; box-shadow: 0 12px 24px -14px rgba(13, 34, 51, 0.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-objetivo { transition: box-shadow .2s ease, border-color .2s ease, background-color .2s ease; }
+  .cr-objetivo:hover { transform: none; }
+  .cr-objetivo-escolhido { animation: none; }
+}
