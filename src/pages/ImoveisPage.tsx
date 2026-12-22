@@ -11,6 +11,8 @@ import VideoPortfolioCarousel from '../components/VideoPortfolioCarousel';
 import FaixaVenderImoveis from '../components/FaixaVenderImoveis';
 import ImoveisContactForm from '../components/ImoveisContactForm';
 import { useTranslation } from 'react-i18next';
+import { motion, MotionConfig } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 // efeitos ao passar o rato, como na /vender e na página inicial (15/12, pedido do Carlos): os da /vender e os desta página
 import '../styles/VenderInteracao.css';
 import '../styles/ImoveisInteracao.css';
@@ -118,7 +120,11 @@ const ImoveisPage: React.FC = () => {
   }
 ];
 
+  // 22/12 (pedido do Carlos: «quero esse efeito em todas as paginas do site»): os blocos por baixo do topo aparecem ao deslizar,
+  // como na /credito (src/lib/aparecer.ts); o topo fica parado. A faixa «Está a pensar vender o seu imóvel?» continua sem efeito
+  // (decisão do Carlos, 15/12).
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
       <section className="relative min-h-screen bg-gradient-to-br from-blue-900 to-[#79b2e9] text-white py-20 flex items-center overflow-hidden">
@@ -163,15 +169,17 @@ const ImoveisPage: React.FC = () => {
       {/* Selling Process Section */}
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
+          <motion.div className="text-center mb-16" {...aparecer()}>
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
               {t('vender.titulo')}
             </h2>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* cada cartão dentro de um invólucro com o efeito (o cartão sobe ao passar o rato com transform no CSS) */}
             {sellingSteps.map((step, index) => (
-              <div key={index} className="vh-cartao bg-gray-50 p-6 rounded-xl flex items-start border border-transparent">
+              <motion.div key={index} className="grid" {...aparecer((index % 2) * 0.12)}>
+              <div className="vh-cartao bg-gray-50 p-6 rounded-xl flex items-start border border-transparent">
                 <div className=" text-white w-10 h-10 rounded-full flex items-center justify-center font-bold mr-4 flex-shrink-0">
                   {step.icon}
                 </div>
@@ -179,6 +187,7 @@ const ImoveisPage: React.FC = () => {
                   {step.text}
                 </p>
               </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -190,16 +199,16 @@ const ImoveisPage: React.FC = () => {
       {/* Services Grid */}
       <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
+          <motion.div className="text-center mb-16" {...aparecer()}>
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
               {t('imoveis.servicosTitulo')}
             </h2>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {services.map((service, index) => (
+              <motion.div key={index} className="grid" {...aparecer((index % 3) * 0.12)}>
               <div
-                key={index}
                 className="hover-card-effect im-servico"
               >
                 <div className="flex flex-col flex-grow">
@@ -219,6 +228,7 @@ const ImoveisPage: React.FC = () => {
                   </p>
                 </div>
               </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -227,6 +237,7 @@ const ImoveisPage: React.FC = () => {
       {/* Fale connosco */}
       <ImoveisContactForm />
     </div>
+    </MotionConfig>
   );
 };
 

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import PropertyCardSothebys from './PropertyCardSothebys';
+import { motion } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 
 const FeaturedProperties2: React.FC = () => {
   const [properties, setProperties] = useState<any[]>([]);
@@ -72,28 +74,31 @@ const FeaturedProperties2: React.FC = () => {
   return (
     <section className="py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Cabeçalho estilo Sotheby's */}
-        <div className="section-heading">
+        {/* Cabeçalho estilo Sotheby's (22/12: aparece ao deslizar, como em todas as páginas) */}
+        <motion.div className="section-heading" {...aparecer()}>
           <h2 className="section-heading__title">{t('comum.imoveisDestaque')}</h2>
           <span className="section-heading__divider" />
           <span className="section-heading__subtitle">{t('comum.imoveisDestaqueSub')}</span>
-        </div>
+        </motion.div>
 
         {loading ? (
           <div className="text-center py-12 text-lg text-gray-500">{t('comum.aCarregarImoveis')}</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {properties.map((property) => (
-              <PropertyCardSothebys key={property.id} property={property} variant="imovel" />
+            {/* cada cartão dentro de um invólucro «grid» (o cartão continua a ocupar a altura da fila); os da mesma fila um a seguir ao outro */}
+            {properties.map((property, index) => (
+              <motion.div key={property.id} className="grid" {...aparecer((index % 3) * 0.12)}>
+                <PropertyCardSothebys property={property} variant="imovel" />
+              </motion.div>
             ))}
           </div>
         )}
 
-        <div className="flex justify-center mt-12">
+        <motion.div className="flex justify-center mt-12" {...aparecer()}>
           <button onClick={() => navigate('/imoveis/lista')} className="btn-outline">
             {t('comum.todosImoveis')}
           </button>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

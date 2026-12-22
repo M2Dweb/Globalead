@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabase';
 import { imageUrl, onImageCdnError } from '../lib/imageUrl';
 import { getTranslated, translationSelect, withTranslations } from '../lib/translations';
 import '../styles/VideoPortfolioCarousel.css';
+import { motion } from 'framer-motion';
+import { aparecer } from '../lib/aparecer';
 
 // Os vídeos são os dos anúncios publicados: o vídeo e a capa que o Carlos põe
 // em cada imóvel. O vídeo pode ser um MP4 (R2) ou um link do YouTube (watch,
@@ -207,7 +209,9 @@ const VideoPortfolioCarousel: React.FC<VideoPortfolioCarouselProps> = ({ refs, e
     >
       <div className="glvc-section">
         <div className="glvc-inner">
-          <div className="glvc-heading">
+          {/* 22/12: o título e os vídeos aparecem ao deslizar, um a seguir ao outro (o deslizar dos vídeos com as setas fica igual:
+              é feito na faixa de dentro, .glvc-track) */}
+          <motion.div className="glvc-heading" {...aparecer()}>
             <div>
               <p className="glvc-eyebrow">{etiqueta || t('imoveis.videos.etiqueta')}</p>
               <h2 className="glvc-title" id="glvc-heading-title">{titulo || t('imoveis.videos.titulo')}</h2>
@@ -234,8 +238,9 @@ const VideoPortfolioCarousel: React.FC<VideoPortfolioCarouselProps> = ({ refs, e
                 →
               </button>
             </div>
-          </div>
+          </motion.div>
 
+          <motion.div {...aparecer(0.12)}>
           <div
             className="glvc-viewport"
             onTouchStart={(e) => { touchStartX.current = e.changedTouches[0].clientX; }}
@@ -289,6 +294,7 @@ const VideoPortfolioCarousel: React.FC<VideoPortfolioCarouselProps> = ({ refs, e
               <strong>{pad(current + 1)}</strong> / <span>{pad(videos.length)}</span>
             </div>
           </div>
+          </motion.div>
         </div>
       </div>
 

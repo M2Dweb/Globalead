@@ -13,6 +13,8 @@ import { getPropertyImages } from '../lib/propertyImages';
 import { useTranslatedRow, hasTranslation, TRANSLATABLE_FIELDS } from '../lib/translations';
 import { pathForLang, type Lang } from '../i18n/languages';
 import { useTranslation } from 'react-i18next';
+import { motion, MotionConfig } from 'framer-motion';
+import { aparecer, aparecerAlto, esbater } from '../lib/aparecer';
 
 const propertyTypeLabelKeys: Record<string, string> = {
   apartamento: 'imovel.apartamento',
@@ -317,7 +319,11 @@ const PropertyDetailPage: React.FC = () => {
     ],
   };
 
+  // 22/12 (pedido do Carlos: «quero esse efeito em todas as paginas do site»): os blocos aparecem ao deslizar, como na /sobre e
+  // na /credito (src/lib/aparecer.ts). A barra fixa do topo e as fotografias ficam paradas. A coluna do contacto só esbate (sem
+  // subir): é para ela que os botões da barra saltam e tem a caixa que fica fixa ao descer.
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white">
       <Helmet>
         <title>{`${propertyTitle} | Globalead Portugal`}</title>
@@ -527,9 +533,9 @@ const PropertyDetailPage: React.FC = () => {
         return (
           <section className="py-12 bg-gray-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <h3 className="text-2xl font-bold text-[#0d2233] mb-8 text-center">{tr('imovel.tipologiasDisponiveis')}</h3>
+              <motion.h3 className="text-2xl font-bold text-[#0d2233] mb-8 text-center" {...aparecer()}>{tr('imovel.tipologiasDisponiveis')}</motion.h3>
 
-              <div className="bg-white rounded-xl overflow-hidden border border-gray-200">
+              <motion.div className="bg-white rounded-xl overflow-hidden border border-gray-200" {...aparecerAlto()}>
                 {groupKeys.map((groupKey, gIdx) => (
                   <div key={groupKey} className={gIdx > 0 ? 'border-t-2 border-gray-300' : ''}>
 
@@ -650,7 +656,7 @@ const PropertyDetailPage: React.FC = () => {
                     )}
                   </div>
                 ))}
-              </div>
+              </motion.div>
             </div>
           </section>
         );
@@ -663,16 +669,16 @@ const PropertyDetailPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             {/* Description (os detalhes passaram para a barra fixa no topo) */}
             <div className="lg:col-span-2">
-              <div className="bg-gray-50 p-6 rounded-xl mb-8">
+              <motion.div className="bg-gray-50 p-6 rounded-xl mb-8" {...aparecerAlto()}>
                 <h3 className="text-2xl font-bold text-gray-900 mb-4">{tr('imovel.descricao')}</h3>
                 <div className="text-gray-700 leading-relaxed">
                   <ContentRenderer content={propertyDescription} />
                 </div>
-              </div>
+              </motion.div>
 
               {/* Map - for any property with a map URL */}
               {property.map_url && property.map_url.trim() !== '' && (
-                <div className="bg-gray-50 p-6 rounded-xl mb-8">
+                <motion.div className="bg-gray-50 p-6 rounded-xl mb-8" {...aparecer()}>
                   <h3 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
                     <MapPin className="h-6 w-6 text-[#79b2e9]" /> {tr('imovel.localizacao')}
                   </h3>
@@ -694,10 +700,10 @@ const PropertyDetailPage: React.FC = () => {
                       referrerPolicy="no-referrer-when-downgrade"
                     />
                   </div>
-                </div>
+                </motion.div>
               )}
 
-              <div className="bg-gray-50 p-6 rounded-xl text-center">
+              <motion.div className="bg-gray-50 p-6 rounded-xl text-center" {...aparecer()}>
                 <h3 className="text-xl font-bold text-gray-900 mb-4">{tr('imovel.partilhe')}</h3>
                 <div className="flex justify-center gap-4 flex-wrap">
                   <button
@@ -731,14 +737,14 @@ const PropertyDetailPage: React.FC = () => {
                     <Mail className="h-5 w-5" />
                   </button>
                 </div>
-              </div>
+              </motion.div>
             </div>
 
 
 
 
             {/* Visit Form */}
-            <div className="lg:col-span-1" id="contact-form">
+            <motion.div className="lg:col-span-1" id="contact-form" {...esbater()}>
               <div className="sticky top-32 space-y-6">
                 
                 {/* Vertical Video Section - Independent Box (YouTube ou ficheiro carregado no site) */}
@@ -995,7 +1001,7 @@ const PropertyDetailPage: React.FC = () => {
                 )}
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -1003,17 +1009,19 @@ const PropertyDetailPage: React.FC = () => {
       {/* Similar Properties */}
       <section className="py-12 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h3 className="text-2xl font-bold text-gray-900 mb-8 text-center">
+          <motion.h3 className="text-2xl font-bold text-gray-900 mb-8 text-center" {...aparecer()}>
             {tr('imovel.semelhantes')}
-          </h3>
+          </motion.h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {similarProperties.map((similarProperty) => (
-              <PropertyCardSothebys
-                key={similarProperty.id}
-                property={similarProperty}
-                variant={similarProperty.type === 'empreendimento' ? 'empreendimento' : 'imovel'}
-              />
+            {/* cada cartão dentro de um invólucro «grid» (o cartão continua a ocupar a altura da fila) */}
+            {similarProperties.map((similarProperty, index) => (
+              <motion.div key={similarProperty.id} className="grid" {...aparecer((index % 3) * 0.12)}>
+                <PropertyCardSothebys
+                  property={similarProperty}
+                  variant={similarProperty.type === 'empreendimento' ? 'empreendimento' : 'imovel'}
+                />
+              </motion.div>
             ))}
           </div>
         </div>
@@ -1021,18 +1029,21 @@ const PropertyDetailPage: React.FC = () => {
 
       {/* Property Buy Form Section */}
       <section className="py-16 sm:py-20 bg-gray-900">
-        <div className="text-center mb-8 sm:mb-12">
+        <motion.div className="text-center mb-8 sm:mb-12" {...aparecer()}>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-4">
             {tr('carlos.encontreTitulo')}
           </h2>
           <p className="text-base sm:text-lg text-white max-w-2xl mx-auto">
             {tr('carlos.encontreTexto')}
           </p>
-        </div>
-        <PropertyBuyForm />
+        </motion.div>
+        <motion.div {...aparecer(0.12)}>
+          <PropertyBuyForm />
+        </motion.div>
       </section>
 
     </div>
+    </MotionConfig>
   );
 };
 
