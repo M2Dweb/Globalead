@@ -202,7 +202,7 @@ const BlogPage: React.FC = () => {
       <section className="bg-white pb-16 pt-12 md:pb-20 md:pt-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {aCarregar ? (
-            <p className="py-10 text-center text-[#697a86]">{t('blog.aCarregarArtigos')}</p>
+            <p className="min-h-screen py-10 text-center text-[#697a86]">{t('blog.aCarregarArtigos')}</p>
           ) : !destaque ? (
             <div className="py-6 text-center text-[#697a86]">
               <Search className="mx-auto mb-4 h-10 w-10" aria-hidden="true" />

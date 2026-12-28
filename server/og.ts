@@ -11,6 +11,10 @@
  * ou null quando o pedido deve seguir para a SPA.
  */
 
+import { seo as seoPt } from '../src/i18n/locales/pt.json';
+import { seo as seoEn } from '../src/i18n/locales/en.json';
+import { ROTA_SEO } from '../src/lib/seoPaginas';
+
 export type Env = Record<string, string | undefined>;
 
 const CRAWLER_USER_AGENTS = [
@@ -28,10 +32,6 @@ const CRAWLER_USER_AGENTS = [
 
 const SITE_URL = 'https://globalead.pt';
 const DEFAULT_IMAGE = `${SITE_URL}/globalead-logo-background.png`;
-const DEFAULT_DESC =
-  'Especialistas em imobiliário, crédito habitação, certificação energética e seguros. Apoiamos todo o processo para comprar ou vender a sua casa em segurança.';
-const DEFAULT_DESC_EN =
-  'Specialists in property, mortgages, energy certification and insurance. We support the whole process of buying or selling your home safely.';
 
 // Idiomas: o português vive na raiz, o inglês em /en. Tem de estar alinhado
 // com src/i18n/languages.ts.
@@ -46,110 +46,19 @@ interface Meta {
   image?: string;
 }
 
-const PAGE_META: Record<string, Meta> = {
-  '/': {
-    title: 'Globalead Portugal | Imóveis, Crédito Habitação e Seguros',
-    description: DEFAULT_DESC,
-  },
-  '/sobre': {
-    title: 'Sobre Nós | Globalead Portugal',
-    description:
-      'Conheça a Globalead Portugal: a nossa história, valores e equipa especializada em imobiliário, crédito habitação, seguros e energia.',
-  },
-  '/imoveis': {
-    title: 'Comprar e Vender Imóveis | Globalead Portugal',
-    description:
-      'Compre ou venda o seu imóvel com a Globalead Portugal. Apartamentos, moradias e empreendimentos com acompanhamento completo.',
-  },
-  '/imoveis/lista': {
-    title: 'Catálogo de Imóveis | Globalead Portugal',
-    description:
-      'Veja o catálogo de imóveis disponíveis: apartamentos, moradias, terrenos e empreendimentos em todo o país.',
-  },
-  '/credito': {
-    title: 'Crédito Habitação | Análise e Comparação | Globalead Portugal',
-    description:
-      'Analisamos o seu perfil, comparamos soluções de crédito habitação e acompanhamos todo o processo até à escritura. Peça uma análise gratuita e sem compromisso.',
-  },
-  '/certificacao': {
-    title: 'Certificação Energética | Globalead Portugal',
-    description:
-      'Certificação energética de imóveis. Tratamos de todo o processo do certificado energético, obrigatório na venda ou arrendamento.',
-  },
-  '/carlos-goncalves': {
-    title: 'Carlos Gonçalves — Consultor | Globalead Portugal',
-    description:
-      'Carlos Gonçalves, consultor da Globalead Portugal com mais de 10 anos de experiência na compra, venda e crédito de imóveis.',
-  },
-  '/vender': {
-    title: 'Vender a sua casa | Globalead Portugal',
-    description:
-      'Conhecemos a sua situação, preparamos a estratégia para apresentar a sua casa ao mercado e acompanhamos a venda até à escritura. Peça um estudo de mercado.',
-    image: `${SITE_URL}/fotos/vender-partilha.jpg`,
-  },
-  '/recrutamento': {
-    title: 'Recrutamento: consultor imobiliário | Globalead Portugal',
-    description:
-      'Junte-se à equipa da Globalead Portugal. Procuramos consultores imobiliários, com ou sem experiência, com formação, acompanhamento e ferramentas próprias.',
-  },
-  '/contactos': {
-    title: 'Contactos | Globalead Portugal',
-    description:
-      'Entre em contacto com a Globalead Portugal. Fale connosco sobre imóveis, crédito habitação, seguros e energia.',
-  },
-};
-
-const PAGE_META_EN: Record<string, Meta> = {
-  '/': {
-    title: 'Globalead Portugal | Property, Mortgages and Insurance',
-    description: DEFAULT_DESC_EN,
-  },
-  '/sobre': {
-    title: 'About Us | Globalead Portugal',
-    description:
-      'Get to know Globalead Portugal: our story, our values, and a team that specialises in property, mortgages, insurance and energy.',
-  },
-  '/imoveis': {
-    title: 'Buy and Sell Property in Portugal | Globalead Portugal',
-    description:
-      'Buy or sell your property with Globalead Portugal. Apartments, houses and new developments, with full support throughout.',
-  },
-  '/imoveis/lista': {
-    title: 'Property Listings | Globalead Portugal',
-    description:
-      'Browse the properties available: apartments, houses, land and new developments across Portugal.',
-  },
-  '/credito': {
-    title: 'Mortgages and Calculator | Globalead Portugal',
-    description:
-      'Estimate your mortgage and see the monthly payment. We negotiate with the leading Portuguese banks — intermediation at no cost.',
-  },
-  '/certificacao': {
-    title: 'Energy Certification | Globalead Portugal',
-    description:
-      'Energy certificates for property. We handle the whole process for the certificate required by law when selling or letting.',
-  },
-  '/carlos-goncalves': {
-    title: 'Carlos Gonçalves — Consultant | Globalead Portugal',
-    description:
-      'Carlos Gonçalves, consultant at Globalead Portugal with over 10 years of experience in buying, selling and financing property.',
-  },
-  '/vender': {
-    title: 'What is your home worth? | Globalead Portugal',
-    description:
-      'Ask Globalead Portugal for a market study of your property. Leave your details and we will get in touch.',
-  },
-  '/recrutamento': {
-    title: 'Careers: real estate consultant | Globalead Portugal',
-    description:
-      'Join the Globalead Portugal team. We are looking for real estate consultants, with or without experience, with training, support and our own tools.',
-  },
-  '/contactos': {
-    title: 'Contact | Globalead Portugal',
-    description:
-      'Get in touch with Globalead Portugal. Talk to us about property, mortgages, insurance and energy.',
-  },
-};
+// 28/12: os títulos e as descrições das partilhas são os das próprias páginas (src/i18n/locales): antes estavam escritos aqui
+// outra vez, à mão, e ficavam para trás sempre que mudavam no site.
+type Textos = Record<string, string | { title: string; description?: string }>;
+const paginas = (textos: Textos): Record<string, Meta> =>
+  Object.fromEntries(
+    Object.entries({ '/': 'default', ...ROTA_SEO }).flatMap(([caminho, chave]) => {
+      const x = textos[chave];
+      if (!x || typeof x === 'string' || !x.description) return [];
+      return [[caminho, { title: x.title, description: x.description, ...(caminho === '/vender' ? { image: `${SITE_URL}/fotos/vender-partilha.jpg` } : {}) }]];
+    })
+  );
+const PAGE_META = paginas(seoPt as Textos);
+const PAGE_META_EN = paginas(seoEn as Textos);
 
 export function isCrawler(userAgent: string | null): boolean {
   if (!userAgent) return false;
@@ -175,14 +84,14 @@ function escapeHtml(text: string): string {
 
 const stripTags = (html: string) => html.replace(/<[^>]*>/g, '');
 
-type Row = Record<string, unknown> & { translations?: Record<string, Record<string, unknown>> | null };
+export type Row = Record<string, unknown> & { translations?: Record<string, Record<string, unknown>> | null };
 
 /**
  * Campo no idioma pedido, com recurso ao português.
  * Espelha src/lib/translations.ts — a pré-visualização no WhatsApp tem de
  * mostrar o mesmo texto que a página que o link abre.
  */
-function translatedField(row: Row, field: string, lang: Lang): string {
+export function translatedField(row: Row, field: string, lang: Lang): string {
   const original = typeof row[field] === 'string' ? (row[field] as string) : '';
   if (lang === 'pt') return original;
   const alternativa = row.translations?.[lang]?.[field];
@@ -285,7 +194,7 @@ async function propertyPage(env: Env, ref: string, lang: Lang, prefixo: string):
   return htmlResponse(
     buildHtml({
       title: `${titulo}${location ? ` - ${location}` : ''} | Globalead Portugal`,
-      description: (descricao ? stripTags(descricao) : lang === 'en' ? DEFAULT_DESC_EN : DEFAULT_DESC).substring(0, 200),
+      description: (descricao ? stripTags(descricao) : (lang === 'en' ? PAGE_META_EN : PAGE_META)['/'].description).substring(0, 200),
       image,
       url: `${SITE_URL}${prefixo}/imoveis/${encodeURIComponent(ref)}`,
       type: 'website',
@@ -303,9 +212,7 @@ async function blogPage(env: Env, ref: string, lang: Lang, prefixo: string): Pro
   const resumo = translatedField(post, 'excerpt', lang);
   const description = resumo
     ? stripTags(resumo).substring(0, 200)
-    : lang === 'en'
-      ? 'Specialists in property, mortgages, energy certification and insurance.'
-      : 'Especialistas em imobiliário, crédito habitação, certificação energética e seguros.';
+    : (lang === 'en' ? PAGE_META_EN : PAGE_META)['/'].description;
 
   return htmlResponse(
     buildHtml({

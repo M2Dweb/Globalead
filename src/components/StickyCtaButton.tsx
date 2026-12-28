@@ -3,6 +3,7 @@ import { Phone, MessageCircle, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
+// 28/12: o telefone e o WhatsApp são ligações (<a>), para a medição dos contactos as reconhecer (Analytics.tsx)
 const StickyCtaButton: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -29,6 +30,7 @@ const StickyCtaButton: React.FC = () => {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0 }}
           className="fixed bottom-6 right-6 z-50"
+          data-contacto-flutuante
         >
           <div className="relative">
             {/* Main CTA Button */}
@@ -51,11 +53,9 @@ const StickyCtaButton: React.FC = () => {
                   className="absolute bottom-16 right-0 bg-white rounded-lg shadow-xl p-4 min-w-48"
                 >
                   <div className="space-y-3">
-                    <button
-                      onClick={() => {
-                        window.open('tel:+351910647620', '_self');
-                        setIsExpanded(false);
-                      }}
+                    <a
+                      href="tel:+351910647620"
+                      onClick={() => setIsExpanded(false)}
                       className="flex items-center w-full text-left p-2 hover:bg-gray-50 rounded-lg transition-colors"
                     >
                       <Phone className="h-5 w-5 text-[#0d2233] mr-3" />
@@ -63,13 +63,13 @@ const StickyCtaButton: React.FC = () => {
                         <div className="font-medium text-gray-900">Ligar Agora</div>
                         <div className="text-sm text-gray-500">910 647 620</div>
                       </div>
-                    </button>
+                    </a>
 
-                    <button
-                      onClick={() => {
-                        window.open('https://wa.me/351910647620', '_blank');
-                        setIsExpanded(false);
-                      }}
+                    <a
+                      href="https://wa.me/351910647620"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setIsExpanded(false)}
                       className="flex items-center w-full text-left p-2 hover:bg-gray-50 rounded-lg transition-colors"
                     >
                       <MessageCircle className="h-5 w-5 text-green-600 mr-3" />
@@ -77,7 +77,7 @@ const StickyCtaButton: React.FC = () => {
                         <div className="font-medium text-gray-900">WhatsApp</div>
                         <div className="text-sm text-gray-500">Mensagem direta</div>
                       </div>
-                    </button>
+                    </a>
 
                     <Link
                       to="/contactos"

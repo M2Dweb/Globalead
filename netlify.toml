@@ -17,10 +17,13 @@
   to = "/.netlify/functions/:splat"
   status = 200
 
+# 28/12/2026: o site está na Cloudflare (globalead.pt). O endereço da Netlify era uma cópia completa do site, que o Google
+# podia encontrar; agora manda para o endereço certo, com o caminho e o que vier a seguir ao «?».
 [[redirects]]
   from = "/*"
-  to = "/index.html"
-  status = 200
+  to = "https://globalead.pt/:splat"
+  status = 301
+  force = true
 
 [[edge_functions]]
   function = "og-blog"

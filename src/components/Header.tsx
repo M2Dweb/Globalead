@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
 
@@ -9,7 +9,6 @@ const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,12 +46,12 @@ const Header: React.FC = () => {
   // Função para o botão CTA
   // «Quanto vale a minha casa?» abre a página /vender (a apresentação do serviço e, no fim, o pedido de estudo de mercado).
   // Já na /vender, desce até ao formulário.
-  const handleCTA = () => {
+  // 28/12: é uma ligação (<a>) e não um botão, para o Google a seguir e para se poder abrir noutro separador.
+  const handleCTA = (e: React.MouseEvent) => {
     setIsMenuOpen(false); // fecha dropdown mobile se estiver aberto
-    if (location.pathname === '/vender') {
+    if (location.pathname === '/vender' && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+      e.preventDefault();
       document.getElementById('pedido-estudo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      navigate('/vender');
     }
   };
 
@@ -76,10 +75,14 @@ const Header: React.FC = () => {
 
           {/* LOGO */}
           <Link to="/" className="flex items-center shrink-0">
+            {/* 28/12: o mesmo logótipo, em 490 px (o original tem 2048 × 790 px e 291 KB, para uma altura de 56 px). A proporção é a do
+                original, para o menu não se desviar */}
             <img
-              src="/logo.png"
+              src="/fotos/logo-cabecalho.png"
               alt="Globalead Portugal"
-              className="h-14 w-auto"
+              width={490}
+              height={189}
+              className="aspect-[2048/790] h-14 w-auto"
             />
           </Link>
 
@@ -109,7 +112,8 @@ const Header: React.FC = () => {
           {/* IDIOMA + BOTÃO CTA (DESKTOP) */}
           <div className="hidden xl:flex items-center gap-5 ml-6">
             <LanguageSwitcher onDark={shouldBeTransparent} />
-            <button
+            <Link
+              to="/vender"
               onClick={handleCTA}
               className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 border
                 ${
@@ -119,7 +123,7 @@ const Header: React.FC = () => {
                 }`}
             >
               {t('nav.cta')}
-            </button>
+            </Link>
           </div>
 
           {/* IDIOMA + MENU (MOBILE) — o seletor fica FORA do hamburguer.
@@ -169,7 +173,8 @@ const Header: React.FC = () => {
               ))}
 
               {/* MOBILE CTA */}
-              <button
+              <Link
+                to="/vender"
                 onClick={handleCTA}
                 className={`block w-full mt-4 px-4 py-3 text-center text-base font-semibold rounded-lg transition-all duration-200 ${
                   shouldBeTransparent
@@ -178,7 +183,7 @@ const Header: React.FC = () => {
                 }`}
               >
                 {t('nav.cta')}
-              </button>
+              </Link>
             </div>
           </div>
         )}

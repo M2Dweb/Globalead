@@ -2497,16 +2497,16 @@
     },
     "sobre": {
       "title": "Sobre Nós | Globalead Portugal",
-      "description": "Conheça a Globalead Portugal: a nossa história, valores e equipa especializada em imobiliário, crédito habitação, seguros e energia. Acompanhamento gratuito e personalizado."
+      "description": "Conheça a Globalead Portugal: a nossa história, os nossos valores e a equipa que acompanha quem vende e quem compra casa, com escritório na Trofa."
     },
     "imoveis": {
-      "title": "Comprar e Vender Imóveis | Globalead Portugal",
-      "description": "Compre ou venda o seu imóvel com a Globalead Portugal. Apartamentos, moradias e empreendimentos com acompanhamento completo, do primeiro contacto à escritura.",
+      "title": "Imóveis e empreendimentos à venda | Globalead Portugal",
+      "description": "Apartamentos, moradias e empreendimentos com o acompanhamento da Globalead Portugal, do primeiro contacto à escritura. Veja os imóveis em destaque.",
       "keywords": "comprar casa, vender imóvel, apartamentos, moradias, empreendimentos, mediação imobiliária, Portugal"
     },
     "imoveisLista": {
-      "title": "Catálogo de Imóveis | Globalead Portugal",
-      "description": "Veja o catálogo de imóveis disponíveis da Globalead Portugal: apartamentos, moradias, terrenos e empreendimentos em todo o país."
+      "title": "Apartamentos e moradias à venda | Globalead Portugal",
+      "description": "Apartamentos, moradias e empreendimentos à venda na Trofa, em Santo Tirso, no Porto e noutras zonas do país. Escolha por tipo, preço e localização."
     },
     "seguros": {
       "title": "Seguros Auto, Vida e Habitação | Globalead Portugal",
@@ -2523,20 +2523,20 @@
       "description": "Certificação energética de imóveis com a Globalead Portugal. Tratamos de todo o processo do certificado energético, obrigatório na venda ou arrendamento."
     },
     "carlos": {
-      "title": "Carlos Gonçalves — Consultor | Globalead Portugal",
-      "description": "Carlos Gonçalves, consultor da Globalead Portugal com mais de 10 anos de experiência. Acompanhamento próximo na compra, venda e crédito do seu imóvel."
+      "title": "Carlos Gonçalves, fundador da Globalead Portugal",
+      "description": "Carlos Gonçalves, fundador da Globalead Portugal, com mais de 10 anos de experiência. Acompanhamento próximo na compra, na venda e no crédito da sua casa."
     },
     "blog": {
-      "title": "Blog | Globalead Portugal",
-      "description": "Blog da Globalead Portugal: notícias, dicas e guias sobre imobiliário, crédito habitação, seguros e energia para o ajudar a decidir melhor."
+      "title": "Blog: comprar, vender e financiar casa | Globalead Portugal",
+      "description": "Notícias, dicas e guias da Globalead Portugal sobre comprar e vender casa, arrendamento, crédito habitação e impostos, para decidir com mais informação."
     },
     "vender": {
-      "title": "Vender a sua casa | Globalead Portugal",
-      "description": "Conhecemos a sua situação, preparamos a estratégia para apresentar a sua casa ao mercado e acompanhamos a venda até à escritura. Peça um estudo de mercado."
+      "title": "Vender casa na Trofa e em Santo Tirso | Globalead Portugal",
+      "description": "Quer vender casa na Trofa ou em Santo Tirso? Peça um estudo de mercado gratuito e conheça a estratégia da Globalead Portugal para o seu imóvel."
     },
     "contactos": {
-      "title": "Contactos | Globalead Portugal",
-      "description": "Entre em contacto com a Globalead Portugal. Fale com a nossa equipa sobre imóveis, crédito habitação, seguros e energia. Acompanhamento gratuito e personalizado."
+      "title": "Contactos e escritório na Trofa | Globalead Portugal",
+      "description": "Fale com a Globalead Portugal por telefone, WhatsApp, email ou no escritório da Trofa, na Rua Dom Pedro V. Respondemos a quem vende e a quem compra casa."
     },
     "termos": {
       "title": "Termos e Condições | Globalead Portugal",
@@ -2554,9 +2554,9 @@
       "title": "Administração | Globalead Portugal"
     },
     "default": {
-      "title": "Globalead Portugal | Imóveis, Crédito Habitação e Seguros",
-      "description": "Especialistas em imobiliário, crédito habitação, certificação energética e seguros. Apoiamos todo o processo para comprar ou vender a sua casa em segurança.",
-      "keywords": "imóveis, mediação imobiliária, crédito habitação, seguros, certificação energética, energia, alarmes, Portugal, Porto, Lisboa, casa, apartamento, moradia"
+      "title": "Globalead Portugal | Imobiliária na Trofa",
+      "description": "Imobiliária com escritório na Trofa. Acompanhamos quem quer vender ou comprar casa na Trofa, em Santo Tirso e na região do Porto, até à escritura.",
+      "keywords": "imobiliária na Trofa, vender casa, comprar casa, estudo de mercado, crédito habitação, certificação energética, Trofa, Santo Tirso, Porto"
     },
     "servMediacao": "Mediação Imobiliária",
     "servMediacaoDesc": "Compra, venda e arrendamento de imóveis",

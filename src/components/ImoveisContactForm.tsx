@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { aparecer } from '../lib/aparecer';
 import { sendEmail, FormData } from '../utils/emailService';
+import { trackEvent } from './Analytics';
 
 // Formulário curto da página Imóveis: painel azul-escuro com o texto à esquerda
 // e um cartão claro com os campos essenciais à direita.
@@ -82,6 +83,9 @@ const ImoveisContactForm: React.FC = () => {
       const assunto = objetivo ? `${ASSUNTO} · ${objetivo}` : ASSUNTO;
       const success = await sendEmail({ ...formData, assunto });
       if (success) {
+        // Medição (28/12; só para quem aceitou os cookies): conta com os pedidos da /vender e da página inicial, que no CRM
+        // vão para o mesmo sítio (Estudos de Mercado). Só o que a pessoa escolheu, nunca os dados dela
+        trackEvent('pedido_estudo_mercado', { origem: 'site', formulario: 'imoveis', objetivo: objetivo || 'nao_indicado' });
         setSubmitStatus('success');
         setFormData(VAZIO);
         setObjetivo('');

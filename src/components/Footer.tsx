@@ -263,6 +263,7 @@ const Footer: React.FC = () => {
             src="/G.png"
             width={1356}
             height={322}
+            loading="lazy"
             className="hidden h-auto w-64 flex-none cursor-pointer md:block lg:w-[236px] xl:w-[308px]"
             onClick={() => window.open('https://www.instagram.com/globalead.pt/', '_blank')}
             alt="Globalead Logo"

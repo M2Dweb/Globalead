@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ChevronLeft, ChevronRight, Bed, Bath, Square, MapPin, Mail, Facebook, MessageCircle, Send, Twitter, Clock, Bell, Search, Heart, AlertCircle, PlayCircle, Car } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { supabase, getPropertyByRef } from '../lib/supabase';
+import SEOHead from '../components/SEOHead';
+import { supabase, comRepeticao, getPropertyByRef, naoExiste } from '../lib/supabase';
+import { dadosIniciais } from '../lib/dadosIniciais';
+import { SITE_URL } from '../lib/empresa';
+import { alternativas } from '../lib/seoPaginas';
+import { descricaoDoImovel, tituloDoImovel } from '../lib/seoImoveis';
 import { sendEmail, FormData } from '../utils/emailService';
 import ContentRenderer from '../components/ContentRenderer';
 import PropertyCardSothebys from '../components/PropertyCardSothebys';
@@ -11,7 +15,7 @@ import HoverVideo from '../components/HoverVideo';
 import { imageUrl, onImageCdnError } from '../lib/imageUrl';
 import { getPropertyImages } from '../lib/propertyImages';
 import { useTranslatedRow, hasTranslation, TRANSLATABLE_FIELDS } from '../lib/translations';
-import { pathForLang, type Lang } from '../i18n/languages';
+import { DEFAULT_LANG, pathForLang, type Lang } from '../i18n/languages';
 import { useTranslation } from 'react-i18next';
 import { motion, MotionConfig } from 'framer-motion';
 import { aparecer, aparecerAlto, esbater } from '../lib/aparecer';
@@ -40,11 +44,17 @@ const PropertyDetailPage: React.FC = () => {
   const { ref } = useParams<{ ref: string }>();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
-  const [property, setProperty] = useState<any | null>(null);
+  // 28/12: quem entra diretamente num imóvel já o recebe no HTML (server/pagina.ts), sem esperar pela base de dados
+  const doServidor = () => {
+    const p = dadosIniciais<any>('imovel');
+    return p && p.ref === ref ? p : null;
+  };
+  const [property, setProperty] = useState<any | null>(doServidor);
   const [similarProperties, setSimilarProperties] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !doServidor());
+  const [semImovel, setSemImovel] = useState(false);
   const navigate = useNavigate();
-  const [selectedPropertyType, setSelectedPropertyType] = useState<any>(null);
+  const [selectedPropertyType, setSelectedPropertyType] = useState<any>(() => doServidor()?.property_types?.[0] || null);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [formData, setFormData] = useState<Partial<FormData>>({
     nome: '',
@@ -75,10 +85,12 @@ const PropertyDetailPage: React.FC = () => {
         setLoading(false);
         return;
       }
+      if (doServidor()) return; // acabou de ser lido pelo servidor
 
       try {
-        const { data, error } = await getPropertyByRef(ref);
+        const { data, error } = await comRepeticao(() => getPropertyByRef(ref));
 
+        setSemImovel(naoExiste(error));
         if (error) {
           console.error('Erro ao carregar propriedade:', error);
           setProperty(null);
@@ -118,6 +130,7 @@ const PropertyDetailPage: React.FC = () => {
 
     fetchProperty();
     fetchSimilarProperties();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 
   useEffect(() => {
@@ -259,6 +272,8 @@ const PropertyDetailPage: React.FC = () => {
   if (!property) {
     return (
       <div className="min-h-screen flex items-center justify-center">
+        {/* só quando o imóvel não existe (ou deixou de estar publicado): uma falha da base de dados não o tira do Google */}
+        {semImovel && <SEOHead title={`${tr('naoEncontrada.titulo')} | Globalead Portugal`} noindex lang={i18n.language as Lang} />}
         <div className="text-xl text-red-600">{tr('imovel.naoEncontrado')}</div>
       </div>
     );
@@ -267,16 +282,16 @@ const PropertyDetailPage: React.FC = () => {
   // Dados estruturados (Schema.org) do imóvel para resultados ricos no Google
   const priceValue = Number(selectedPropertyType?.price || property.price) || 0;
   const plainDescription = propertyDescription.replace(/<[^>]*>?/gm, '').substring(0, 300);
-  const metaDescription = propertyDescription.replace(/<[^>]*>?/gm, '').substring(0, 160);
   // Sem tradução guardada, /en mostra o anúncio em português. O canonical
   // aponta então para a versão portuguesa, para as duas páginas não
   // competirem uma com a outra nos resultados de pesquisa.
-  const caminhoPt = `/imoveis/${ref || property.ref || property.id}`;
-  const canonicalUrl = `https://globalead.pt${
-    hasTranslation(property, i18n.language, TRANSLATABLE_FIELDS.properties)
-      ? pathForLang(i18n.language as Lang, caminhoPt)
-      : caminhoPt
-  }`;
+  const caminhoPt = `/imoveis/${encodeURIComponent(ref || property.ref || property.id)}`;
+  const emIngles = hasTranslation(property, 'en', TRANSLATABLE_FIELDS.properties);
+  const lingua = i18n.language as Lang;
+  const linguaDoTexto = lingua !== DEFAULT_LANG && emIngles ? lingua : DEFAULT_LANG;
+  const canonicalUrl = `${SITE_URL}${pathForLang(linguaDoTexto, caminhoPt)}`;
+  // o título e a descrição que aparecem no Google (iguais aos do servidor); na página continua o título do anúncio
+  const metaDescription = descricaoDoImovel(propertyDescription, property, linguaDoTexto);
   const isAvailable = !property.availability_status || property.availability_status === 'disponivel';
 
   const propertyStructuredData = {
@@ -324,37 +339,23 @@ const PropertyDetailPage: React.FC = () => {
   // subir): é para ela que os botões da barra saltam e tem a caixa que fica fixa ao descer.
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-white">
-      <Helmet>
-        <title>{`${propertyTitle} | Globalead Portugal`}</title>
-        <meta name="description" content={metaDescription} />
-        <link rel="canonical" href={canonicalUrl} />
-        
-        {/* Open Graph / Facebook */}
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:title" content={`${propertyTitle} - ${formatPrice(selectedPropertyType?.price || property.price)}`} />
-        <meta property="og:description" content={metaDescription} />
-        <meta property="og:image" content={propertyImages[0]} />
-
-        {/* Twitter */}
-        <meta property="twitter:card" content="summary_large_image" />
-        <meta property="twitter:url" content={canonicalUrl} />
-        <meta property="twitter:title" content={propertyTitle} />
-        <meta property="twitter:description" content={metaDescription} />
-        <meta property="twitter:image" content={propertyImages[0]} />
-
-        {/* Dados estruturados do imóvel */}
-        <script type="application/ld+json">
-          {JSON.stringify(propertyStructuredData)}
-        </script>
-      </Helmet>
+    {/* os 72 px do cabeçalho ficam aqui dentro (eram uma margem da barra, que empurrava a página toda ao aparecer) */}
+    <div className="min-h-screen bg-white pt-[72px]">
+      <SEOHead
+        title={tituloDoImovel(propertyTitle, property, linguaDoTexto)}
+        description={metaDescription || undefined}
+        image={propertyImages[0]}
+        url={canonicalUrl}
+        lang={lingua}
+        alternates={emIngles ? alternativas(caminhoPt) : []}
+        dados={[propertyStructuredData]}
+      />
 
       {/* Barra fixa superior com os dados do imóvel.
           Encostada diretamente ao header (fixed, 72px de altura: logo h-14 + py-2).
           Nas páginas de imóvel os breadcrumbs estão desligados (ver App.tsx), por
           isso não há faixa branca vazia entre o header e esta barra. */}
-      <div className="sticky top-[72px] z-30 mt-[72px] bg-[#0d2233] text-white shadow-md">
+      <div className="sticky top-[72px] z-30 bg-[#0d2233] text-white shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-3 sm:gap-4">
           <button
             onClick={() => navigate(-1)}
@@ -364,12 +365,13 @@ const PropertyDetailPage: React.FC = () => {
             <ChevronLeft className="h-5 w-5" />
           </button>
 
-          <div className="min-w-0 flex-1">
+          {/* 28/12: o que já se via na barra é o título principal da página (era um <div>); o aspeto é o mesmo */}
+          <h1 className="min-w-0 flex-1">
             {/* Empreendimento → mostra o NOME; imóvel normal → mostra a localização */}
-            <p className="text-sm font-medium truncate">
+            <span className="block text-sm font-medium truncate">
               {property.type === 'empreendimento' ? propertyTitle : property.location || propertyTitle}
-            </p>
-            <p className="text-xs text-blue-200 truncate">
+            </span>{' '}
+            <span className="block text-xs font-normal text-blue-200 truncate">
               <span className="font-semibold text-white">
                 {property.type === 'empreendimento'
                   ? priceValue > 0
@@ -383,8 +385,8 @@ const PropertyDetailPage: React.FC = () => {
                     <> · {propertyTypeLabelKeys[property.type] ? tr(propertyTypeLabelKeys[property.type]) : property.type} {tr('imovel.quartos', { n: property.bedrooms })}</>
                   )}
               {property.ref && <> (ref: {property.ref})</>}
-            </p>
-          </div>
+            </span>
+          </h1>
 
           {/* Métricas (desktop) */}
           {property.type !== 'empreendimento' && (
@@ -670,7 +672,7 @@ const PropertyDetailPage: React.FC = () => {
             {/* Description (os detalhes passaram para a barra fixa no topo) */}
             <div className="lg:col-span-2">
               <motion.div className="bg-gray-50 p-6 rounded-xl mb-8" {...aparecerAlto()}>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">{tr('imovel.descricao')}</h3>
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">{tr('imovel.descricao')}</h2>
                 <div className="text-gray-700 leading-relaxed">
                   <ContentRenderer content={propertyDescription} />
                 </div>

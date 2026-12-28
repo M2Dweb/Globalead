@@ -5,13 +5,22 @@ import { Calendar } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { motion, MotionConfig } from 'framer-motion';
 import { aparecer, aparecerAlto } from '../lib/aparecer';
-import { supabase, getBlogPostByRef } from '../lib/supabase';
+import { supabase, comRepeticao, getBlogPostByRef, naoExiste } from '../lib/supabase';
+import { dadosIniciais } from '../lib/dadosIniciais';
+import { SITE_URL, dadosDoArtigo } from '../lib/empresa';
+import { alternativas, descricaoSeo, tituloSeo } from '../lib/seoPaginas';
 import ContentRenderer from '../components/ContentRenderer';
 import NewsletterBanner from '../components/NewsletterBanner';
-import { useTranslatedRow, hasTranslation, TRANSLATABLE_FIELDS } from '../lib/translations';
-import { pathForLang, type Lang } from '../i18n/languages';
+import { useTranslatedRow, hasTranslation, translationSelect, withTranslations, TRANSLATABLE_FIELDS } from '../lib/translations';
+import { DEFAULT_LANG, LANG_META, pathForLang, type Lang } from '../i18n/languages';
 import SEOHead from '../components/SEOHead';
 
+// «Outras notícias»: só o que os cartões mostram. Antes vinha também o texto inteiro de cada uma (alguns têm megabytes, por
+// causa das fotografias coladas no texto) e o artigo ficava à espera.
+const CAMPOS_CARTAO = `id, ref, title, excerpt, image, category, read_time, ${translationSelect(['title', 'excerpt'])}`;
+
+// Cada artigo tem um só H1: o título do topo, a não ser que o texto já traga o seu (três artigos). O aspeto não muda.
+const temH1 = (html: string) => /<h1[\s>]/i.test(html);
 
 const categories = [
   { id: 'imobiliario', name: 'Imobiliário' },
@@ -28,48 +37,70 @@ const BlogPostPage: React.FC = () => {
   // Artigo no idioma da página, com recurso ao português.
   const tRow = useTranslatedRow();
   const { ref } = useParams<{ ref: string }>();
-  const [post, setPost] = useState<any>(null);
+  // 28/12: quem entra diretamente num artigo já o recebe no HTML (server/pagina.ts); o Google deixou de poder encontrar a
+  // página em «A carregar…» quando a base de dados demora
+  const doServidor = () => {
+    const a = dadosIniciais<any>('artigo');
+    return a && a.ref === ref ? a : null;
+  };
+  const [post, setPost] = useState<any>(doServidor);
   const [otherPosts, setOtherPosts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !doServidor());
+  const [semArtigo, setSemArtigo] = useState(false);
 
   useEffect(() => {
-    const fetchPost = async () => {
-      try {
-        const { data: postData } = await getBlogPostByRef(ref || '');
-
-        const { data: otherData } = await supabase
-          .from('blog_posts')
-          .select('*')
-          .neq('ref', ref)
-          .order('date', { ascending: false })
-          .limit(5);
-
-        setPost(postData);
-        setOtherPosts(otherData || []);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPost();
+    let ativo = true;
+    // o texto só falta no HTML quando é enorme (fotografias coladas): nesse caso, pede-se aqui
+    if (!doServidor()?.content) {
+      comRepeticao(() => getBlogPostByRef(ref || '')).then(
+        ({ data, error }) => {
+          if (!ativo) return;
+          if (error) console.error(error);
+          setPost((atual: any) => data || (atual?.ref === ref ? atual : null));
+          setSemArtigo(naoExiste(error));
+          setLoading(false);
+        },
+        () => ativo && setLoading(false)
+      );
+    }
+    // as outras notícias vêm à parte: não atrasam o artigo
+    supabase
+      .from('blog_posts')
+      .select(CAMPOS_CARTAO)
+      .neq('ref', ref)
+      .order('date', { ascending: false })
+      .limit(5)
+      .then(({ data }) => { if (ativo) setOtherPosts(withTranslations(data as unknown as Record<string, unknown>[] | null)); });
+    return () => { ativo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 
-  if (loading) return <p className="text-center py-20">{t('comum.aCarregar')}</p>;
-  if (!post) return <p className="text-center py-20">{t('blog.artigoNaoEncontrado')}</p>;
+  // a espera ocupa o ecrã inteiro, para o rodapé não aparecer primeiro e saltar depois
+  if (loading) return <p className="min-h-screen text-center py-20">{t('comum.aCarregar')}</p>;
+  if (!post) {
+    return (
+      <>
+        {/* só quando o artigo não existe mesmo: uma falha da base de dados não tira a página do Google */}
+        {semArtigo && <SEOHead title={`${t('naoEncontrada.titulo')} | Globalead Portugal`} noindex lang={i18n.language as Lang} />}
+        <p className="text-center py-20">{t('blog.artigoNaoEncontrado')}</p>
+      </>
+    );
+  }
 
   const postTitle: string = tRow(post, 'title') || '';
   const postExcerpt: string = tRow(post, 'excerpt') || '';
 
   // Artigo sem tradução: /en mostra o texto português, por isso o canonical
   // aponta para a versão portuguesa em vez de criar um duplicado.
-  const caminhoPt = `/blog/${ref}`;
-  const canonicalUrl = `https://globalead.pt${
-    hasTranslation(post, i18n.language, TRANSLATABLE_FIELDS.blog_posts)
-      ? pathForLang(i18n.language as Lang, caminhoPt)
-      : caminhoPt
-  }`;
+  const caminhoPt = `/blog/${encodeURIComponent(ref || '')}`;
+  const emIngles = hasTranslation(post, 'en', TRANSLATABLE_FIELDS.blog_posts);
+  const lingua = i18n.language as Lang;
+  const traduzido = lingua !== DEFAULT_LANG && emIngles;
+  const canonicalUrl = `${SITE_URL}${traduzido ? pathForLang(lingua, caminhoPt) : caminhoPt}`;
+  const descricao = descricaoSeo(postExcerpt);
+  const imagem = post.image?.startsWith('http') ? post.image : `${SITE_URL}${post.image}`;
+  const postContent: string = tRow(post, 'content') || '';
+  const TituloDoTopo = temH1(postContent) ? 'div' : 'h1';
 
   // 22/12 (pedido do Carlos: «quero esse efeito em todas as paginas do site»): o artigo, as outras notícias e o botão aparecem ao
   // deslizar, como na /credito (src/lib/aparecer.ts); a fotografia do topo fica parada. O artigo usa a variante para blocos altos
@@ -78,11 +109,17 @@ const BlogPostPage: React.FC = () => {
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white">
       <SEOHead
-        title={`${postTitle} | Globalead Portugal`}
-        description={postExcerpt ? postExcerpt.replace(/<[^>]*>/g, '').substring(0, 200) : undefined}
-        image={post.image?.startsWith('http') ? post.image : `https://globalead.pt${post.image}`}
+        title={tituloSeo(postTitle)}
+        description={descricao || undefined}
+        image={imagem}
         url={canonicalUrl}
         type="article"
+        lang={lingua}
+        alternates={emIngles ? alternativas(caminhoPt) : []}
+        dados={[dadosDoArtigo({
+          titulo: postTitle, descricao, imagem, data: post.date || undefined, url: canonicalUrl,
+          htmlLang: LANG_META[traduzido ? lingua : DEFAULT_LANG].htmlLang,
+        })]}
       />
       {/* Banner */}
       <section
@@ -94,8 +131,8 @@ const BlogPostPage: React.FC = () => {
         }}
       >
         <div className="absolute inset-0 bg-black opacity-50"></div>
-        {/* Não usamos h1 aqui — o título é o H1 dentro do conteúdo do artigo (sem duplicação para SEO) */}
-        <div className="text-3xl mt-10 font-bold relative z-10 text-center px-4 text-white">{postTitle}</div>
+        {/* 28/12: o título é o H1 da página (era sempre um <div>, e quase nenhum artigo tinha um H1 no texto) */}
+        <TituloDoTopo className="text-3xl mt-10 font-bold relative z-10 text-center px-4 text-white">{postTitle}</TituloDoTopo>
       </section>
 
       {/* Conteúdo + Sidebar */}
@@ -108,7 +145,9 @@ const BlogPostPage: React.FC = () => {
             <span>{t('home.por', { autor: post.author })}</span>
           </div>
 
-          <ContentRenderer content={tRow(post, 'content')} className="prose-headings:text-gray-900 prose-p:text-gray-700" />
+          {postContent
+            ? <ContentRenderer content={postContent} className="prose-headings:text-gray-900 prose-p:text-gray-700" />
+            : <p className="text-gray-500">{t('comum.aCarregar')}</p>}
         </motion.article>
 
         {/* Sidebar com outras notícias */}

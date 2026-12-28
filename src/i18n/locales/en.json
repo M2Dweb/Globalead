@@ -1483,16 +1483,16 @@
     },
     "sobre": {
       "title": "About Us | Globalead Portugal",
-      "description": "Get to know Globalead Portugal: our story, our values, and a team that specialises in property, mortgages, insurance and energy. Free, personal support throughout."
+      "description": "Get to know Globalead Portugal: our story, our values and the team that supports people selling and buying homes, from our office in Trofa."
     },
     "imoveis": {
-      "title": "Buy and Sell Property in Portugal | Globalead Portugal",
-      "description": "Buy or sell your property with Globalead Portugal. Apartments, houses and new developments, with full support from the first conversation to the deed.",
+      "title": "Homes and new developments for sale | Globalead Portugal",
+      "description": "Apartments, houses and new developments with the support of Globalead Portugal, from the first conversation to the deed. See the featured properties.",
       "keywords": "buy property portugal, sell property, apartments, houses, new developments, estate agent, Portugal"
     },
     "imoveisLista": {
-      "title": "Property Listings | Globalead Portugal",
-      "description": "Browse the properties available through Globalead Portugal: apartments, houses, land and new developments across Portugal."
+      "title": "Apartments and houses for sale | Globalead Portugal",
+      "description": "Apartments, houses and new developments for sale in Trofa, Santo Tirso, Porto and other areas of Portugal. Choose by type, price and location."
     },
     "seguros": {
       "title": "Car, Life and Home Insurance | Globalead Portugal",
@@ -1509,20 +1509,20 @@
       "description": "Energy certificates for property with Globalead Portugal. We handle the whole process for the certificate that is required by law when selling or letting."
     },
     "carlos": {
-      "title": "Carlos Gonçalves — Consultant | Globalead Portugal",
-      "description": "Carlos Gonçalves, consultant at Globalead Portugal with over 10 years of experience. Close support when buying, selling or financing your property."
+      "title": "Carlos Gonçalves, founder of Globalead Portugal",
+      "description": "Carlos Gonçalves, founder of Globalead Portugal, with over 10 years of experience. Close support when buying, selling or financing your home."
     },
     "blog": {
-      "title": "Blog | Globalead Portugal",
-      "description": "The Globalead Portugal blog: news, tips and guides on property, mortgages, insurance and energy, to help you decide well."
+      "title": "Blog: buying, selling and financing a home | Globalead Portugal",
+      "description": "News, tips and guides from Globalead Portugal on buying and selling homes, renting, mortgages and taxes, to help you decide well."
     },
     "vender": {
-      "title": "What is your home worth? | Globalead Portugal",
-      "description": "Ask Globalead Portugal for a market study of your property. Leave your details and we will get in touch."
+      "title": "Sell your home in Trofa and Santo Tirso | Globalead Portugal",
+      "description": "Thinking of selling your home in Trofa or Santo Tirso? Ask for a free market study and see how Globalead Portugal would plan the sale."
     },
     "contactos": {
-      "title": "Contact | Globalead Portugal",
-      "description": "Get in touch with Globalead Portugal. Talk to our team about property, mortgages, insurance and energy. Free, personal support."
+      "title": "Contact and office in Trofa | Globalead Portugal",
+      "description": "Talk to Globalead Portugal by phone, WhatsApp, email or at our office in Trofa, on Rua Dom Pedro V. We help people selling and buying homes."
     },
     "termos": {
       "title": "Terms & Conditions | Globalead Portugal",
@@ -1540,9 +1540,9 @@
       "title": "Administration | Globalead Portugal"
     },
     "default": {
-      "title": "Globalead Portugal | Property, Mortgages and Insurance",
-      "description": "Specialists in property, mortgages, energy certification and insurance. We support the whole process of buying or selling your home safely.",
-      "keywords": "property portugal, estate agent, mortgage, insurance, energy certificate, Porto, Lisbon, house, apartment"
+      "title": "Globalead Portugal | Estate agency in Trofa",
+      "description": "Estate agency based in Trofa, Portugal. We support people selling or buying a home in Trofa, Santo Tirso and the Porto region, all the way to the deed.",
+      "keywords": "estate agency Trofa, sell home, buy home, market study, mortgage, energy certificate, Trofa, Santo Tirso, Porto"
     },
     "servMediacao": "Estate Agency",
     "servMediacaoDesc": "Buying, selling and letting property",

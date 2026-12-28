@@ -11,12 +11,10 @@ import PreferencePopup from './components/PreferencePopup';
 import MediaProtection from './components/MediaProtection';
 import MaintenancePage from './pages/MaintenancePage';
 import i18n from './i18n';
-import {
-  LANGUAGES,
-  basenameFor,
-  getLangFromPathname,
-  pathForLang,
-} from './i18n/languages';
+import { basenameFor, getLangFromPathname } from './i18n/languages';
+import { SITE_URL } from './lib/empresa';
+import { PAGINAS_FIXAS, ROTA_SEO, alternativas, enderecoCanonico, normalizarCaminho } from './lib/seoPaginas';
+import { dadosIniciais } from './lib/dadosIniciais';
 
 // pages (lazy-loaded para reduzir o bundle inicial e acelerar o carregamento)
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -49,8 +47,6 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 // ############################################################
 const MAINTENANCE_MODE = false;
 
-const SITE_URL = 'https://globalead.pt';
-
 // O idioma sai do endereço uma única vez, no arranque. Trocar de idioma navega
 // para o outro endereço e a página recarrega — ver LanguageSwitcher.
 const LANG = getLangFromPathname(window.location.pathname);
@@ -65,22 +61,7 @@ interface PageSeo {
 
 // SEO por página. Os textos vivem nos ficheiros de tradução (secção "seo"),
 // por isso o /en tem títulos e descrições próprios em vez dos portugueses.
-const ROTA_SEO: Record<string, string> = {
-  '/sobre': 'sobre',
-  '/imoveis': 'imoveis',
-  '/imoveis/lista': 'imoveisLista',
-  '/credito': 'credito',
-  '/certificacao': 'certificacao',
-  '/carlos-goncalves': 'carlos',
-  '/blog': 'blog',
-  '/contactos': 'contactos',
-  '/vender': 'vender',
-  '/recrutamento': 'recrutamento',
-  '/termos-condicoes': 'termos',
-  '/politica-privacidade': 'privacidade',
-  '/resolucao-litigios': 'litigios',
-};
-
+// A lista das páginas está em lib/seoPaginas.ts (a mesma que o servidor usa).
 const getSeo = (path: string): PageSeo => {
   const canonical = path === '/' || path === '/home' ? `${SITE_URL}/` : `${SITE_URL}${path}`;
 
@@ -92,8 +73,9 @@ const getSeo = (path: string): PageSeo => {
   const chave = ROTA_SEO[path];
   if (!chave) {
     // Páginas dinâmicas (/imoveis/:ref, /blog/:ref) definem o próprio SEO;
-    // aqui garantimos apenas o canonical correto.
-    return { url: canonical };
+    // aqui garantimos apenas o canonical correto e, enquanto a página não
+    // carrega, o título que já veio no HTML (server/pagina.ts).
+    return { url: canonical, ...dadosIniciais<{ title: string; description: string }>('cabeca') };
   }
 
   const title = i18n.t(`seo.${chave}.title`);
@@ -178,24 +160,26 @@ const AppLayout: React.FC = () => {
    };
 
    const breadcrumbs = getBreadcrumbs();
-   const isCarlosGoncalvesPage = location.pathname === '/carlos-goncalves';
+   // «/vender/» e «/Vender» são a mesma página que «/vender» (28/12)
+   const caminho = normalizarCaminho(location.pathname);
+   const isCarlosGoncalvesPage = caminho === '/carlos-goncalves';
    // Na /vender a janela «Não encontra o que procura?» (para quem procura casa) não aparece: tapava o pedido de estudo de mercado
-   const isVenderPage = location.pathname === '/vender';
+   const isVenderPage = caminho === '/vender';
    // Na lista de imóveis também não (28/12, pedido do Carlos)
-   const semPopup = isVenderPage || location.pathname === '/recrutamento' || /^\/imoveis\/lista\/?$/.test(location.pathname);
-   const baseSeo = getSeo(location.pathname);
+   const semPopup = isVenderPage || caminho === '/recrutamento' || caminho === '/imoveis/lista';
+   const baseSeo = getSeo(caminho);
 
    // O react-router corre com basename, por isso `location.pathname` vem sempre
    // sem o prefixo de idioma. O canonical e os hreflang têm de o repor.
    const bareUrl = baseSeo.url.replace(SITE_URL, '') || '/';
    const seo = {
      ...baseSeo,
-     url: `${SITE_URL}${pathForLang(LANG, bareUrl)}`,
+     url: enderecoCanonico(bareUrl, LANG),
      lang: LANG,
-     alternates: LANGUAGES.map((code) => ({
-       lang: code,
-       url: `${SITE_URL}${pathForLang(code, bareUrl)}`,
-     })),
+     // os imóveis e os artigos dizem os seus (só os que têm tradução)
+     alternates: PAGINAS_FIXAS.includes(bareUrl) ? alternativas(bareUrl) : [],
+     // um endereço que não existe fica fora do Google (e sem canonical), como no servidor (server/pagina.ts)
+     noindex: !PAGINAS_FIXAS.includes(bareUrl) && !/^\/(blog|imoveis)\/[^/]+$/.test(bareUrl),
    };
 
    // Manutenção: substitui o site todo.
@@ -216,7 +200,9 @@ const AppLayout: React.FC = () => {
       /> 
       
       <main>
-        <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><LoadingSpinner size="lg" /></div>}>
+        {/* 28/12: enquanto a página não chega, a espera ocupa o ecrã inteiro. Antes, o rodapé aparecia primeiro e depois era
+            empurrado para baixo (era quase todo o salto que se via no telemóvel). */}
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><LoadingSpinner size="lg" /></div>}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/home" element={<HomePage />} />
