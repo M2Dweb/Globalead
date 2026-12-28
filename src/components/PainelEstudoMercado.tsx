@@ -49,7 +49,8 @@ const PainelEstudoMercado: React.FC<{ idTitulo: string; titulo: string; texto: s
         <h2 id={idTitulo} className="text-3xl font-bold text-white md:text-4xl">{titulo}</h2>
         {texto && <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-relaxed text-white md:text-lg">{texto}</p>}
       </motion.div>
-      <motion.div className="mt-8 md:mt-10" {...esbater(0.12)}>{formulario}</motion.div>
+      {/* data-nosnippet: o Google não mostra o texto do formulário (a autorização) por baixo do título da página nos resultados */}
+      <motion.div data-nosnippet className="mt-8 md:mt-10" {...esbater(0.12)}>{formulario}</motion.div>
     </div>
   </section>
 );

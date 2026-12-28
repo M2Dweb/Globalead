@@ -1295,7 +1295,7 @@ const FormularioPedido: React.FC = () => {
       </fieldset>
 
       {/* Duas colunas no computador (uma no telemóvel): o pedido à esquerda, o contacto à direita */}
-      <div className="grid bg-[#fbfcfd] lg:grid-cols-2">
+      <div data-nosnippet className="grid bg-[#fbfcfd] lg:grid-cols-2">
         <div role="group" aria-labelledby="cr-form-pedido" className="min-w-0 p-5 lg:p-7">
           <TituloColuna id="cr-form-pedido" numero={1}>
             {tx('pedidoTitulo')}
@@ -1380,7 +1380,7 @@ const FormularioPedido: React.FC = () => {
 
       {/* Zona de baixo (Opção 2): no computador a metade esquerda fica vazia de propósito; à direita, a autorização e, logo
           por baixo, o botão a toda a largura da coluna. No telemóvel, ambos a toda a largura, por baixo dos campos. */}
-      <div className="grid border-t border-[#e6edf3] lg:grid-cols-2">
+      <div data-nosnippet className="grid border-t border-[#e6edf3] lg:grid-cols-2">
         <div className="hidden lg:block" aria-hidden="true" />
         <div className="px-5 py-4 lg:px-7">
           <label className="flex items-start gap-3 text-sm leading-relaxed text-gray-600">

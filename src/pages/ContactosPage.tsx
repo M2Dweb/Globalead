@@ -203,7 +203,7 @@ const ContactosPage: React.FC = () => {
                 className={`${campo} h-auto min-h-[120px] resize-y py-3`}
               />
             </div>
-            <div className="mt-1 flex flex-col gap-5 md:col-span-2 md:flex-row md:items-center md:justify-between md:gap-8">
+            <div data-nosnippet className="mt-1 flex flex-col gap-5 md:col-span-2 md:flex-row md:items-center md:justify-between md:gap-8">
               <label className="flex cursor-pointer items-start gap-3 text-[14px] leading-[1.5] text-[#243b4c]">
                 <input
                   type="checkbox"

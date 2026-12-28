@@ -146,7 +146,7 @@ const ImoveisContactForm: React.FC = () => {
             <p className="text-[13px] text-[#697a86]">{t('imoveis.contacto.obrigatorios')}</p>
           </div>
 
-          <div className="grid grid-cols-1 min-[651px]:grid-cols-2 gap-x-[18px] gap-y-[17px]">
+          <div data-nosnippet className="grid grid-cols-1 min-[651px]:grid-cols-2 gap-x-[18px] gap-y-[17px]">
             <div className="flex flex-col gap-[7px]">
               <label htmlFor="ic-nome" className={labelClass}>{t('imoveis.contacto.nome')} *</label>
               <input
@@ -249,7 +249,7 @@ const ImoveisContactForm: React.FC = () => {
           {/* como na imagem do Carlos (15/12): à esquerda a autorização e o texto legal, cada um numa linha no computador, e à
               direita o botão de cantos pouco redondos; no telemóvel fica tudo empilhado. Para caberem, o cartão ficou mais largo
               (colunas 1/1.5, intervalo 64 px, margem lateral 32 px; com 1fr à esquerda o título fica com todo o espaço que sobra) e o título passou de 58 para 54 px no máximo */}
-          <div className="mt-[18px] flex flex-col items-stretch gap-6 min-[651px]:flex-row min-[651px]:items-center min-[651px]:justify-between min-[651px]:gap-4">
+          <div data-nosnippet className="mt-[18px] flex flex-col items-stretch gap-6 min-[651px]:flex-row min-[651px]:items-center min-[651px]:justify-between min-[651px]:gap-4">
             <div className="min-w-0 flex-1">
               <label className="flex items-start gap-3 cursor-pointer">
                 <input

@@ -439,7 +439,7 @@ const FormularioCandidatura: React.FC<{ f: Formulario; versaoTextos: string; per
   );
 
   return (
-    <div id="formulario-candidatura" tabIndex={-1} className="scroll-mt-24 rounded-[18px] bg-[#fbfbfa] p-5 text-[#102535] outline-none sm:rounded-[22px] sm:p-8">
+    <div id="formulario-candidatura" data-nosnippet tabIndex={-1} className="scroll-mt-24 rounded-[18px] bg-[#fbfbfa] p-5 text-[#102535] outline-none sm:rounded-[22px] sm:p-8">
       {enviado ? (
         <div ref={recebidoRef} tabIndex={-1} className="py-8 outline-none" aria-live="polite">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#79b2e9] text-white">
