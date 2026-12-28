@@ -8,6 +8,54 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
 
+    <!-- 28/12: em cada publicação desaparecem os ficheiros da versão anterior, e quem tinha o site aberto via a página em branco ao
+         mudar de página (ou ao abrir o site durante a troca). O servidor responde com esta página no lugar do ficheiro que falta, e o
+         navegador guarda essa resposta. Agora os ficheiros voltam a ser pedidos, sem usar os guardados, e a página recarrega sozinha,
+         no máximo 5 vezes em 2 minutos. Os motores de busca ficam de fora: não guardam a contagem de uma página para a outra.
+         Também usado em src/lib/versaoNova.ts. -->
+    <script>
+      (function () {
+        var CHAVE = 'globalead-versao', ESPERAS = [0, 3000, 8000, 15000, 25000], aRecarregar = false, aAbrir = true;
+        var ficheiro = /\/assets\/[^?#]+\.(js|css)$/, motorDeBusca = /bot|crawl|spider|google|lighthouse/i.test(navigator.userAgent);
+        window.__recuperarVersao = function (erro) {
+          if (motorDeBusca) return false;
+          if (aRecarregar) return true;
+          var vezes = 0;
+          try {
+            var g = JSON.parse(sessionStorage.getItem(CHAVE) || '{}');
+            if (Date.now() - g.quando < 120000) vezes = g.vezes;
+            if (vezes >= ESPERAS.length) return false;
+            sessionStorage.setItem(CHAVE, JSON.stringify({ vezes: vezes + 1, quando: Date.now() }));
+          } catch (e) { return false; }
+          aRecarregar = true;
+          setTimeout(function () {
+            var pedir = {}, juntar = function (u) { if (u && ficheiro.test(u) && u.indexOf(location.origin) === 0) pedir[u] = 1; };
+            [].forEach.call(document.querySelectorAll('script[src], link[href]'), function (e) { juntar(e.src || e.href); });
+            [].forEach.call(performance.getEntriesByType('resource'), function (e) { juntar(e.name); });
+            juntar((/https?:\S+\.js/.exec(String(erro)) || [])[0]);
+            var ir = function () { location.reload(); };
+            setTimeout(ir, 8000);
+            Promise.all(Object.keys(pedir).map(function (u) {
+              return fetch(u, { cache: 'reload' }).then(function (r) { return r.text(); }).catch(function () {});
+            })).then(ir);
+          }, ESPERAS[vezes]);
+          return true;
+        };
+        // no Chrome, um ficheiro de estilos que falta não dá erro: fica ligado à página, mas vazio
+        window.__faltaAspeto = function () {
+          return [].some.call(document.querySelectorAll('link[rel="stylesheet"][href*="/assets/"]'), function (l) {
+            try { return l.sheet && !l.sheet.cssRules.length; } catch (e) { return false; }
+          });
+        };
+        addEventListener('DOMContentLoaded', function () { if (window.__faltaAspeto()) window.__recuperarVersao(); });
+        addEventListener('load', function () { aAbrir = false; });
+        addEventListener('error', function (e) {
+          var a = e.target;
+          if (aAbrir && a && ficheiro.test(a.src || a.href || '')) window.__recuperarVersao();
+        }, true);
+      })();
+    </script>
+
     <!-- Cormorant Garamond — usada APENAS nos cabeçalhos novos da homepage.
          O resto do site mantém a fonte antiga (default do sistema).
          28/12: carrega sem parar a página (antes, o site inteiro esperava por ela). -->
