@@ -1,21 +1,18 @@
-import React, { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, MapPin, Search, X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { distritoComNome, locaisDosImoveis, semAcentos, type Local } from '../lib/locais';
-import { enderecoDaListagem, formatarPreco, PRECO_MAX, PRECO_MIN, QUARTOS, rotuloQuartos, SEM_FILTROS } from '../lib/filtrosImoveis';
-
-// a barra do preço só se carrega quando alguém abre o campo (a página inicial não fica mais pesada)
-const FiltroPreco = lazy(() => import('./FiltroPreco'));
+import { distritoComNome, semAcentos, type Local } from '../lib/locais';
+import { formatarPreco, PRECO_MAX, PRECO_MIN, PRECOS, QUARTOS, rotuloQuartos, type FiltrosImoveis } from '../lib/filtrosImoveis';
+import DeAte from './DeAte';
 
 /**
- * Barra de pesquisa de imóveis da página inicial (ponto H-01 do documento de 08/12): Localização, Tipologia e Preço e o botão
- * «Pesquisar», que abre a listagem com os filtros aplicados e no endereço.
+ * Barra de pesquisa da listagem de imóveis (/imoveis/lista): Localização, Tipologia e Preço e o botão «Pesquisar». Nasceu na página
+ * inicial (ponto H-01 do documento de 08/12), de onde o Carlos a tirou a 16/12; desde 23/12 é o topo da listagem.
  *
- * - Localização: distrito, concelho ou freguesia. Sugere os locais onde há imóveis publicados; também aceita texto livre.
- * - Tipologia e Preço: as mesmas opções e o mesmo intervalo dos filtros da listagem (src/lib/filtrosImoveis.ts).
- * - No computador, tudo numa linha; no telemóvel, um campo por baixo do outro e o botão a toda a largura.
+ * - Localização: distrito, concelho, freguesia ou a referência do imóvel (GL-016). Sugere os locais onde há imóveis disponíveis.
+ * - Os resultados mudam logo, a cada escolha; «Pesquisar» (ou Enter) desce até eles.
+ * - No computador, tudo numa linha; no telemóvel fica só a localização: a tipologia e o preço estão em «Filtros», para os
+ *   imóveis aparecerem logo no primeiro ecrã.
  * - Desenho (imagem do Carlos, 12/12): ícones azuis, nomes dos campos a negrito, valores legíveis do mesmo tamanho, linhas finas
  *   entre os campos e o botão azul-marinho do site.
  * - Com o teclado: as setas percorrem as listas, Enter escolhe, Esc fecha.
@@ -27,14 +24,14 @@ const CAIXA = 'absolute left-0 right-0 z-30 rounded-xl border border-[#e2ebf3] b
 // a linha do foco fica por dentro do campo, sem tocar nas linhas que separam os campos
 const CAMPO = 'flex min-h-[64px] w-full items-center gap-3.5 rounded-2xl px-5 text-left -outline-offset-[5px] sm:min-h-[68px] sm:gap-2.5 sm:pl-4 sm:pr-3 lg:min-h-[92px] lg:gap-3 lg:pl-5 xl:gap-5 xl:pl-8 xl:pr-5';
 // a altura de cada lista aberta: sem espaço por baixo (a barra fica no fundo do primeiro ecrã), abre para cima
-const ALTURA = { local: 316, quartos: 244, preco: 150 };
+const ALTURA = { local: 316, quartos: 244, preco: 160 };
 const CABECALHO = 72;
 const ROTULO = 'block text-base font-bold leading-tight text-[#0d2233] xl:text-lg xl:leading-[22px]';
 const VALOR = 'mt-0.5 block truncate text-[15px] leading-snug lg:text-sm xl:text-base xl:leading-[22px]';
 const POR_ESCOLHER = 'text-[#4a5b6e]';
-// a linha fina entre os campos (no telemóvel, na horizontal; a partir do tablet, na vertical)
+// a linha fina entre os campos (a partir do tablet; no telemóvel só há um campo)
 const LINHA =
-  'border-b border-[#e3ebf4] sm:border-b-0 sm:after:pointer-events-none sm:after:absolute sm:after:inset-y-4 sm:after:right-0 sm:after:w-px ' +
+  'sm:after:pointer-events-none sm:after:absolute sm:after:inset-y-4 sm:after:right-0 sm:after:w-px ' +
   'sm:after:bg-[#dbe5f0] lg:after:inset-y-[18px]';
 
 // os três ícones, todos com o mesmo traço: o alfinete é o da lucide; a casa com porta e as moedas empilhadas são as da imagem
@@ -64,9 +61,18 @@ const Seta: React.FC<{ aberta: boolean }> = ({ aberta }) => (
   <ChevronDown aria-hidden="true" className={`h-5 w-5 flex-none text-[#0d2233] transition-transform motion-reduce:transition-none lg:h-[22px] lg:w-[22px] xl:h-7 xl:w-7 ${aberta ? 'rotate-180' : ''}`} strokeWidth={2} />
 );
 
-const PesquisaImoveis: React.FC = () => {
+type Props = {
+  /** os valores com que a barra abre (para os mudar de fora, a página troca a «key») */
+  inicial: FiltrosImoveis;
+  /** os locais das sugestões */
+  locais: Local[];
+  aoMudar: (f: Partial<FiltrosImoveis>) => void;
+  /** «Pesquisar» ou Enter */
+  aoPesquisar: () => void;
+};
+
+const PesquisaImoveis: React.FC<Props> = ({ inicial, locais, aoMudar, aoPesquisar }) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const id = useId();
   const raiz = useRef<HTMLFormElement>(null);
   const campoLocal = useRef<HTMLInputElement>(null);
@@ -75,30 +81,30 @@ const PesquisaImoveis: React.FC = () => {
   const listaQuartos = useRef<HTMLUListElement>(null);
 
   const [aberto, setAberto] = useState<Painel>(null);
-  const [texto, setTexto] = useState('');
-  const [escolha, setEscolha] = useState<Local | null>(null);
-  const [quartos, setQuartos] = useState('all');
-  const [preco, setPreco] = useState<[number, number]>([PRECO_MIN, PRECO_MAX]);
+  const doDistrito = inicial.distrito === 'all' ? '' : inicial.distrito;
+  const [texto, setTexto] = useState(inicial.local || doDistrito);
+  const [escolha, setEscolha] = useState<Local | null>(() =>
+    texto ? { nome: texto, tipo: inicial.local ? 'concelho' : 'distrito', dentroDe: '' } : null
+  );
+  const [quartos, setQuartos] = useState(inicial.quartos);
+  const [preco, setPreco] = useState<[number, number]>(inicial.preco);
   const [ativo, setAtivo] = useState(-1); // a opção marcada (com o teclado ou com o rato), na lista aberta
   const comTeclado = useRef(false);
   const [paraCima, setParaCima] = useState(false);
   const caixa = `${CAIXA} ${paraCima ? 'bottom-full mb-2' : 'top-full sm:mt-2'}`;
 
-  // os locais com imóveis publicados (pedidos pouco depois de a página abrir, para as sugestões aparecerem logo)
-  const [locais, setLocais] = useState<Local[] | null>(null);
-  const pedido = useRef(false);
-  const carregarLocais = () => {
-    if (pedido.current) return;
-    pedido.current = true;
-    supabase.from('properties').select('location').eq('is_published', true).then(
-      ({ data, error }) => setLocais(error ? [] : locaisDosImoveis(data || [])),
-      () => setLocais([])
-    );
-  };
+  // cada escolha segue logo para a página (a primeira vez são os valores que ela mandou). Um distrito vai para o filtro
+  // «Distrito»; um concelho, uma freguesia, uma referência ou outro texto, para a pesquisa
+  const mudou = useRef({ local: false, resto: false });
   useEffect(() => {
-    const espera = window.setTimeout(carregarLocais, 1000);
-    return () => window.clearTimeout(espera);
-  }, []);
+    if (!mudou.current.local) { mudou.current.local = true; return; }
+    const distrito = escolha ? (escolha.tipo === 'distrito' ? escolha.nome : '') : distritoComNome(texto);
+    aoMudar({ distrito: distrito || 'all', local: distrito ? '' : texto });
+  }, [texto, escolha]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!mudou.current.resto) { mudou.current.resto = true; return; }
+    aoMudar({ quartos, preco });
+  }, [quartos, preco]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // fecha ao carregar fora da barra
   useEffect(() => {
@@ -127,7 +133,7 @@ const PesquisaImoveis: React.FC = () => {
       setParaCima(abaixo < ALTURA[p] && top - CABECALHO > abaixo);
     }
     setAberto(p);
-    if (p === 'local') { carregarLocais(); setAtivo(-1); }
+    if (p === 'local') setAtivo(-1);
     if (p === 'quartos') {
       setAtivo(Math.max(0, opcoesQuartos.findIndex(o => o.valor === quartos)));
       window.setTimeout(() => listaQuartos.current?.focus());
@@ -138,7 +144,7 @@ const PesquisaImoveis: React.FC = () => {
   // Localização: as sugestões, por distritos, concelhos e freguesias (com um local escolhido, mostra-os todos outra vez)
   const grupos = useMemo(() => {
     const termo = escolha ? '' : semAcentos(texto);
-    const visiveis = (locais || []).filter(l => !termo || semAcentos(l.nome).includes(termo));
+    const visiveis = locais.filter(l => !termo || semAcentos(l.nome).includes(termo));
     return (['distrito', 'concelho', 'freguesia'] as const)
       .map(tipo => ({ tipo, itens: visiveis.filter(l => l.tipo === tipo) }))
       .filter(g => g.itens.length > 0);
@@ -209,9 +215,9 @@ const PesquisaImoveis: React.FC = () => {
 
   const pesquisar = (e: React.FormEvent) => {
     e.preventDefault();
-    // um distrito vai para o filtro «Distrito» da listagem; um concelho, uma freguesia ou outro texto, para a pesquisa
-    const distrito = escolha ? (escolha.tipo === 'distrito' ? escolha.nome : '') : distritoComNome(texto);
-    navigate(enderecoDaListagem({ ...SEM_FILTROS, distrito: distrito || 'all', local: distrito ? '' : texto, quartos, preco }));
+    setAberto(null);
+    campoLocal.current?.blur();
+    aoPesquisar();
   };
 
   return (
@@ -243,9 +249,8 @@ const PesquisaImoveis: React.FC = () => {
               aria-activedescendant={comSugestoes && ativo >= 0 ? `${id}-local-${ativo}` : undefined}
               autoComplete="off"
               enterKeyHint="search"
-              placeholder={t('home.pesquisa.localPlaceholder')}
+              placeholder={t('lista.pesquisaPlaceholder')}
               value={texto}
-              onFocus={carregarLocais}
               onClick={() => abrir('local')}
               onChange={e => { setTexto(e.target.value); setEscolha(null); setAtivo(-1); if (aberto !== 'local') abrir('local'); }}
               onKeyDown={teclasLocal}
@@ -301,8 +306,8 @@ const PesquisaImoveis: React.FC = () => {
         )}
       </div>
 
-      {/* Tipologia: as opções do filtro «Quartos» da listagem */}
-      <div className={`relative ${LINHA}`}>
+      {/* Tipologia (no telemóvel, em «Filtros») */}
+      <div className={`relative hidden sm:block ${LINHA}`}>
         <button
           ref={botaoQuartos}
           type="button"
@@ -349,9 +354,9 @@ const PesquisaImoveis: React.FC = () => {
         )}
       </div>
 
-      {/* Preço: a mesma barra da listagem (no telemóvel abre dentro da caixa, para o botão «Pesquisar» ficar sempre à vista) */}
+      {/* Preço (no telemóvel, em «Filtros») */}
       <div
-        className={`relative ${LINHA} sm:after:hidden lg:after:block`}
+        className={`relative hidden sm:block ${LINHA} sm:after:hidden lg:after:block`}
         onKeyDown={e => { if (e.key === 'Escape' && aberto === 'preco') { e.preventDefault(); setAberto(null); botaoPreco.current?.focus(); } }}
       >
         <button
@@ -371,23 +376,18 @@ const PesquisaImoveis: React.FC = () => {
           <Seta aberta={aberto === 'preco'} />
         </button>
         {aberto === 'preco' && (
-          <div id={`${id}-preco`} role="dialog" aria-label={t('home.pesquisa.preco')} className={`${caixa} px-5 pb-2 pt-4 max-sm:static max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:shadow-none sm:left-auto sm:w-[340px]`}>
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="text-[15px] font-semibold tabular-nums text-[#0d2233]">{formatarPreco(preco[0])} – {formatarPreco(preco[1])}</p>
-              {comPreco && (
-                <button type="button" onClick={() => setPreco([PRECO_MIN, PRECO_MAX])} className={`rounded text-sm font-medium text-[#1689cd] hover:underline ${FOCO}`}>
-                  {t('filtros.limpar')}
-                </button>
-              )}
-            </div>
-            <Suspense fallback={<div className="h-[70px]" />}>
-              <FiltroPreco valor={preco} mudar={setPreco} rotulos={[t('home.pesquisa.precoMinimo'), t('home.pesquisa.precoMaximo')]} />
-            </Suspense>
+          <div id={`${id}-preco`} role="dialog" aria-label={t('home.pesquisa.preco')} className={`${caixa} px-5 pb-5 pt-4 sm:left-auto sm:w-[360px]`}>
+            <DeAte nome={t('home.pesquisa.preco')} valor={preco} limites={[PRECO_MIN, PRECO_MAX]} opcoes={PRECOS} formatar={formatarPreco} mudar={setPreco} />
+            {comPreco && (
+              <button type="button" onClick={() => setPreco([PRECO_MIN, PRECO_MAX])} className={`mt-3 rounded text-sm font-medium text-[#1f5d99] hover:underline ${FOCO}`}>
+                {t('filtros.limpar')}
+              </button>
+            )}
           </div>
         )}
       </div>
 
-      <div className="p-3 sm:col-span-3 lg:col-span-1 lg:flex lg:items-center lg:px-4 lg:py-0 xl:px-5">
+      <div className="hidden p-3 sm:col-span-3 sm:block lg:col-span-1 lg:flex lg:items-center lg:px-4 lg:py-0 xl:px-5">
         <button
           type="submit"
           className="inline-flex h-[52px] w-full items-center justify-center gap-3 rounded-xl bg-[#0d2233] px-8 text-[17px] font-bold text-white transition-colors hover:bg-[#163a55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1689cd] lg:h-14 lg:px-6 xl:px-8 xl:text-lg"
