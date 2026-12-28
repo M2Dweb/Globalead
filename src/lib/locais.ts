@@ -79,7 +79,7 @@ for (const [distrito, nomes] of Object.entries(CONCELHOS_POR_DISTRITO)) {
 }
 
 // as freguesias que já apareceram sozinhas no campo da localização (sem o concelho ao lado)
-const CONCELHO_DA_FREGUESIA: Record<string, string> = { 'vila das aves': 'Santo Tirso' };
+const CONCELHO_DA_FREGUESIA: Record<string, string> = { 'vila das aves': 'Santo Tirso', vilamoura: 'Loulé' };
 
 /** O distrito com este nome, escrito como no filtro (ou '' se não for um distrito). */
 export const distritoComNome = (nome: unknown): string => {
