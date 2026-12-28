@@ -1,4 +1,4 @@
-import React, { useEffect, lazy, Suspense } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -15,25 +15,26 @@ import { basenameFor, getLangFromPathname } from './i18n/languages';
 import { SITE_URL } from './lib/empresa';
 import { PAGINAS_FIXAS, ROTA_SEO, alternativas, enderecoCanonico, normalizarCaminho } from './lib/seoPaginas';
 import { dadosIniciais } from './lib/dadosIniciais';
+import { lazyPagina } from './lib/versaoNova';
 
 // pages (lazy-loaded para reduzir o bundle inicial e acelerar o carregamento)
-const HomePage = lazy(() => import('./pages/HomePage'));
-const SobrePage = lazy(() => import('./pages/SobrePage'));
-const ImoveisPage = lazy(() => import('./pages/ImoveisPage'));
-const ContactosPage = lazy(() => import('./pages/ContactosPage'));
-const VenderPage = lazy(() => import('./pages/VenderPage'));
-const PropertyListPage = lazy(() => import('./pages/PropertyListPage'));
-const PropertyDetailPage = lazy(() => import('./pages/PropertyDetailPage'));
-const CreditoPage = lazy(() => import('./pages/CreditoPage'));
-const RecrutamentoPage = lazy(() => import('./pages/RecrutamentoPage'));
-const CertificacaoPage = lazy(() => import('./pages/CertificacaoPage'));
-const BlogPage = lazy(() => import('./pages/BlogPage'));
-const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
-const CarlosGoncalvesPage = lazy(() => import('./pages/CarlosGoncalvesPage'));
-const PoliticaPrivacidade = lazy(() => import('./pages/PoliticaPrivacidade'));
-const TermosCondicoes = lazy(() => import('./pages/TermosCondicoes'));
-const ResolucaoLitigios = lazy(() => import('./pages/ResolucaoLitigios'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const HomePage = lazyPagina(() => import('./pages/HomePage'));
+const SobrePage = lazyPagina(() => import('./pages/SobrePage'));
+const ImoveisPage = lazyPagina(() => import('./pages/ImoveisPage'));
+const ContactosPage = lazyPagina(() => import('./pages/ContactosPage'));
+const VenderPage = lazyPagina(() => import('./pages/VenderPage'));
+const PropertyListPage = lazyPagina(() => import('./pages/PropertyListPage'));
+const PropertyDetailPage = lazyPagina(() => import('./pages/PropertyDetailPage'));
+const CreditoPage = lazyPagina(() => import('./pages/CreditoPage'));
+const RecrutamentoPage = lazyPagina(() => import('./pages/RecrutamentoPage'));
+const CertificacaoPage = lazyPagina(() => import('./pages/CertificacaoPage'));
+const BlogPage = lazyPagina(() => import('./pages/BlogPage'));
+const BlogPostPage = lazyPagina(() => import('./pages/BlogPostPage'));
+const CarlosGoncalvesPage = lazyPagina(() => import('./pages/CarlosGoncalvesPage'));
+const PoliticaPrivacidade = lazyPagina(() => import('./pages/PoliticaPrivacidade'));
+const TermosCondicoes = lazyPagina(() => import('./pages/TermosCondicoes'));
+const ResolucaoLitigios = lazyPagina(() => import('./pages/ResolucaoLitigios'));
+const NotFoundPage = lazyPagina(() => import('./pages/NotFoundPage'));
 
  
 // ############################################################

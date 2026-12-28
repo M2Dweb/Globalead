@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 
 import pt from './locales/pt.json';
 import { DEFAULT_LANG, getLangFromPathname } from './languages';
+import { semFicheiro } from '../lib/versaoNova';
 
 /**
  * O idioma é lido do endereço no arranque e não volta a mudar durante a
@@ -36,6 +37,8 @@ export const textosProntos: Promise<void> =
         .then(({ default: en }) => {
           i18n.addResourceBundle('en', 'translation', en, true, true);
         })
+        // numa versão nova do site, volta a tentar antes de desistir (lib/versaoNova)
+        .catch(semFicheiro)
         .catch(() => undefined);
 
 export default i18n;

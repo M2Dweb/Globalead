@@ -18,6 +18,7 @@ import { comDestaquePrimeiro, ehCasa, ehEmpreendimento, filtrarImoveis, ordenarI
 import { locaisDosImoveis, semAcentos } from '../lib/locais';
 import { supabase } from '../lib/supabase';
 import { useTranslatedRow } from '../lib/translations';
+import { semFicheiro } from '../lib/versaoNova';
 
 /*
  * Página /imoveis/lista (23/12/2026, pedido do Carlos: «vamos melhorar esta página»):
@@ -103,7 +104,7 @@ const PropertyListPage: React.FC = () => {
     if (!noMapa || Mapa) return;
     let ativo = true;
     setErroMapa(false);
-    import('../components/MapaImoveis').then(
+    import('../components/MapaImoveis').catch(semFicheiro).then(
       m => { if (ativo) setMapa(() => m.default); },
       () => { if (ativo) setErroMapa(true); }
     );
