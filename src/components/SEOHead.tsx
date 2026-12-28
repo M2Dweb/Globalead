@@ -2,8 +2,8 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_LANG, LANG_META, type Lang } from '../i18n/languages';
-
-const SITE_URL = 'https://globalead.pt';
+import { SITE_URL, dadosDaEmpresa } from '../lib/empresa';
+import { canonicoDe } from '../lib/seoPaginas';
 
 interface SEOHeadProps {
   title?: string;
@@ -17,6 +17,8 @@ interface SEOHeadProps {
   lang?: Lang;
   /** Endereços da mesma página nos outros idiomas, para as etiquetas hreflang. */
   alternates?: { lang: Lang; url: string }[];
+  /** Dados estruturados só desta página (um artigo, o serviço da /vender…). */
+  dados?: Record<string, unknown>[];
 }
 
 const SEOHead: React.FC<SEOHeadProps> = ({
@@ -29,6 +31,7 @@ const SEOHead: React.FC<SEOHeadProps> = ({
   noindex = false,
   lang = DEFAULT_LANG,
   alternates = [],
+  dados = [],
 }) => {
   const { t } = useTranslation();
   const meta = LANG_META[lang];
@@ -38,51 +41,20 @@ const SEOHead: React.FC<SEOHeadProps> = ({
   const keywords = keywordsProp || t('seo.default.keywords');
   const absoluteImage = image.startsWith('http') ? image : `${SITE_URL}${image}`;
 
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'RealEstateAgent',
-        '@id': `${SITE_URL}/#organization`,
-        name: 'Globalead Portugal',
-        url: SITE_URL,
-        logo: `${SITE_URL}/globalead-logo-background.png`,
-        image: `${SITE_URL}/globalead-logo-background.png`,
-        description,
-        telephone: '+351910647620',
-        priceRange: '€€',
-        areaServed: { '@type': 'Country', name: 'Portugal' },
-        address: { '@type': 'PostalAddress', addressCountry: 'PT' },
-        sameAs: [
-          'https://www.facebook.com/globalead',
-          'https://www.instagram.com/globalead',
-          'https://www.linkedin.com/company/globalead',
-        ],
-        knowsLanguage: ['pt-PT', 'en'],
-        makesOffer: [
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: t('seo.servMediacao'), description: t('seo.servMediacaoDesc') } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: t('seo.servCredito'), description: t('seo.servCreditoDesc') } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: t('seo.servSeguros'), description: t('seo.servSegurosDesc') } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: t('seo.servCertificacao'), description: t('seo.servCertificacaoDesc') } },
-        ],
-      },
-      {
-        '@type': 'WebSite',
-        '@id': `${SITE_URL}/#website`,
-        url: SITE_URL,
-        name: 'Globalead Portugal',
-        description,
-        inLanguage: meta.htmlLang,
-        publisher: { '@id': `${SITE_URL}/#organization` },
-      },
-    ],
-  };
+  // A empresa e o site: sempre iguais (lib/empresa.ts), para não haver duas versões nas páginas com dois SEOHead.
+  const empresa = dadosDaEmpresa(lang, meta.htmlLang, {
+    descricao: t('seo.default.description'),
+    servicos: ['Mediacao', 'Credito', 'Seguros', 'Certificacao'].map((s) => ({ nome: t(`seo.serv${s}`), descricao: t(`seo.serv${s}Desc`) })),
+  });
+  // Páginas ainda sem tradução: o canonical do /en aponta para a versão portuguesa (ver seoPaginas.ts)
+  const canonical = canonicoDe(url);
 
   return (
     <Helmet>
       <html lang={meta.htmlLang} />
       <title>{title}</title>
-      <link rel="canonical" href={url} />
+      {/* uma página fora do Google (noindex) não aponta para outra */}
+      {!noindex && <link rel="canonical" href={canonical} />}
 
       {/* hreflang: diz ao Google que estas páginas são a mesma coisa noutro
           idioma, em vez de conteúdo duplicado. O x-default aponta para o
@@ -107,7 +79,7 @@ const SEOHead: React.FC<SEOHeadProps> = ({
       <meta property="og:description" content={description} />
       <meta property="og:image" content={absoluteImage} />
       <meta property="og:image:alt" content={title} />
-      <meta property="og:url" content={url} />
+      <meta property="og:url" content={canonical} />
       <meta property="og:site_name" content="Globalead Portugal" />
       <meta property="og:locale" content={meta.ogLocale} />
 
@@ -118,7 +90,10 @@ const SEOHead: React.FC<SEOHeadProps> = ({
       <meta name="twitter:image" content={absoluteImage} />
 
       {/* Structured Data */}
-      <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
+      <script type="application/ld+json">{JSON.stringify(empresa)}</script>
+      {dados.map((d, i) => (
+        <script key={i} type="application/ld+json">{JSON.stringify(d)}</script>
+      ))}
     </Helmet>
   );
 };

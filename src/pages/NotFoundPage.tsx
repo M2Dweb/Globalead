@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Home } from 'lucide-react';
 import SEOHead from '../components/SEOHead';
+import type { Lang } from '../i18n/languages';
 
 const NotFoundPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center bg-white px-4 py-24">
-      <SEOHead title={`${t('naoEncontrada.titulo')} | Globalead Portugal`} noindex />
+      <SEOHead title={`${t('naoEncontrada.titulo')} | Globalead Portugal`} noindex lang={i18n.language as Lang} />
       <div className="text-center max-w-md">
         <p className="text-7xl sm:text-8xl font-bold text-[#79b2e9]">404</p>
         <h1 className="mt-4 text-2xl sm:text-3xl font-bold text-gray-900">

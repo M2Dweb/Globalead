@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 declare global {
   interface Window {
@@ -10,8 +10,29 @@ declare global {
 // ⚠️ Este componente já não carrega scripts automaticamente.
 // Os scripts só são carregados via loadAnalytics() após consentimento do utilizador (RGPD).
 const Analytics: React.FC = () => {
+  useEffect(() => {
+    document.addEventListener('click', medirContacto, true);
+    return () => document.removeEventListener('click', medirContacto, true);
+  }, []);
   return null;
 };
+
+/**
+ * Cliques no telefone e no WhatsApp (28/12), à parte dos pedidos enviados pelos formulários: «clique_telefone» e
+ * «clique_whatsapp», só para quem aceitou os cookies (sem gtag, o trackEvent não faz nada). Vão a página e o sítio do
+ * clique; nunca o número nem dados de quem clica. Os botões de partilhar (wa.me/?text=…) não são contactos: não contam.
+ */
+function medirContacto(e: MouseEvent) {
+  const ligacao = e.target instanceof Element ? e.target.closest('a[href]') : null;
+  if (!ligacao) return;
+  const href = ligacao.getAttribute('href') || '';
+  const meio = /^tel:/i.test(href)
+    ? 'telefone'
+    : /^https:\/\/(wa\.me\/\d|api\.whatsapp\.com\/send\/?\?phone=\d)/i.test(href) ? 'whatsapp' : '';
+  if (!meio) return;
+  const sitio = ligacao.closest('footer') ? 'rodape' : ligacao.closest('[data-contacto-flutuante]') ? 'botao_flutuante' : 'pagina';
+  trackEvent(`clique_${meio}`, { pagina: window.location.pathname, sitio });
+}
 
 // IDs de tracking. Os Measurement IDs do GA4 são públicos (não são segredos).
 const GA_MEASUREMENT_ID: string = 'G-RSGENRFCW0';

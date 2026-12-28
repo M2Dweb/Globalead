@@ -1,10 +1,9 @@
 // Configuração do site na Cloudflare (Workers com assets estáticos).
 //
 // O `npm run build` gera o dist/ e o `npx wrangler deploy` publica-o. Os
-// pedidos vão diretamente para os ficheiros do dist/ (fotos, vídeos, assets),
-// exceto os caminhos de run_worker_first, que passam primeiro pelo
-// server/worker.ts: as páginas com pré-visualização própria para o WhatsApp,
-// Facebook e LinkedIn, e as funções da /api.
+// pedidos dos ficheiros (fotos, vídeos, assets) vão diretamente para o dist/;
+// os outros (run_worker_first) passam primeiro pelo server/worker.ts: as
+// páginas, o sitemap e as funções da /api.
 //
 // Segredos (Settings → Variables and Secrets, tipo "Secret"; não ficam aqui):
 //   SUPABASE_SERVICE_ROLE_KEY  e  BREVO_API_KEY
@@ -19,25 +18,31 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // Qualquer caminho que não seja um ficheiro devolve o index.html (SPA)
+    // Qualquer caminho que não seja um ficheiro devolve o index.html (SPA).
+    // As páginas passam pelo Worker, que responde 404 às que não existem.
     "not_found_handling": "single-page-application",
+    // 28/12: tudo passa pelo Worker (as páginas saem já com o título e os
+    // dados, server/pagina.ts), menos os ficheiros. Um «!» manda sobre o «/*».
+    // O /admin e o /sw.js ficam de fora por causa do _redirects e do _headers,
+    // que não se aplicam às respostas do Worker.
     "run_worker_first": [
-      "/",
-      "/sobre",
-      "/imoveis",
-      "/imoveis/*",
-      "/seguros",
-      "/credito",
-      "/certificacao",
-      "/carlos-goncalves",
-      "/vender",
-      "/recrutamento",
-      "/contactos",
-      "/blog/*",
-      "/en",
-      "/en/*",
-      "/api/*",
-      "/.netlify/functions/*"
+      "/*",
+      "!/assets/*",
+      "!/fotos/*",
+      "!/videos/*",
+      "!/carlos/*",
+      "!/equipa/*",
+      "!/marcas/*",
+      "!/logos-bancos/*",
+      "!/testemonials/*",
+      "!/admin",
+      "!/admin/*",
+      "!/Admin",
+      "!/sw.js",
+      "!/manifest.json",
+      "!/robots.txt",
+      "!/logo.png",
+      "!/globalead-logo-background.png"
     ]
   },
   // Bucket das fotos e vídeos, para a /api/r2-list

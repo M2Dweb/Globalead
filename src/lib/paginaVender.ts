@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { supabase } from './supabase';
+import { dadosIniciais } from './dadosIniciais';
 import ORIGEM from '../data/vender-padrao.json';
 
 /**
@@ -13,6 +14,8 @@ import ORIGEM from '../data/vender-padrao.json';
  *   o texto mudado no CRM aparece em português até ser traduzido (`translations.en`, que a publicação do CRM não apaga).
  * - Sem a tabela, sem a linha ou sem ligação, a página mostra os conteúdos de origem: nunca fica vazia.
  * - A página espera pela resposta (no máximo ESPERA_MS) antes de aparecer: nunca se vê um texto antigo por um instante.
+ *   28/12: quem entra diretamente na página (ou na inicial) já recebe a versão publicada no HTML (server/pagina.ts) e não
+ *   espera por nada.
  *
  * O CRM usa a mesma forma (ferramentas/site/vender_editavel/crm_0712: ven_padrao.js e ven_comum.js, VEN_ESQUEMA).
  * Mudar um campo aqui = mudar lá também (os textos de partida de lá são iguais aos de origem daqui, em português).
@@ -295,10 +298,11 @@ export function versaoDosTextos(linha: Linha | null): string {
 const ESPERA_MS = 3000;
 export function useConteudoVender(): { c: ConteudoVender; versao: string; pronto: boolean; publicado: boolean } {
   const { t, i18n } = useTranslation();
-  const [linha, setLinha] = useState<Linha | null>(null);
-  const [pronto, setPronto] = useState(false);
+  const [linha, setLinha] = useState<Linha | null>(() => dadosIniciais<Linha>('vender'));
+  const [pronto, setPronto] = useState(() => !!dadosIniciais<Linha>('vender'));
 
   useEffect(() => {
+    if (dadosIniciais<Linha>('vender')) return; // acabou de ser lida pelo servidor
     let ativo = true;
     const limite = window.setTimeout(() => ativo && setPronto(true), ESPERA_MS);
     supabase
@@ -325,7 +329,11 @@ export function useConteudoVender(): { c: ConteudoVender; versao: string; pronto
     const origemPt = conteudoDeOrigem(lingua === 'pt' ? t : i18n.getFixedT('pt'));
     const pt = fundir(origemPt, linha?.conteudo);
     if (lingua === 'pt') return pt;
-    return traduzir(emLingua(pt, origemPt, conteudoDeOrigem(t)), linha?.translations?.[lingua]);
+    const origem = conteudoDeOrigem(t);
+    const out = traduzir(emLingua(pt, origemPt, origem), linha?.translations?.[lingua]);
+    // o título e a descrição do Google não se veem na página: sem tradução no CRM, ficam os do site nesse idioma (como no servidor)
+    const semTraducao = (k: 'titulo' | 'descricao') => (out.partilha[k] === pt.partilha[k] ? origem.partilha[k] : out.partilha[k]);
+    return { ...out, partilha: { ...out.partilha, titulo: semTraducao('titulo'), descricao: semTraducao('descricao') } };
   }, [t, i18n, lingua, linha]);
   return { c, versao: versaoDosTextos(linha), pronto, publicado: ehObj(linha?.conteudo) };
 }

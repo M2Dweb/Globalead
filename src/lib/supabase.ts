@@ -68,6 +68,22 @@ export const generateRef = (prefix: string = ''): string => {
   return result;
 };
 
+/** A base de dados respondeu que a linha não existe (em vez de ter falhado ou demorado). */
+export const naoExiste = (erro: { code?: string } | null | undefined): boolean => erro?.code === 'PGRST116';
+
+/**
+ * Repete uma leitura que falhou (rede ou base de dados lenta), no máximo `vezes`. «Não existe» é uma resposta: não se repete.
+ * 28/12: antes, uma falha de um instante mostrava «não encontrado» num artigo ou num imóvel que existe.
+ */
+export async function comRepeticao<T extends { error: { code?: string } | null }>(pedir: () => PromiseLike<T>, vezes = 3): Promise<T> {
+  let r = await pedir();
+  for (let i = 1; i < vezes && r.error && !naoExiste(r.error); i++) {
+    await new Promise((ok) => setTimeout(ok, 700 * i));
+    r = await pedir();
+  }
+  return r;
+}
+
 // Função para buscar por referência
 // Nota: filtra por is_published para que um anúncio escondido também não
 // possa ser aberto por URL direto — a página de detalhe mostra então

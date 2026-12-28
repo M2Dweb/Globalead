@@ -3,13 +3,22 @@ import { createRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App.tsx';
 // Arranca o i18n antes de qualquer componente ler uma tradução.
-import './i18n';
+import { textosProntos } from './i18n';
 import './index.css';
 import Analytics from './components/Analytics';
+import { dadosIniciais } from './lib/dadosIniciais';
 import { guardarOrigemDaVisita } from './lib/origemVisita';
 
 // De onde veio esta visita (Instagram, Google…), para juntar aos pedidos dos formulários.
 guardarOrigemDaVisita();
+
+// A fotografia do topo da página (vem indicada no HTML, ver server/pagina.ts) começa já a carregar, enquanto o resto se prepara.
+const fotografiaDoTopo = dadosIniciais<string>('fotografia');
+if (fotografiaDoTopo) {
+  const foto = new Image();
+  foto.setAttribute('fetchpriority', 'high');
+  foto.src = fotografiaDoTopo;
+}
 
 // Register Service Worker for PWA
 if ('serviceWorker' in navigator) {
@@ -38,11 +47,14 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <HelmetProvider>
-      <Analytics />
-      <App />
-    </HelmetProvider>
-  </StrictMode>
-);
+// Em português é imediato; em /en espera pelos textos ingleses (ver i18n/index.ts).
+textosProntos.then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <HelmetProvider>
+        <Analytics />
+        <App />
+      </HelmetProvider>
+    </StrictMode>
+  );
+});

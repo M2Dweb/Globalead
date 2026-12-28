@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, MotionConfig } from 'framer-motion';
 import { aparecer } from '../lib/aparecer';
+import { dadosDoServicoVender } from '../lib/empresa';
 import {
   Aperture, BarChart3, CalendarCheck, Camera, Check, ChevronDown, ClipboardCheck, FileCheck, FileText, Gauge, Handshake, Home, KeyRound,
   Landmark, ListChecks, Megaphone, MessageCircle, PaintRoller, Rocket, Scale, Search, Share2, ShieldCheck, Target,
@@ -163,6 +164,7 @@ const VenderPage: React.FC = () => {
         image={c.partilha.imagem || undefined}
         url={`https://globalead.pt${pathForLang(lingua, '/vender')}`}
         lang={lingua}
+        dados={lingua === DEFAULT_LANG ? [dadosDoServicoVender(c.partilha.titulo.split(' | ')[0], c.partilha.descricao)] : []}
       />
 
       {/* 1. Topo: o texto à esquerda e a fotografia à direita, com o gradiente azul-escuro (como na página Recrutamento).
