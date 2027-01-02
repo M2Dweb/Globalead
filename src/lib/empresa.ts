@@ -18,6 +18,7 @@ export const EMPRESA = {
   // como muita gente a procura no Google
   nomeCurto: 'Globalead',
   telefone: '+351910647620',
+  email: 'geral@globalead.pt',
   rua: 'Rua Dom Pedro V, 1070, Sala 1',
   codigoPostal: '4785-308',
   localidade: 'Trofa',

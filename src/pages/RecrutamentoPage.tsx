@@ -1,59 +1,69 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, MotionConfig } from 'framer-motion';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import RecrutamentoOportunidade, { type Oportunidade } from '../components/RecrutamentoOportunidade';
+import RecrutamentoTrabalho from '../components/RecrutamentoTrabalho';
+import RecrutamentoCrm from '../components/RecrutamentoCrm';
+import RecrutamentoMarca, { type Marca } from '../components/RecrutamentoMarca';
+import RecrutamentoImoveis, { type Carteira } from '../components/RecrutamentoImoveis';
+import RecrutamentoPerfis, { type Perfil } from '../components/RecrutamentoPerfis';
+import RecrutamentoPassos, { type Passos } from '../components/RecrutamentoPassos';
+import RecrutamentoCondicoes, { type Condicoes } from '../components/RecrutamentoCondicoes';
+import RecrutamentoContactos, { type Contactos } from '../components/RecrutamentoContactos';
 import { Link } from 'react-router-dom';
 import {
   Briefcase, Calendar, Camera, Check, ChevronDown, Clock, FileText, GraduationCap, Handshake, HeartHandshake, Home, KeyRound,
-  LayoutDashboard, Mail, MapPin, Megaphone, Paperclip, Phone, Scale, ShieldCheck, Sprout, Star, Target, TrendingUp, Users, X,
+  LayoutDashboard, MapPin, Megaphone, Phone, Scale, ShieldCheck, Sprout, Star, Target, TrendingUp, Upload, Users, X,
   type LucideIcon
 } from 'lucide-react';
-import { FaWhatsapp } from 'react-icons/fa';
-import { supabase } from '../lib/supabase';
 import { imageUrl, onImageCdnError } from '../lib/imageUrl';
-import { getTranslated, type TranslatableRow } from '../lib/translations';
 import { useConteudoRecrutamento } from '../lib/paginaRecrutamento';
 import LoadingSpinner from '../components/LoadingSpinner';
 import SEOHead from '../components/SEOHead';
 import { DEFAULT_LANG, LANGUAGES, pathForLang, type Lang } from '../i18n/languages';
 import { origemDaVisita } from '../lib/origemVisita';
-import { aparecer } from '../lib/aparecer';
-// 16/12 (pedido do Carlos: «tornar a página dinâmica», como na /sobre): os efeitos do rato são os da /vender e da /sobre
+import { aparecer, esbater } from '../lib/aparecer';
+import { useCarteira } from '../lib/carteiraRecrutamento';
+// 16/12 (pedido do Carlos: «tornar a página dinâmica», como na /sobre): os efeitos do rato são os da /vender
 import '../styles/VenderInteracao.css';
-import '../styles/SobreInteracao.css';
 
-// Página /recrutamento (v5, 05/12/2026). Os textos e as fotografias são editados no CRM da Globalead (Site globalead.pt ›
-// Recrutamento): cada «Guardar e publicar» do CRM aparece logo aqui (tabela site_paginas; src/lib/paginaRecrutamento.ts).
-// Sem nada publicado no CRM (ou sem ligação), ficam os de src/data/recrutamento.json, com a mesma forma do editor: a versão 2
-// guardada pelo Carlos no CRM, com as mudanças que ele pediu a 05/12 (ferramentas/site/recrutamento_0312/v5/gerar_conteudo_v5.py).
+// Página /recrutamento. Os textos e as fotografias são editados no CRM da Globalead (Site globalead.pt › Recrutamento): cada
+// «Guardar e publicar» do CRM aparece logo aqui (tabela site_paginas; src/lib/paginaRecrutamento.ts). Sem nada publicado no CRM
+// (ou sem ligação), ficam os de src/data/recrutamento.json, que também tem os campos que o editor ainda não tem.
+// Página nova a 02/01/2027, com os pedidos do Carlos de 28 a 30/12. A ordem: 1. topo · 2. a oportunidade · 3. porquê a Globalead · 4. o trabalho do
+// consultor · 5. o CRM · 6. o marketing · 7. a carteira de imóveis · 8. os dois percursos · 9. os primeiros passos · 10. as condições ·
+// 11. o processo de seleção · 12. as perguntas · 13. a candidatura; a seguir, o rodapé global do site.
 // Trocar uma fotografia, o texto alternativo, o ponto focal ou o tipo de fundo da candidatura = mudar os dados (no editor do
 // CRM), nunca o código. Um campo vazio não aparece nem deixa espaço.
-// Ordem: 1. topo · 2. porquê a Globalead · 3. oportunidade em aberto · 4. processo de seleção · 5. equipa · 6. candidatura ·
-// 7. perguntas frequentes · 8. rodapé (o componente global do site, igual ao das outras páginas).
 // O formulário envia a candidatura (com o currículo) diretamente para o CRM da Globalead (área «Recrutamento › Candidaturas»).
 // VITE_CANDIDATURA_URL muda o endereço: só para os testes locais, com um servidor falso.
 
 type Foco = { x: number; y: number };
 type Imagem = { url: string; alt: string; pc: Foco; tm: Foco };
 type Cartao = { icone: string; titulo: string; texto: string };
-type Perfil = { titulo: string; texto: string; pontos: string[]; botao: string };
+type ItemPergunta = { tema: string; pergunta: string; resposta: string };
 type Formulario = {
   nome_rotulo: string; nome_exemplo: string; telefone_rotulo: string; telefone_exemplo: string; email_rotulo: string;
   email_exemplo: string; concelho_rotulo: string; concelho_exemplo: string; experiencia_rotulo: string; experiencia_exemplo: string;
   experiencias: string[]; instagram_rotulo: string; instagram_exemplo: string; curriculo_rotulo: string; curriculo_botao: string;
   curriculo_nota: string; mensagem_rotulo: string; mensagem_exemplo: string; aceitacao: string; info_complementar: string;
   nota_privacidade: string; newsletter: string; botao: string; recebido_titulo: string; recebido_texto: string;
+  grupo_dados: string; grupo_percurso: string; grupo_autorizacoes: string;
 };
 type Conteudo = {
-  abertura: { etiqueta: string; titulo: string; texto: string; botao: string; botao2: string; imagem?: Imagem };
+  abertura: { etiqueta: string; titulo: string; texto: string; botao: string; imagem?: Imagem };
+  oportunidade: Oportunidade;
   porque: { titulo: string; texto: string; cartoes: Cartao[] };
-  funcao: { etiqueta: string; titulo: string; texto: string; regiao: string; perfis: Perfil[] };
+  trabalho: { titulo: string; texto: string; passos: Cartao[] };
+  ferramentas: { etiqueta: string; titulo: string; texto: string; pontos: string[] };
+  marca: Marca;
+  carteira: Carteira;
+  funcao: { etiqueta: string; titulo: string; perfis: Perfil[] };
+  primeiros_passos: Passos;
+  condicoes: Condicoes;
   processo: { titulo: string; passos: { titulo: string; texto: string }[] };
-  equipa: { titulo: string; texto: string };
-  perguntas: { titulo: string; itens: { pergunta: string; resposta: string }[] };
-  candidatura: {
-    etiqueta: string; titulo: string; texto: string; contactos_titulo: string; telefone: string; telefone_nota: string;
-    whatsapp: string; email: string; morada: string; direcoes: string;
-  };
+  perguntas: { titulo: string; tema_condicoes: string; tema_requisitos: string; itens: ItemPergunta[] };
+  candidatura: Contactos & { etiqueta: string; titulo: string; texto: string; botao_fixo: string };
   formulario: Formulario;
   // 6.15 e 6.16 do editor: 'padrao' (padrão com o logótipo) ou 'imagem' (fotografia de fundo; sem fotografia, fica o padrão)
   candidatura_fundo?: { tipo: string; imagem?: Imagem };
@@ -63,31 +73,6 @@ type Conteudo = {
   _origem?: { versao?: number };
 };
 
-interface Membro extends TranslatableRow {
-  id: string;
-  name: string;
-  role: string;
-  photo_url: string | null;
-}
-
-const fotoSrc = (url: string) => imageUrl(url.replace(/^https:\/\/(www\.)?globalead\.pt(?=\/)/, ''));
-
-// Fotografias da equipa com o mesmo enquadramento (2.ª revisão do Carlos, 04/12): proporção 4:5, rosto do mesmo tamanho e
-// olhos à mesma altura, sem cortar o cabelo. Só se recorta e amplia a fotografia real que está na Equipa: nada é gerado nem
-// alterado. Valores em % do quadro, por ficheiro, medidos em ferramentas/site/recrutamento_0312/v3/enquadramento.py.
-// Todas a preto e branco, como na página Sobre (decisão do Carlos, 04/12). Fotografia nova (sem valores aqui): aparece inteira.
-const ENQUADRAMENTO: Record<string, { largura: number; esquerda: number; topo: number }> = {
-  '1792710042342.jpg': { largura: 106.65, esquerda: -2.48, topo: -1.47 }, // Carlos Gonçalves
-  '1793923492906.jpg': { largura: 128.14, esquerda: -9.11, topo: -3.35 }, // Miguel Alves
-  '1795810110013.jpg': { largura: 121.76, esquerda: -12.14, topo: -3.57 }, // Sérgio Sousa
-  '1793045703009.jpg': { largura: 107.27, esquerda: -6.41, topo: 0 }, // Andreia Simões
-  '1792443607633.jpg': { largura: 102.6, esquerda: 0, topo: -2.2 }, // Dinis Sousa
-  '1792709868508.jpg': { largura: 120.35, esquerda: -9.65, topo: -3.27 }, // Duarte Vinhas
-  '1793649512265.jpg': { largura: 110.17, esquerda: -7.31, topo: -8.81 }, // Samuel Gonçalves
-  '1793046175159.jpg': { largura: 107.73, esquerda: -2.54, topo: 0 } // Mariana Gonçalves
-};
-const enquadramento = (url: string) => ENQUADRAMENTO[url.split('/').pop() || ''];
-
 // Ícones do editor do CRM (REC_ICONES, lucide-react: a biblioteca do site)
 const ICONES: Record<string, LucideIcon> = {
   'graduation-cap': GraduationCap, target: Target, camera: Camera, 'layout-dashboard': LayoutDashboard, scale: Scale,
@@ -95,13 +80,11 @@ const ICONES: Record<string, LucideIcon> = {
   megaphone: Megaphone, 'file-text': FileText, home: Home, 'trending-up': TrendingUp, 'shield-check': ShieldCheck,
   'heart-handshake': HeartHandshake, 'key-round': KeyRound, phone: Phone, calendar: Calendar
 };
+const icone = (nome: string): LucideIcon => ICONES[nome] || Star;
 const Icone: React.FC<{ nome: string; className: string }> = ({ nome, className }) => {
-  const I = ICONES[nome] || Star;
+  const I = icone(nome);
   return <I className={className} aria-hidden="true" />;
 };
-// O ícone que a página /imoveis usava nos cartões «O melhor negócio para o seu imóvel começa aqui» (já retirados): lucide-react,
-// h-12 w-12 (48 × 48 px), traço de origem (2), azul #79b2e9, em SVG. O mesmo em todos os ícones grandes desta página.
-const ICONE_IMOVEIS = 'h-12 w-12 text-[#79b2e9]';
 
 const tem = (s?: string | null) => !!(s && s.trim());
 const temImagem = (i?: Imagem): i is Imagem => !!(i && tem(i.url));
@@ -143,11 +126,12 @@ const FORMULARIO = '#formulario-candidatura';
 // Topo: azul-escuro intenso atrás do texto, cada vez mais transparente a caminho da fotografia (sem linha entre os dois:
 // o gradiente começa com a cor do fundo). Do meio para a direita a fotografia fica com as cores naturais.
 const AZUL_TOPO = '#0d2233';
+// 30/12 (pedido do Carlos: «o objetivo é dar foco ao saco»): a fotografia mostra sempre da cabeça até abaixo do saco. A caixa tem um limite de largura (a altura
+// do topo × 1,46), senão os ecrãs largos ampliam-na e cortam o saco; os gradientes acabam antes da pessoa. O ponto de foco vem dos dados.
 const GRADIENTE_TOPO_PC =
-  'linear-gradient(90deg, #0d2233 0%, rgba(13,34,51,0.96) 10%, rgba(13,34,51,0.86) 20%, rgba(13,34,51,0.66) 31%, ' +
-  'rgba(13,34,51,0.42) 42%, rgba(13,34,51,0.2) 53%, rgba(13,34,51,0.06) 62%, rgba(13,34,51,0) 70%)';
+  'linear-gradient(90deg, #0d2233 0%, rgba(13,34,51,0.95) 10%, rgba(13,34,51,0.82) 21%, rgba(13,34,51,0.62) 29%, rgba(13,34,51,0.32) 38%, rgba(13,34,51,0.1) 46%, rgba(13,34,51,0) 53%)';
 const GRADIENTE_TOPO_TM =
-  'linear-gradient(180deg, #0d2233 0%, rgba(13,34,51,0.82) 12%, rgba(13,34,51,0.45) 28%, rgba(13,34,51,0.14) 42%, rgba(13,34,51,0) 55%)';
+  'linear-gradient(180deg, #0d2233 0%, rgba(13,34,51,0.72) 7%, rgba(13,34,51,0.3) 15%, rgba(13,34,51,0) 23%)';
 
 // Padrão com o símbolo da Globalead (pedido do Carlos, 05/12): o símbolo repetido, alternando dois tons (um ligeiramente mais
 // claro e outro ligeiramente mais escuro do que o azul), com opacidade baixa (public/fotos/recrutamento/padrao-globalead.svg,
@@ -163,8 +147,11 @@ const PadraoLogo: React.FC = () => (
 // Candidatura com fotografia de fundo (escolha no editor do CRM, 6.15): cobre a secção toda (também a mensagem depois do
 // envio), com o ponto focal do computador e o do telemóvel e uma camada azul-escura por cima, para o texto se ler bem.
 // Decorativa (sem texto alternativo). Sem fotografia, a secção fica com o padrão.
-const CAMADA_FUNDO_PC = 'linear-gradient(90deg, rgba(10,45,73,0.94) 0%, rgba(10,45,73,0.86) 38%, rgba(10,45,73,0.78) 100%)';
-const CAMADA_FUNDO_TM = 'rgba(10,45,73,0.86)';
+// 29/12: a mesma forma de gradiente do formulário da página inicial, com o azul desta página
+const CAMADA_FUNDO_PC =
+  'linear-gradient(100deg, #0a2d49 0%, rgba(10,45,73,0.97) 42%, rgba(11,50,82,0.82) 60%, rgba(14,66,108,0.46) 100%), ' +
+  'linear-gradient(180deg, rgba(10,45,73,0) 200px, #0a2d49 520px)';
+const CAMADA_FUNDO_TM = 'linear-gradient(180deg, rgba(10,45,73,0.66) 0, rgba(10,45,73,0.9) 200px, #0a2d49 400px)';
 const FundoImagem: React.FC<{ im: Imagem }> = ({ im }) => (
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
     <img
@@ -173,7 +160,7 @@ const FundoImagem: React.FC<{ im: Imagem }> = ({ im }) => (
       alt=""
       loading="lazy"
       decoding="async"
-      className="h-full w-full object-cover object-[var(--foco-tm)] lg:object-[var(--foco-pc)]"
+      className="absolute inset-x-0 top-0 h-[400px] w-full object-cover object-[var(--foco-tm)] lg:h-[520px] lg:object-[var(--foco-pc)]"
       style={{ '--foco-pc': posicao(im.pc), '--foco-tm': posicao(im.tm) } as React.CSSProperties}
     />
     <div className="absolute -inset-px lg:hidden" style={{ background: CAMADA_FUNDO_TM }} />
@@ -207,12 +194,12 @@ const guardarPercurso = (v: string | null) => {
 // O aspeto dos campos é o do formulário da /vender (VenderForm.tsx)
 const labelClass = 'block text-[12px] font-semibold uppercase tracking-[0.06em] text-[#50626f]';
 const fieldClass = (erro?: boolean) =>
-  'mt-2 w-full min-h-[50px] rounded-[10px] border bg-white px-3.5 py-3 text-[15px] text-[#102535] placeholder-[#8b979e] ' +
+  'mt-2 w-full min-h-[50px] rounded-[10px] border bg-white px-3.5 py-3 text-[15px] text-[#102535] placeholder-[#6b7680] ' +
   'transition-[border-color,box-shadow] duration-200 focus:outline-none focus:ring-[3px] ' +
   (erro ? 'border-[#d92d20] focus:border-[#d92d20] focus:ring-[#d92d20]/15' : 'border-[#d8e0e5] focus:border-[#479fd0] focus:ring-[#479fd0]/[0.12]');
 const erroClass = 'mt-1.5 text-[13px] leading-snug text-[#b42318]';
 const botaoEscuro =
-  'flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#0a2d49] px-6 text-[15px] font-bold text-white ' +
+  'flex min-h-[52px] w-full items-center justify-center rounded-[10px] bg-[#0d2233] px-6 text-[15px] font-bold text-white ' +
   'transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#123c5c] ' +
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#479fd0]';
 
@@ -222,7 +209,7 @@ type Erros = Partial<Record<Campo, string>>;
 // a ordem do formulário: é o primeiro campo com erro que recebe o cursor
 const ORDEM: [Campo, string][] = [
   ['nome', 'rc-nome'], ['telefone', 'rc-telefone'], ['email', 'rc-email'], ['concelho', 'rc-concelho'],
-  ['experiencia', 'rc-experiencia'], ['instagram', 'rc-instagram'], ['curriculo', 'rc-curriculo'], ['mensagem', 'rc-mensagem'],
+  ['instagram', 'rc-instagram'], ['experiencia', 'rc-experiencia'], ['curriculo', 'rc-curriculo'], ['mensagem', 'rc-mensagem'],
   ['aceita', 'rc-aceita']
 ];
 const MAX_CV = 5 * 1024 * 1024;
@@ -265,11 +252,23 @@ const comLigacaoPrivacidade = (texto: string) => {
 
 const tamanho = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
+// Um grupo de campos com o número e o título, como nas colunas do formulário da /credito
+const GrupoFormulario: React.FC<{ n: number; id: string; titulo: string; className?: string; classeConteudo?: string; children: React.ReactNode }> = ({ n, id, titulo, className = '', classeConteudo = '', children }) => (
+  <div role="group" aria-labelledby={id} className={`rc-grupo flex min-w-0 flex-col ${className}`}>
+    <h3 id={id} className="flex items-center gap-3 text-lg font-bold leading-snug text-[#0d2233]">
+      <span aria-hidden="true" className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-[#d9eaf8] text-[13px] font-bold text-[#17568c]">{n}</span>
+      {titulo}
+    </h3>
+    <div className={`mt-6 flex flex-1 flex-col ${classeConteudo}`}>{children}</div>
+  </div>
+);
+
 // versaoTextos: a versão do editor do CRM de onde vêm os textos desta página (vai com a candidatura, com os textos aceites)
 const FormularioCandidatura: React.FC<{ f: Formulario; versaoTextos: string; percurso: string; aoReceber: () => void }> = ({ f, versaoTextos, percurso, aoReceber }) => {
   const [enviado, setEnviado] = useState(false);
   const [v, setV] = useState({ nome: '', telefone: '', email: '', concelho: '', experiencia: '', instagram: '', mensagem: '' });
   const [cv, setCv] = useState<File | null>(null);
+  const [porCima, setPorCima] = useState(false);
   const [aceita, setAceita] = useState(false);
   const [newsletter, setNewsletter] = useState(false);
   const [erros, setErros] = useState<Erros>({});
@@ -382,8 +381,7 @@ const FormularioCandidatura: React.FC<{ f: Formulario; versaoTextos: string; per
     }
   };
 
-  const escolherCv = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = (e.target.files || [])[0] || null;
+  const aceitarCv = (file: File | null) => {
     setCv(file);
     if (file) {
       const erro = erroCv(file);
@@ -394,6 +392,14 @@ const FormularioCandidatura: React.FC<{ f: Formulario; versaoTextos: string; per
         return n;
       });
     }
+  };
+  const escolherCv = (e: React.ChangeEvent<HTMLInputElement>) => aceitarCv((e.target.files || [])[0] || null);
+  // largar o PDF em cima da caixa também serve (sem isto, o navegador abria o ficheiro e perdia-se o que já estava escrito)
+  const largarCv = (e: React.DragEvent) => {
+    e.preventDefault();
+    setPorCima(false);
+    const file = e.dataTransfer.files[0];
+    if (file) aceitarCv(file);
   };
   const tirarCv = () => {
     setCv(null);
@@ -422,31 +428,37 @@ const FormularioCandidatura: React.FC<{ f: Formulario; versaoTextos: string; per
   const caixa = (id: string, marcado: boolean, mudarCaixa: (x: boolean) => void, conteudo: React.ReactNode, erro?: string, obrigatoria = false) => (
     <div>
       <label htmlFor={id} className="flex cursor-pointer items-start gap-3">
-        <input
-          id={id}
-          type="checkbox"
-          checked={marcado}
-          onChange={e => mudarCaixa(e.target.checked)}
-          aria-required={obrigatoria ? 'true' : undefined}
-          aria-invalid={erro ? true : undefined}
-          aria-describedby={erro ? `${id}-erro` : undefined}
-          className="mt-[3px] h-[18px] w-[18px] min-w-[18px] accent-[#0a2d49]"
-        />
-        <span className="text-[15px] leading-[1.55] text-[#243b4c]">{conteudo}</span>
+        <span className="relative mt-px flex h-5 w-5 flex-none">
+          <input
+            id={id}
+            type="checkbox"
+            checked={marcado}
+            onChange={e => mudarCaixa(e.target.checked)}
+            aria-required={obrigatoria ? 'true' : undefined}
+            aria-invalid={erro ? true : undefined}
+            aria-describedby={erro ? `${id}-erro` : undefined}
+            className={`peer h-5 w-5 cursor-pointer appearance-none rounded-[5px] border bg-white transition-colors checked:border-[#0d2233] checked:bg-[#0d2233] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#479fd0]/50 ${erro ? 'border-[#d92d20]' : 'border-[#8493a1]'}`}
+          />
+          <Check aria-hidden="true" strokeWidth={3.5} className="pointer-events-none absolute inset-0 m-auto h-3.5 w-3.5 text-white opacity-0 peer-checked:opacity-100" />
+        </span>
+        <span className="text-[14px] leading-[1.5] text-[#243b4c]">{conteudo}</span>
       </label>
-      {erro && <p id={`${id}-erro`} className={`${erroClass} pl-[30px]`}>{erro}</p>}
+      {erro && <p id={`${id}-erro`} className={`${erroClass} pl-8`}>{erro}</p>}
     </div>
   );
 
+  // 29/12 (pedido do Carlos: «não gosto muito desta parte»): em vez de uma coluna alta, três grupos lado a lado, como nos formulários da página inicial,
+  // da /vender e da /credito: os dados, o percurso e as autorizações com o botão. Os campos, as validações, os textos legais e o envio são os mesmos.
+  // No tablet, os dois primeiros lado a lado e as autorizações por baixo; no telemóvel, uns a seguir aos outros.
   return (
-    <div id="formulario-candidatura" data-nosnippet tabIndex={-1} className="scroll-mt-24 rounded-[18px] bg-[#fbfbfa] p-5 text-[#102535] outline-none sm:rounded-[22px] sm:p-8">
+    <div id="formulario-candidatura" data-nosnippet tabIndex={-1} className="scroll-mt-24 rounded-[18px] bg-[#f3f6f9] px-4 py-7 text-[#102535] shadow-[0_24px_60px_-24px_rgba(4,20,34,0.55)] outline-none sm:rounded-[20px] sm:px-7 sm:py-8 xl:px-9 xl:py-9">
       {enviado ? (
-        <div ref={recebidoRef} tabIndex={-1} className="py-8 outline-none" aria-live="polite">
+        <div ref={recebidoRef} tabIndex={-1} className="flex flex-col items-center py-10 text-center outline-none md:py-16" aria-live="polite">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#79b2e9] text-white">
             <Check className="h-6 w-6" aria-hidden="true" />
           </span>
           <h3 className="mt-5 text-xl font-bold text-[#0a2d49]">{f.recebido_titulo}</h3>
-          {tem(f.recebido_texto) && <Paragrafos texto={f.recebido_texto} className="mt-2 max-w-[480px]" classeP="text-[15px] leading-relaxed text-[#50626f]" />}
+          {tem(f.recebido_texto) && <Paragrafos texto={f.recebido_texto} className="mt-2 max-w-[480px]" classeP="text-base leading-relaxed text-[#50626f]" />}
         </div>
       ) : (
         <form onSubmit={enviar} noValidate aria-label="Formulário de candidatura" className="relative">
@@ -455,120 +467,134 @@ const FormularioCandidatura: React.FC<{ f: Formulario; versaoTextos: string; per
             <label htmlFor="rc-empresa">Empresa</label>
             <input ref={empresaRef} id="rc-empresa" type="text" name="empresa" tabIndex={-1} autoComplete="off" defaultValue="" />
           </div>
-          <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
-            {texto('rc-nome', 'nome', f.nome_rotulo, { type: 'text', autoComplete: 'name', placeholder: f.nome_exemplo, maxLength: 120 })}
-            {texto('rc-telefone', 'telefone', f.telefone_rotulo, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: f.telefone_exemplo, maxLength: 40 })}
-            {texto('rc-email', 'email', f.email_rotulo, { type: 'email', autoComplete: 'email', placeholder: f.email_exemplo, maxLength: 200 })}
-            {texto('rc-concelho', 'concelho', f.concelho_rotulo, { type: 'text', autoComplete: 'address-level2', placeholder: f.concelho_exemplo, maxLength: 80 })}
+          <div className="grid grid-cols-1 gap-x-8 gap-y-9 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.04fr)]">
+            <GrupoFormulario n={1} id="rc-grupo-dados" titulo={f.grupo_dados} classeConteudo="gap-5 justify-between">
+              {texto('rc-nome', 'nome', f.nome_rotulo, { type: 'text', autoComplete: 'name', placeholder: f.nome_exemplo, maxLength: 120 })}
+              {texto('rc-telefone', 'telefone', f.telefone_rotulo, { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: f.telefone_exemplo, maxLength: 40 })}
+              {texto('rc-email', 'email', f.email_rotulo, { type: 'email', autoComplete: 'email', placeholder: f.email_exemplo, maxLength: 200 })}
+              {texto('rc-concelho', 'concelho', f.concelho_rotulo, { type: 'text', autoComplete: 'address-level2', placeholder: f.concelho_exemplo, maxLength: 80 })}
+              {texto('rc-instagram', 'instagram', f.instagram_rotulo, { type: 'text', autoComplete: 'off', autoCapitalize: 'none', spellCheck: false, placeholder: f.instagram_exemplo, maxLength: 120 })}
+            </GrupoFormulario>
 
-            <div>
-              <label htmlFor="rc-experiencia" className={labelClass}>{rotulo(f.experiencia_rotulo)} *</label>
-              <div className="relative">
-                <select
-                  id="rc-experiencia"
-                  name="experiencia"
-                  value={v.experiencia}
-                  onChange={mudar('experiencia')}
-                  aria-required="true"
-                  aria-invalid={erros.experiencia ? true : undefined}
-                  aria-describedby={erros.experiencia ? 'rc-experiencia-erro' : undefined}
-                  className={`${fieldClass(!!erros.experiencia)} cursor-pointer appearance-none pr-10 ${v.experiencia ? '' : 'text-[#8b979e]'}`}
+            <GrupoFormulario n={2} id="rc-grupo-percurso" titulo={f.grupo_percurso} className="max-md:border-t max-md:border-[#d5dee6] max-md:pt-8" classeConteudo="gap-5">
+              <div>
+                <label htmlFor="rc-experiencia" className={labelClass}>{rotulo(f.experiencia_rotulo)} *</label>
+                <div className="relative">
+                  <select
+                    id="rc-experiencia"
+                    name="experiencia"
+                    value={v.experiencia}
+                    onChange={mudar('experiencia')}
+                    aria-required="true"
+                    aria-invalid={erros.experiencia ? true : undefined}
+                    aria-describedby={erros.experiencia ? 'rc-experiencia-erro' : undefined}
+                    className={`${fieldClass(!!erros.experiencia)} cursor-pointer appearance-none pr-10 ${v.experiencia ? '' : 'text-[#6b7680]'}`}
+                  >
+                    <option value="" disabled>{f.experiencia_exemplo}</option>
+                    {f.experiencias.filter(tem).map(o => (
+                      <option key={o} value={o} className="text-[#102535]">{o}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 mt-1 h-4 w-4 -translate-y-1/2 text-[#50626f]" aria-hidden="true" />
+                </div>
+                {erros.experiencia && <p id="rc-experiencia-erro" className={erroClass}>{erros.experiencia}</p>}
+              </div>
+
+              <div>
+                <span id="rc-curriculo-rotulo" className={labelClass}>{rotulo(f.curriculo_rotulo)} *</span>
+                <div
+                  onDragOver={e => { e.preventDefault(); setPorCima(true); }}
+                  onDragLeave={() => setPorCima(false)}
+                  onDrop={largarCv}
+                  className={`mt-2 flex min-h-[84px] items-center gap-2 rounded-[10px] border border-dashed pl-3.5 pr-2.5 text-[15px] text-[#50626f] transition-[border-color,background-color,box-shadow] duration-200 focus-within:border-[#479fd0] focus-within:ring-[3px] focus-within:ring-[#479fd0]/[0.12] ${porCima ? 'bg-[#e8f3fb]' : 'bg-white'} ${
+                    erros.curriculo ? 'border-[#d92d20]' : porCima ? 'border-[#479fd0]' : 'border-[#a9b9c5] hover:border-[#479fd0]'
+                  }`}
                 >
-                  <option value="" disabled>{f.experiencia_exemplo}</option>
-                  {f.experiencias.filter(tem).map(o => (
-                    <option key={o} value={o} className="text-[#102535]">{o}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 mt-1 h-4 w-4 -translate-y-1/2 text-[#50626f]" aria-hidden="true" />
-              </div>
-              {erros.experiencia && <p id="rc-experiencia-erro" className={erroClass}>{erros.experiencia}</p>}
-            </div>
-            {texto('rc-instagram', 'instagram', f.instagram_rotulo, { type: 'text', autoComplete: 'off', autoCapitalize: 'none', spellCheck: false, placeholder: f.instagram_exemplo, maxLength: 120 })}
-
-            <div className="md:col-span-2">
-              <span id="rc-curriculo-rotulo" className={labelClass}>{rotulo(f.curriculo_rotulo)} *</span>
-              <div
-                className={`mt-2 flex min-h-[50px] items-center gap-2.5 rounded-[10px] border border-dashed bg-white px-3.5 text-[15px] text-[#50626f] transition-[border-color,box-shadow] focus-within:border-[#479fd0] focus-within:ring-[3px] focus-within:ring-[#479fd0]/[0.12] ${
-                  erros.curriculo ? 'border-[#d92d20]' : 'border-[#b9c6cf] hover:border-[#479fd0]'
-                }`}
-              >
-                <label htmlFor="rc-curriculo" className="flex min-h-[48px] min-w-0 flex-1 cursor-pointer items-center gap-2.5">
-                  <Paperclip className="h-4 w-4 flex-none text-[#479fd0]" aria-hidden="true" />
-                  {cv ? (
-                    <span className="min-w-0 truncate text-[#102535]">
-                      {cv.name} <span className="text-[13px] text-[#8b979e]">({tamanho(cv.size)})</span>
+                  <label htmlFor="rc-curriculo" className="flex min-h-[82px] min-w-0 flex-1 cursor-pointer items-center gap-3.5">
+                    <span aria-hidden="true" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#e5f1fa] text-[#1f6fb2]">
+                      {cv ? <FileText className="h-5 w-5" /> : <Upload className="h-5 w-5" />}
                     </span>
-                  ) : (
-                    <span>
-                      {f.curriculo_botao} <span className="text-[13px] text-[#8b979e]">{f.curriculo_nota}</span>
-                    </span>
+                    {cv ? (
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold text-[#102535]">{cv.name}</span>
+                        <span className="block text-[13px]">{tamanho(cv.size)}</span>
+                      </span>
+                    ) : (
+                      <span className="min-w-0">
+                        <span className="block font-semibold text-[#102535]">{f.curriculo_botao}</span>
+                        <span className="block text-[13px]">{f.curriculo_nota.replace(/^\(|\)$/g, '')}</span>
+                      </span>
+                    )}
+                  </label>
+                  <input
+                    ref={cvRef}
+                    id="rc-curriculo"
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    onChange={escolherCv}
+                    aria-required="true"
+                    aria-labelledby="rc-curriculo-rotulo"
+                    aria-invalid={erros.curriculo ? true : undefined}
+                    aria-describedby={erros.curriculo ? 'rc-curriculo-erro' : undefined}
+                    className="sr-only"
+                  />
+                  {cv && (
+                    <button type="button" onClick={tirarCv} className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[#50626f] hover:bg-[#eef2f5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#479fd0]" aria-label="Retirar o currículo">
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
                   )}
-                </label>
-                <input
-                  ref={cvRef}
-                  id="rc-curriculo"
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  onChange={escolherCv}
-                  aria-required="true"
-                  aria-labelledby="rc-curriculo-rotulo"
-                  aria-invalid={erros.curriculo ? true : undefined}
-                  aria-describedby={erros.curriculo ? 'rc-curriculo-erro' : undefined}
-                  className="sr-only"
-                />
-                {cv && (
-                  <button type="button" onClick={tirarCv} className="flex h-8 w-8 flex-none items-center justify-center rounded-full text-[#50626f] hover:bg-[#eef2f5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#479fd0]" aria-label="Retirar o currículo">
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                )}
+                </div>
+                {erros.curriculo && <p id="rc-curriculo-erro" className={erroClass}>{erros.curriculo}</p>}
               </div>
-              {erros.curriculo && <p id="rc-curriculo-erro" className={erroClass}>{erros.curriculo}</p>}
-            </div>
 
-            <div className="md:col-span-2">
-              <label htmlFor="rc-mensagem" className={labelClass}>{rotulo(f.mensagem_rotulo)} *</label>
-              <textarea
-                id="rc-mensagem"
-                name="mensagem"
-                rows={4}
-                value={v.mensagem}
-                onChange={mudar('mensagem')}
-                maxLength={2000}
-                placeholder={f.mensagem_exemplo}
-                aria-required="true"
-                aria-invalid={erros.mensagem ? true : undefined}
-                aria-describedby={erros.mensagem ? 'rc-mensagem-erro' : undefined}
-                className={`${fieldClass(!!erros.mensagem)} min-h-[120px] resize-y`}
-              />
-              {erros.mensagem && <p id="rc-mensagem-erro" className={erroClass}>{erros.mensagem}</p>}
-            </div>
-          </div>
+              <div className="flex flex-1 flex-col">
+                <label htmlFor="rc-mensagem" className={labelClass}>{rotulo(f.mensagem_rotulo)} *</label>
+                <textarea
+                  id="rc-mensagem"
+                  name="mensagem"
+                  rows={4}
+                  value={v.mensagem}
+                  onChange={mudar('mensagem')}
+                  maxLength={2000}
+                  placeholder={f.mensagem_exemplo}
+                  aria-required="true"
+                  aria-invalid={erros.mensagem ? true : undefined}
+                  aria-describedby={erros.mensagem ? 'rc-mensagem-erro' : undefined}
+                  className={`${fieldClass(!!erros.mensagem)} min-h-[132px] flex-1 resize-y leading-relaxed`}
+                />
+                {erros.mensagem && <p id="rc-mensagem-erro" className={erroClass}>{erros.mensagem}</p>}
+              </div>
+            </GrupoFormulario>
 
-          {/* Em baixo, a toda a largura do formulário: a autorização obrigatória, as informações e a autorização da newsletter
-              (separada e facultativa), umas por baixo das outras, com os textos completos. Depois, o botão de envio centrado
-              (no telemóvel, a toda a largura). */}
-          <div className="mt-7 border-t border-[#e3e8eb] pt-6">
-            <div className="flex flex-col gap-4">
-              {caixa('rc-aceita', aceita, x => { setAceita(x); if (x) limpar('aceita'); }, <>{comLigacaoPrivacidade(f.aceitacao)} *</>, erros.aceita, true)}
-              {tem(f.info_complementar) && <p className="text-[14px] leading-[1.6] text-[#50626f]">{f.info_complementar}</p>}
-              {tem(f.nota_privacidade) && <p className="text-[14px] leading-[1.6] text-[#50626f]">{f.nota_privacidade}</p>}
-              {tem(f.newsletter) && caixa('rc-newsletter', newsletter, setNewsletter, f.newsletter)}
-            </div>
-            {erroEnvio && (
-              <p role="alert" className="mt-6 rounded-[10px] border border-[#fecdca] bg-[#fef3f2] px-4 py-3 text-[14px] leading-snug text-[#b42318]">
-                {erroEnvio}
-              </p>
-            )}
-            <div className="mt-6 flex justify-center">
-              <button
-                type="submit"
-                disabled={aEnviar}
-                aria-busy={aEnviar || undefined}
-                className={`${botaoEscuro} disabled:cursor-wait disabled:opacity-80 sm:w-auto sm:min-w-[280px] sm:px-10`}
-              >
-                {aEnviar ? 'A enviar…' : f.botao}
-              </button>
-            </div>
+            {/* as autorizações com os textos completos: a obrigatória, a da newsletter (separada e facultativa) e as informações; por baixo, o envio */}
+            <GrupoFormulario
+              n={3}
+              id="rc-grupo-autorizacoes"
+              titulo={f.grupo_autorizacoes}
+              className="border-t border-[#d5dee6] pt-8 md:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0"
+              classeConteudo="gap-4 md:max-xl:grid md:max-xl:grid-cols-2 md:max-xl:gap-x-8"
+            >
+              <div className="flex flex-col gap-4">
+                {caixa('rc-aceita', aceita, x => { setAceita(x); if (x) limpar('aceita'); }, <>{comLigacaoPrivacidade(f.aceitacao)}{'\u00a0'}*</>, erros.aceita, true)}
+                {tem(f.newsletter) && caixa('rc-newsletter', newsletter, setNewsletter, f.newsletter)}
+              </div>
+              <div className="flex flex-1 flex-col">
+                <div className="flex flex-col gap-2 text-[12.5px] leading-[1.6] text-[#50626f]">
+                  {tem(f.info_complementar) && <p>{f.info_complementar}</p>}
+                  {tem(f.nota_privacidade) && <p>{f.nota_privacidade}</p>}
+                </div>
+                {erroEnvio && (
+                  <p role="alert" className="mt-5 rounded-[10px] border border-[#fecdca] bg-[#fef3f2] px-4 py-3 text-[14px] leading-snug text-[#b42318]">
+                    {erroEnvio}
+                  </p>
+                )}
+                <div className="mt-auto pt-5">
+                  <button type="submit" disabled={aEnviar} aria-busy={aEnviar || undefined} className={`${botaoEscuro} disabled:cursor-wait disabled:opacity-80`}>
+                    {aEnviar ? 'A enviar…' : f.botao}
+                  </button>
+                </div>
+              </div>
+            </GrupoFormulario>
           </div>
         </form>
       )}
@@ -576,8 +602,8 @@ const FormularioCandidatura: React.FC<{ f: Formulario; versaoTextos: string; per
   );
 };
 
-// ---------- Perguntas frequentes: fechadas por defeito, só uma aberta de cada vez ----------
-const Perguntas: React.FC<{ itens: { pergunta: string; resposta: string }[] }> = ({ itens }) => {
+// ---------- Perguntas frequentes: por temas, fechadas por defeito, só uma aberta de cada vez ----------
+const Perguntas: React.FC<{ temas: { titulo: string; itens: ItemPergunta[] }[] }> = ({ temas }) => {
   const lista = useRef<HTMLDivElement>(null);
   // o «name» já faz isto nos browsers recentes; isto garante o mesmo nos outros
   const aoAbrir = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
@@ -585,16 +611,24 @@ const Perguntas: React.FC<{ itens: { pergunta: string; resposta: string }[] }> =
     if (!d.open || !lista.current) return;
     lista.current.querySelectorAll('details[open]').forEach(o => { if (o !== d) (o as HTMLDetailsElement).open = false; });
   };
+  // dois temas: duas colunas no computador, uma por baixo da outra no telemóvel
   return (
-    <div ref={lista} className="mt-10 divide-y divide-gray-200 border-y border-gray-200">
-      {itens.filter(x => tem(x.pergunta)).map((x, i) => (
-        <details key={i} name="perguntas-recrutamento" className="group" onToggle={aoAbrir}>
-          <summary className="vh-pergunta flex w-full cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-left text-lg font-semibold text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#479fd0] [&::-webkit-details-marker]:hidden">
-            <span>{x.pergunta}</span>
-            <ChevronDown className="vh-seta h-5 w-5 flex-none text-[#0d2233] transition-transform group-open:rotate-180" aria-hidden="true" />
-          </summary>
-          {tem(x.resposta) && <Paragrafos texto={x.resposta} className="pb-6" classeP="leading-relaxed text-gray-600" />}
-        </details>
+    <div ref={lista} className={`mt-9 grid gap-x-16 gap-y-12 lg:mt-11 lg:items-start ${temas.length > 1 ? 'lg:grid-cols-2' : ''}`}>
+      {temas.map((t, k) => (
+        <div key={k} className="rc-tema">
+          {tem(t.titulo) && <h3 className="text-[22px] font-bold leading-snug text-gray-900">{t.titulo}</h3>}
+          <div className="mt-4 divide-y divide-[#d5e0e9] border-y border-[#d5e0e9]">
+            {t.itens.map((x, i) => (
+              <details key={i} name="perguntas-recrutamento" className="group" onToggle={aoAbrir}>
+                <summary className="vh-pergunta flex w-full cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-left text-lg font-semibold leading-snug max-md:py-4 max-md:text-[17px] text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#479fd0] [&::-webkit-details-marker]:hidden">
+                  <span>{x.pergunta}</span>
+                  <ChevronDown className="vh-seta h-5 w-5 flex-none text-[#0d2233] transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                {tem(x.resposta) && <Paragrafos texto={x.resposta} className="pb-6" classeP="leading-relaxed text-gray-600" />}
+              </details>
+            ))}
+          </div>
+        </div>
       ))}
     </div>
   );
@@ -607,14 +641,20 @@ const RecrutamentoPage: React.FC = () => {
   const { c: C, versao, pronto } = useConteudoRecrutamento<Conteudo>();
   const lingua: Lang = (LANGUAGES as readonly string[]).includes(i18n.language) ? (i18n.language as Lang) : DEFAULT_LANG;
   const GO = C.google;
-  const [membros, setMembros] = useState<Membro[]>([]);
-  const A = C.abertura, P = C.porque, F = C.funcao, S = C.processo, EQ = C.equipa, G = C.perguntas, K = C.candidatura;
+  const imoveis = useCarteira();
+  const A = C.abertura, P = C.porque, T = C.trabalho, H = C.ferramentas, F = C.funcao, S = C.processo, G = C.perguntas, K = C.candidatura;
   const passos = S.passos.filter(p => tem(p.titulo) || tem(p.texto));
   const n = Math.min(6, Math.max(2, passos.length));
-  const temContactos = [K.telefone, K.whatsapp, K.email, K.morada].some(tem);
   const FD = C.candidatura_fundo;
   const fundoImagem = FD && FD.tipo === 'imagem' && temImagem(FD.imagem) ? FD.imagem : undefined;
   const [percurso, setPercurso] = useState<string>(lerPercurso);
+  const [recebida, setRecebida] = useState(false);
+  // as perguntas por temas; uma sem tema fica no primeiro, e um tema sem perguntas não aparece
+  const perguntas = G.itens.filter(x => tem(x.pergunta));
+  const temas = [
+    { titulo: G.tema_condicoes, itens: perguntas.filter(x => x.tema !== 'requisitos') },
+    { titulo: G.tema_requisitos, itens: perguntas.filter(x => x.tema === 'requisitos') },
+  ].filter(t => t.itens.length);
 
   // Os botões dos dois percursos: guardam o percurso (o último clique conta) e levam ao formulário (o mesmo para os dois)
   const irParaFormulario = (i: number) => (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -630,24 +670,32 @@ const RecrutamentoPage: React.FC = () => {
     alvo.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
     alvo.focus({ preventScroll: true });
   };
-  // candidatura recebida: o percurso volta a «Acesso direto» (uma candidatura nova começa sem percurso)
+  // No telemóvel e no tablet, «Candidatar-me» fixo em baixo, à esquerda do botão do telefone (que
+  // fica a 24 px do canto e tem 58 px). Aparece depois do topo e esconde-se enquanto a secção da candidatura está à vista.
+  const topoRef = useRef<HTMLElement>(null);
+  const [verFixo, setVerFixo] = useState(false);
+  useEffect(() => {
+    const topo = topoRef.current, cand = document.getElementById('candidatura');
+    if (!topo || !cand || !('IntersectionObserver' in window)) return;
+    const visto = { topo: true, cand: false };
+    const io = new IntersectionObserver(entradas => {
+      for (const e of entradas) {
+        if (e.target === topo) visto.topo = e.isIntersecting;
+        else visto.cand = e.isIntersecting;
+      }
+      setVerFixo(!visto.topo && !visto.cand);
+    });
+    io.observe(topo);
+    io.observe(cand);
+    return () => io.disconnect();
+  }, [pronto]);
+
+  // candidatura recebida: o percurso volta a «Acesso direto» (uma candidatura nova começa sem percurso) e sai a faixa «antes de se candidatar»
   const aoReceber = () => {
+    setRecebida(true);
     setPercurso(ACESSO_DIRETO);
     guardarPercurso(null);
   };
-
-  // A equipa é a do site (tabela da Equipa, pela mesma ordem da página Sobre): as 8 pessoas, decisão do Carlos (04/12).
-  useEffect(() => {
-    supabase
-      .from('team_members')
-      .select('id, name, role, photo_url, translations')
-      .eq('is_published', true)
-      .order('position', { ascending: true })
-      .then(({ data, error }) => {
-        if (error) console.error('Erro ao carregar a equipa:', error);
-        setMembros((data as Membro[]) || []);
-      });
-  }, []);
 
   // à espera da versão publicada no CRM (no máximo 3 s): nunca aparece um texto antigo por um instante
   if (!pronto) {
@@ -659,8 +707,8 @@ const RecrutamentoPage: React.FC = () => {
   }
 
   return (
-    // 16/12 (pedido do Carlos): os blocos aparecem a subir quando entram no ecrã (lib/aparecer) e os cartões, os passos, os nomes
-    // da equipa e as perguntas reagem ao rato (VenderInteracao.css, SobreInteracao.css). As fotografias ficam paradas.
+    // 16/12 (pedido do Carlos): os blocos aparecem a subir quando entram no ecrã (lib/aparecer) e os cartões, os passos e as perguntas reagem
+    // ao rato (VenderInteracao.css e RecrutamentoInteracao.css). As fotografias ficam paradas.
     <MotionConfig reducedMotion="user">
     <div className="bg-white pt-[72px]">
       {/* O título e a descrição no Google (CRM, secção 10); vazios: os do site */}
@@ -671,10 +719,10 @@ const RecrutamentoPage: React.FC = () => {
         lang={lingua}
       />
 
-      {/* 1. Topo: o texto à esquerda e a fotografia à direita, com o gradiente azul-escuro. Sem fotografia: só o azul. */}
-      <section className="relative isolate overflow-hidden text-white" style={{ backgroundColor: AZUL_TOPO }} aria-labelledby="rc-titulo">
+      {/* 1. Topo: o texto à esquerda e a fotografia à direita, com o gradiente azul-escuro. Sem fotografia: só o azul */}
+      <section ref={topoRef} className="relative isolate overflow-hidden text-white" style={{ backgroundColor: AZUL_TOPO }} aria-labelledby="rc-titulo">
         {temImagem(A.imagem) && (
-          <div className="absolute inset-y-0 right-0 hidden w-[64%] lg:block">
+          <div className="rc-topo-foto absolute inset-y-0 right-0 hidden w-[74%] max-w-[880px] lg:block xl:w-[64%] min-[1921px]:max-w-[1056px]">
             <img
               src={imageUrl(A.imagem.url)}
               onError={onImageCdnError}
@@ -686,37 +734,27 @@ const RecrutamentoPage: React.FC = () => {
             <div aria-hidden="true" className="absolute -inset-px" style={{ background: GRADIENTE_TOPO_PC }} />
           </div>
         )}
-        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 md:pt-16 lg:flex lg:min-h-[600px] lg:items-center lg:px-8 lg:py-20">
+        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 md:pt-16 lg:flex lg:min-h-[600px] lg:items-center lg:px-8 lg:py-20 min-[1921px]:min-h-[720px]">
           <div className="lg:w-[46%]">
             {tem(A.etiqueta) && <motion.p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#83c9ed]" {...aparecer(0.05)}>{A.etiqueta}</motion.p>}
             <motion.h1 id="rc-titulo" className={`text-[32px] font-bold leading-tight md:text-[42px] md:leading-[1.12] ${tem(A.etiqueta) ? 'mt-4' : ''}`} {...aparecer(0.1)}>
               <SemPartir texto={A.titulo} />
             </motion.h1>
             {tem(A.texto) && <motion.div {...aparecer(0.2)}><Paragrafos texto={A.texto} className="mt-5 max-w-xl" classeP="text-base leading-relaxed text-blue-100 md:text-lg" /></motion.div>}
-            {(tem(A.botao) || tem(A.botao2)) && (
-              <motion.div className="mt-8 flex flex-wrap gap-3" {...aparecer(0.3)}>
-                {tem(A.botao) && (
-                  <a
-                    href={FORMULARIO}
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white bg-white px-8 text-base font-semibold text-[#0d2233] transition-colors hover:border-[#79b2e9] hover:bg-[#79b2e9] hover:text-white"
-                  >
-                    {A.botao}
-                  </a>
-                )}
-                {tem(A.botao2) && (
-                  <a
-                    href="#equipa"
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white/40 px-6 text-base font-semibold text-white transition-colors hover:border-white"
-                  >
-                    {A.botao2}
-                  </a>
-                )}
+            {tem(A.botao) && (
+              <motion.div className="mt-8" {...aparecer(0.3)}>
+                <a
+                  href={FORMULARIO}
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white bg-white px-8 text-base font-semibold text-[#0d2233] transition-colors hover:border-[#79b2e9] hover:bg-[#79b2e9] hover:text-white"
+                >
+                  {A.botao}
+                </a>
               </motion.div>
             )}
           </div>
         </div>
         {temImagem(A.imagem) && (
-          <div className="relative aspect-[4/3] w-full sm:aspect-[16/9] lg:hidden">
+          <div className="rc-topo-foto relative aspect-[8/7] w-full sm:aspect-[6/5] lg:hidden">
             <img
               src={imageUrl(A.imagem.url)}
               onError={onImageCdnError}
@@ -730,77 +768,85 @@ const RecrutamentoPage: React.FC = () => {
         )}
       </section>
 
-      {/* 2. Porquê a Globalead Portugal: ícones centrados no topo (os da /imoveis); títulos e textos à esquerda */}
-      <section className="py-16 md:py-20" aria-labelledby="rc-porque">
+      {/* 2. A oportunidade */}
+      <RecrutamentoOportunidade c={C.oportunidade} />
+
+      {/* 3. Porquê a Globalead Portugal: cartões brancos sobre um fundo claro */}
+      <section className="bg-[#f5f8fb] py-16 md:py-20" aria-labelledby="rc-porque">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.h2 id="rc-porque" className={tituloSeccao} {...aparecer()}><SemPartir texto={P.titulo} /></motion.h2>
           {tem(P.texto) && <motion.div {...aparecer(0.1)}><Paragrafos texto={P.texto} className="mt-4 max-w-3xl" classeP="text-lg leading-relaxed text-gray-600" /></motion.div>}
-          <div className="mt-10 grid grid-cols-1 gap-5 md:auto-rows-fr md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-3 md:mt-10 md:auto-rows-fr md:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {P.cartoes.map((x, i) => (
               <motion.div key={i} className="h-full" {...aparecer((i % 3) * 0.12)}>
-              <div className="vh-cartao flex h-full flex-col rounded-xl border border-transparent bg-gray-50 p-6 md:p-7">
-                <div className="flex justify-center">
-                  <Icone nome={x.icone} className={`${ICONE_IMOVEIS} vh-icone`} />
+                {/* 28/12 (pedido do Carlos): as seis descrições com o mesmo tamanho, quatro linhas no computador e no telemóvel (cerca de 140 caracteres cada uma).
+                    No telemóvel, o texto fica por baixo do ícone e do título, à largura do cartão; as margens e a letra mudam um pouco com a largura do ecrã
+                    para o número de linhas ser sempre igual nos seis. */}
+                <div className="vh-cartao grid h-full grid-cols-[56px_minmax(0,1fr)] content-start items-center gap-x-3.5 rounded-2xl border border-[#e3eaf0] bg-white p-5 shadow-[0_1px_3px_rgba(13,34,51,0.05)] max-[374px]:p-4 min-[420px]:p-6 md:block xl:p-7">
+                  <span className="flex h-14 w-14 flex-none items-center justify-center rounded-xl bg-[#eaf4fb]">
+                    <Icone nome={x.icone} className="h-7 w-7 text-[#1f6fb2]" />
+                  </span>
+                  <h3 className="text-[17px] font-semibold leading-snug text-gray-900 md:mt-5 md:text-lg">{x.titulo}</h3>
+                  {tem(x.texto) && <p className="rc-descricao col-span-2 mt-3 text-[15.5px] leading-relaxed text-gray-600 min-[420px]:text-base md:mt-2 lg:text-[15px] xl:text-base">{x.texto}</p>}
                 </div>
-                <h3 className="mt-6 text-lg font-semibold text-gray-900">{x.titulo}</h3>
-                {tem(x.texto) && <Paragrafos texto={x.texto} className="mt-1.5" classeP="leading-relaxed text-gray-700" />}
-              </div>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 3. Oportunidade em aberto: fundo azul com o padrão do símbolo da Globalead (sem fotografia); à direita, o bloco branco
-          com os dois percursos, cada um com o seu botão para o formulário. */}
-      <section id="funcao" className="relative isolate overflow-hidden bg-[#0a2d49] py-16 text-white md:py-24" aria-labelledby="rc-funcao">
-        <PadraoLogo />
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:px-8 xl:grid-cols-[minmax(0,0.74fr)_minmax(0,1.26fr)] xl:gap-14">
-          <motion.div {...aparecer()}>
-            {tem(F.etiqueta) && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#79b2e9]">{F.etiqueta}</p>}
-            <h2 id="rc-funcao" className={`text-3xl font-bold leading-tight md:text-4xl ${tem(F.etiqueta) ? 'mt-4' : ''}`}><SemPartir texto={F.titulo} /></h2>
-            {tem(F.texto) && <Paragrafos texto={F.texto} className="mt-5 max-w-xl" classeP="text-base leading-relaxed text-white md:text-lg" />}
-            {tem(F.regiao) && (
-              <p className="mt-7 flex max-w-xl items-start gap-3 border-t border-white/15 pt-6 text-[15px] leading-relaxed text-white/85">
-                <MapPin className="mt-1 h-4 w-4 flex-none text-[#79b2e9]" aria-hidden="true" />
-                {F.regiao}
-              </p>
-            )}
-          </motion.div>
-
-          <motion.div className="rounded-[18px] bg-white p-5 text-[#102535] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)] sm:rounded-[22px] sm:p-7 lg:p-8" {...aparecer(0.15)}>
-            {/* Os dois percursos partilham as mesmas linhas (título, texto, pontos, botão): os títulos, centrados, começam à mesma altura e os
-                botões, do mesmo tamanho, ficam alinhados em baixo. No telemóvel ficam um por baixo do outro. */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-x-5 md:gap-y-0">
-              {F.perfis.map((x, i) => (
-                <div key={i} className="vh-cartao flex flex-col rounded-2xl border border-[#e3ebf2] bg-[#f6f9fc] p-5 sm:p-6 md:row-span-4 md:grid md:grid-rows-subgrid">
-                  <h3 className="text-center text-xl font-bold text-[#0a2d49]">{x.titulo}</h3>
-                  <div>{tem(x.texto) && <Paragrafos texto={x.texto} className="mt-3" classeP="text-[15px] leading-relaxed text-[#50626f]" />}</div>
-                  <ul className="mt-4 space-y-2.5">
-                    {x.pontos.filter(tem).map((y, j) => (
-                      <li key={j} className="flex items-start gap-2.5 text-[15px] leading-snug text-[#243b4c]">
-                        <Check className="mt-0.5 h-4 w-4 flex-none text-[#79b2e9]" aria-hidden="true" />
-                        {y}
-                      </li>
-                    ))}
-                  </ul>
-                  {tem(x.botao) && (
-                    <div className="mt-6 flex">
-                      <a href={FORMULARIO} onClick={irParaFormulario(i)} className={`${botaoEscuro} px-4 text-center leading-tight`}>
-                        {x.botao}
-                      </a>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </motion.div>
+      {/* 4. O que faz um consultor, em cinco passos; o movimento está no componente */}
+      <section className="py-16 md:py-20" aria-labelledby="rc-consultor">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.h2 id="rc-consultor" className={tituloSeccao} {...aparecer()}>{T.titulo}</motion.h2>
+          {tem(T.texto) && <motion.p className="mt-4 max-w-3xl text-lg leading-relaxed text-gray-600" {...aparecer(0.1)}>{T.texto}</motion.p>}
+          <RecrutamentoTrabalho passos={T.passos.map(p => ({ ...p, icone: icone(p.icone) }))} />
         </div>
       </section>
 
-      {/* 4. Processo de seleção: os quatro passos partilham as mesmas linhas (número, título, texto). O número centrado por cima do
-          título, no mesmo eixo; os títulos e os textos centrados; a linha passa pelo centro dos círculos.
-          No telemóvel: o número centrado, o título por baixo e o texto a seguir, também centrados. */}
+      {/* 5. O CRM: à esquerda o texto; à direita a imagem com pop-ups, só com dados fictícios */}
+      <section className="overflow-x-clip bg-[#f5f8fb] py-16 md:py-20" aria-labelledby="rc-ferramentas">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:px-8 xl:grid-cols-[minmax(0,0.68fr)_minmax(0,1.32fr)]">
+          <motion.div {...aparecer()}>
+            {tem(H.etiqueta) && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#479fd0]">{H.etiqueta}</p>}
+            <h2 id="rc-ferramentas" className={`${tituloSeccao} ${tem(H.etiqueta) ? 'mt-4' : ''}`}>{H.titulo}</h2>
+            {tem(H.texto) && <p className="mt-4 text-lg leading-relaxed text-gray-600">{H.texto}</p>}
+            <ul className="mt-6 space-y-3">
+              {H.pontos.filter(tem).map(x => (
+                <li key={x} className="flex items-start gap-3 text-base leading-snug text-[#243b4c]">
+                  <Check className="mt-0.5 h-5 w-5 flex-none text-[#479fd0]" aria-hidden="true" />
+                  <span className="[text-wrap:balance]">{x}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+          <RecrutamentoCrm />
+        </div>
+      </section>
+
+      {/* 6 e 7. O marketing e a carteira: desenhos com os imóveis que estão no site */}
+      <RecrutamentoMarca c={C.marca} imoveis={imoveis} />
+      <RecrutamentoImoveis c={C.carteira} imoveis={imoveis} />
+
+      {/* 8. Oportunidade em aberto: fundo azul com o padrão do símbolo da Globalead; os dois percursos, cada um com o seu botão para o formulário */}
+      <RecrutamentoPerfis fundo={<PadraoLogo />} perfis={F.perfis} formulario={FORMULARIO} aoEscolher={irParaFormulario}>
+        <motion.div {...aparecer()}>
+          {tem(F.etiqueta) && (
+            <p className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#79b2e9]">
+              <span aria-hidden="true" className="relative h-2 w-2 flex-none"><span className="rc-pulsa absolute inset-0 rounded-full bg-[#79b2e9]" /><span className="absolute inset-0 rounded-full bg-[#79b2e9]" /></span>
+              {F.etiqueta}
+            </p>
+          )}
+          <h2 id="rc-funcao" className={`text-3xl font-bold leading-tight [text-wrap:balance] md:text-4xl ${tem(F.etiqueta) ? 'mt-4' : ''}`}><SemPartir texto={F.titulo} /></h2>
+        </motion.div>
+      </RecrutamentoPerfis>
+
+      {/* 9 e 10. Os primeiros passos de quem começa e as condições */}
+      <RecrutamentoPassos c={C.primeiros_passos} />
+      <RecrutamentoCondicoes c={C.condicoes} />
+
+      {/* 11. Processo de seleção: os passos partilham as mesmas linhas (número, título, texto), centrados no computador; a linha passa pelo centro dos círculos e
+          enche-se de azul, de um passo para o seguinte. No telemóvel, o número fica à esquerda do texto */}
       <section className="py-16 md:py-20" aria-labelledby="rc-processo">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.h2 id="rc-processo" className={tituloSeccao} {...aparecer()}><SemPartir texto={S.titulo} /></motion.h2>
@@ -810,14 +856,22 @@ const RecrutamentoPage: React.FC = () => {
               className="absolute top-[22px] hidden h-px bg-gray-200 md:block"
               style={{ left: `calc((100% - ${n - 1} * 1.5rem) / ${2 * n})`, right: `calc((100% - ${n - 1} * 1.5rem) / ${2 * n})` }}
             />
-            <ol className={`relative grid grid-cols-1 gap-10 md:gap-x-6 md:gap-y-0 ${COLUNAS_PASSOS[n]}`}>
+            <motion.span
+              aria-hidden="true"
+              className="absolute top-[21px] hidden h-[3px] md:block"
+              style={{ left: `calc((100% - ${n - 1} * 1.5rem) / ${2 * n})`, right: `calc((100% - ${n - 1} * 1.5rem) / ${2 * n})` }}
+              initial="vazia" whileInView="cheia" viewport={{ once: true }}
+            >
+              <motion.span className="rc-linha-processo block h-full origin-left rounded-full bg-[#79b2e9]" variants={{ vazia: { scaleX: 0 }, cheia: { scaleX: 1, transition: { duration: 1.8, ease: 'easeInOut', delay: 0.3 } } }} />
+            </motion.span>
+            <ol className={`relative grid grid-cols-1 md:gap-x-6 md:gap-y-0 gap-7 ${COLUNAS_PASSOS[n]}`}>
               {passos.map((p, i) => (
-                <motion.li key={i} className="vh-etapa md:row-span-3 md:grid md:grid-rows-subgrid" {...aparecer(i * 0.12)}>
-                  <span className="vh-ponto relative mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#0d2233] text-lg font-bold text-white ring-8 ring-white">
+                <motion.li key={i} className="vh-etapa max-md:grid max-md:grid-cols-[44px_minmax(0,1fr)] max-md:gap-x-5 md:row-span-3 md:grid md:grid-rows-subgrid" {...aparecer(i * 0.12)}>
+                  <span className="vh-ponto relative mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#0d2233] text-lg font-bold text-white ring-8 ring-white max-md:row-span-2">
                     {i + 1}
                   </span>
-                  <h3 className="mt-5 text-center text-lg font-semibold text-gray-900">{p.titulo}</h3>
-                  <div>{tem(p.texto) && <Paragrafos texto={p.texto} className="mt-1.5 text-center" classeP="leading-relaxed text-gray-700" />}</div>
+                  <h3 className="mt-5 text-center text-lg font-semibold text-gray-900 max-md:mt-2 max-md:text-left">{p.titulo}</h3>
+                  <div>{tem(p.texto) && <Paragrafos texto={p.texto} className="mt-1.5 text-center max-md:text-left" classeP="leading-relaxed text-gray-700" />}</div>
                 </motion.li>
               ))}
             </ol>
@@ -825,116 +879,48 @@ const RecrutamentoPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. A equipa: as pessoas, as fotografias e as funções vêm da Equipa do site */}
-      <section id="equipa" className="scroll-mt-20 bg-gray-50 py-16 md:py-20" aria-labelledby="rc-equipa">
+      {/* 12. Perguntas frequentes, sempre antes do formulário (pedido do Carlos, 28/12) */}
+      <section className="bg-[#f5f8fb] py-16 md:py-20" aria-labelledby="rc-perguntas">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <motion.h2 id="rc-equipa" className={tituloSeccao} {...aparecer()}><SemPartir texto={EQ.titulo} /></motion.h2>
-          {tem(EQ.texto) && <motion.div {...aparecer(0.1)}><Paragrafos texto={EQ.texto} className="mt-4 max-w-3xl" classeP="text-lg leading-relaxed text-gray-600" /></motion.div>}
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
-            {membros.map((m, i) => {
-              const e = m.photo_url ? enquadramento(m.photo_url) : undefined;
-              return (
-                <motion.figure key={m.id} className="so-pessoa" {...aparecer((i % 4) * 0.08)}>
-                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-md bg-gray-200">
-                    {m.photo_url && (
-                      <img
-                        src={fotoSrc(m.photo_url)}
-                        onError={onImageCdnError}
-                        alt={m.name}
-                        loading="lazy"
-                        decoding="async"
-                        className={e ? 'absolute max-w-none grayscale' : 'h-full w-full object-cover object-top grayscale'}
-                        style={e ? { width: `${e.largura}%`, left: `${e.esquerda}%`, top: `${e.topo}%` } : undefined}
-                      />
-                    )}
-                  </div>
-                  <figcaption className="mt-3">
-                    <p className="so-nome font-semibold leading-snug text-gray-900">{m.name}</p>
-                    <p className="mt-0.5 text-sm leading-snug text-gray-500">{getTranslated(m, 'role', i18n.language)}</p>
-                  </figcaption>
-                </motion.figure>
-              );
-            })}
-          </div>
+          <motion.h2 id="rc-perguntas" className={tituloSeccao} {...aparecer()}><SemPartir texto={G.titulo} /></motion.h2>
+          <motion.div {...aparecer(0.1)}><Perguntas temas={temas} /></motion.div>
         </div>
       </section>
 
-      {/* 6. Candidatura: o fundo escolhido no editor do CRM (padrão com o logótipo, ou fotografia com a camada azul); o formulário
-          largo à direita */}
+      {/* 13. Candidatura: o fundo escolhido no editor do CRM (padrão com o logótipo, ou fotografia com a camada azul); o título e o texto em cima, o formulário a toda a
+          largura e, por baixo, os contactos para quem prefere falar primeiro */}
       <section id="candidatura" className="relative isolate scroll-mt-20 overflow-hidden bg-[#0a2d49] py-14 text-white md:py-20" aria-labelledby="rc-final">
         {fundoImagem ? <FundoImagem im={fundoImagem} /> : <PadraoLogo />}
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-x-14 gap-y-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.div {...aparecer()}>
             {tem(K.etiqueta) && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#83c9ed]">{K.etiqueta}</p>}
             <h2 id="rc-final" className={`text-3xl font-bold leading-tight md:text-4xl ${tem(K.etiqueta) ? 'mt-4' : ''}`}><SemPartir texto={K.titulo} /></h2>
-            {tem(K.texto) && <Paragrafos texto={K.texto} className="mt-5 max-w-xl" classeP="text-base leading-relaxed text-white/80 md:text-lg" />}
-            {temContactos && (
-              <div className="mt-8 max-w-xl border-t border-white/15 pt-7 text-[15px] text-white/80">
-                {tem(K.contactos_titulo) && <p className="font-semibold text-white">{K.contactos_titulo}</p>}
-                <ul className={`space-y-3 ${tem(K.contactos_titulo) ? 'mt-4' : ''}`}>
-                  {tem(K.telefone) && (
-                    <li>
-                      <a href={`tel:+351${K.telefone.replace(/\D/g, '').slice(-9)}`} className="inline-flex items-center gap-3 hover:text-white">
-                        <Phone className="h-4 w-4 text-[#83c9ed]" aria-hidden="true" />
-                        <span>{K.telefone}{tem(K.telefone_nota) && <span className="text-xs text-white/50"> {K.telefone_nota}</span>}</span>
-                      </a>
-                    </li>
-                  )}
-                  {tem(K.whatsapp) && tem(K.telefone) && (
-                    <li>
-                      <a href={`https://wa.me/351${K.telefone.replace(/\D/g, '').slice(-9)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 hover:text-white">
-                        <FaWhatsapp className="h-4 w-4 text-[#83c9ed]" aria-hidden="true" />
-                        {K.whatsapp}
-                      </a>
-                    </li>
-                  )}
-                  {tem(K.email) && (
-                    <li>
-                      <a href={`mailto:${K.email.trim()}`} className="inline-flex items-center gap-3 hover:text-white">
-                        <Mail className="h-4 w-4 text-[#83c9ed]" aria-hidden="true" />
-                        {K.email}
-                      </a>
-                    </li>
-                  )}
-                  {tem(K.morada) && (
-                    <li className="flex items-start gap-3">
-                      <MapPin className="mt-0.5 h-4 w-4 flex-none text-[#83c9ed]" aria-hidden="true" />
-                      <span>
-                        {K.morada}
-                        {tem(K.direcoes) && (
-                          <>
-                            {' · '}
-                            <a
-                              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(K.morada)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline underline-offset-2 hover:text-white"
-                            >
-                              {K.direcoes}
-                            </a>
-                          </>
-                        )}
-                      </span>
-                    </li>
-                  )}
-                </ul>
-              </div>
-            )}
+            {tem(K.texto) && <Paragrafos texto={K.texto} className="mt-5 max-w-[840px]" classeP="text-base leading-relaxed text-white/85 md:text-lg" />}
           </motion.div>
           {/* só esbate, sem subir: os botões «Candidatar-me» levam a este formulário e a página tem de parar no sítio certo */}
-          <motion.div {...aparecer(0.15)} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
+          <motion.div className="mt-8 md:mt-10" {...esbater(0.12)}>
             <FormularioCandidatura f={C.formulario} versaoTextos={versao} percurso={percurso} aoReceber={aoReceber} />
           </motion.div>
+          {!recebida && <RecrutamentoContactos c={K} />}
         </div>
       </section>
 
-      {/* 7. Perguntas frequentes: depois do formulário, a toda a largura do contentor; a seta no extremo direito */}
-      <section className="py-16 md:py-20" aria-labelledby="rc-perguntas">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <motion.h2 id="rc-perguntas" className={tituloSeccao} {...aparecer()}><SemPartir texto={G.titulo} /></motion.h2>
-          <motion.div {...aparecer(0.1)}><Perguntas itens={G.itens} /></motion.div>
-        </div>
-      </section>
+      <AnimatePresence>
+        {verFixo && (
+          <motion.a
+            key="candidatar-fixo"
+            href={FORMULARIO}
+            onClick={irParaFormulario(-1)}
+            className="fixed bottom-[27px] left-4 right-[94px] z-40 flex h-[52px] items-center justify-center rounded-full bg-[#0a2d49] px-5 text-[15px] font-bold text-white shadow-[0_8px_24px_rgba(10,45,73,0.35)] lg:hidden"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+          >
+            {K.botao_fixo}
+          </motion.a>
+        )}
+      </AnimatePresence>
     </div>
     </MotionConfig>
   );

@@ -9,14 +9,19 @@
       "url": "https://media.globalead.pt/equipa/recrutamento/1796496558411.jpg",
       "alt": "",
       "pc": {
-        "x": 8,
-        "y": 63
+        "x": 50,
+        "y": 75
       },
       "tm": {
         "x": 50,
-        "y": 50
+        "y": 75
       }
     }
+  },
+  "oportunidade": {
+    "etiqueta": "A oportunidade",
+    "titulo": "O seu negócio no imobiliário, com o apoio da Globalead.",
+    "texto": "Trabalha de forma independente, organiza o seu horário e conta com a marca, as ferramentas e o acompanhamento da Globalead Portugal desde o início."
   },
   "porque": {
     "titulo": "Porquê a Globalead Portugal?",
@@ -25,34 +30,91 @@
       {
         "icone": "graduation-cap",
         "titulo": "Formação e acompanhamento",
-        "texto": "Formação inicial sobre os processos da Globalead, utilização do CRM, prospeção, angariação, qualificação de clientes, visitas, negociação e documentação. Nas primeiras etapas, o consultor conta com acompanhamento prático para aplicar os conhecimentos no dia a dia."
+        "texto": "Formação inicial em prospeção, angariação, visitas, negociação e documentação, com acompanhamento prático e feedback nas primeiras etapas."
       },
       {
         "icone": "target",
         "titulo": "Oportunidades geradas pela marca",
-        "texto": "As oportunidades geradas pelo site, pelas campanhas e pelos restantes canais digitais são distribuídas de acordo com a localização, a disponibilidade, a carga de trabalho e o enquadramento de cada consultor. Cada contacto fica registado no CRM para acompanhamento, sem garantia de uma quantidade mínima de oportunidades."
+        "texto": "Os contactos gerados pelo site, pelas campanhas e pelas redes são distribuídos com critérios definidos, sem garantia de uma quantidade mínima."
       },
       {
         "icone": "camera",
         "titulo": "Marketing e apresentação dos imóveis",
-        "texto": "Design, fotografia, vídeo, drone convencional e FPV, campanhas digitais e conteúdos para redes sociais, com produção própria adaptada a cada imóvel e a cada consultor, para desenvolver uma marca pessoal forte, coerente e direcionada para o público certo."
+        "texto": "Fotografia, vídeo, drone, campanhas e redes sociais, com produção própria adaptada a cada imóvel e a cada consultor, para uma marca pessoal forte."
       },
       {
         "icone": "layout-dashboard",
         "titulo": "CRM e ferramentas de organização",
-        "texto": "Um CRM próprio, desenvolvido à medida da Globalead, que reúne clientes, imóveis, visitas, tarefas e histórico de contactos num só lugar. Ajuda a organizar o dia, acompanhar cada oportunidade e garantir que nenhum seguimento fica esquecido."
+        "texto": "Um CRM próprio, desenvolvido à medida, com clientes, imóveis, visitas e tarefas num só lugar, para organizar o dia e acompanhar cada oportunidade."
       },
       {
         "icone": "scale",
         "titulo": "Apoio jurídico, documental e de crédito",
-        "texto": "Apoio jurídico, documental e de crédito em todas as etapas, desde a análise inicial até à escritura. Uma equipa especializada ajuda a esclarecer dúvidas, preparar a documentação e antecipar possíveis dificuldades, para que cada negócio avance com maior segurança."
+        "texto": "Uma equipa especializada ajuda a esclarecer dúvidas, preparar a documentação e antecipar dificuldades, desde a análise inicial até à escritura."
       },
       {
         "icone": "handshake",
         "titulo": "Condições claras desde o início",
-        "texto": "O modelo de colaboração, a remuneração e as condições da atividade são explicados com transparência desde a primeira conversa. Antes de avançar, sabe exatamente o que pode esperar da Globalead e quais serão as suas responsabilidades enquanto consultor."
+        "texto": "Na reunião presencial fica a saber quanto recebe, o que está incluído e quais são as suas responsabilidades, antes de assumir qualquer compromisso."
       }
     ]
+  },
+  "trabalho": {
+    "titulo": "O que faz um consultor imobiliário",
+    "texto": "Do primeiro contacto com o proprietário até à escritura, com a equipa da Globalead Portugal ao seu lado em cada passo.",
+    "passos": [
+      {
+        "icone": "home",
+        "titulo": "Angariação",
+        "texto": "Conhece proprietários que querem vender, avalia o imóvel com o apoio de um estudo de mercado e acorda as condições da venda."
+      },
+      {
+        "icone": "camera",
+        "titulo": "Divulgação",
+        "texto": "A equipa de marketing prepara a fotografia, o vídeo e as campanhas. O consultor acompanha e apresenta o imóvel."
+      },
+      {
+        "icone": "users",
+        "titulo": "Clientes e visitas",
+        "texto": "Qualifica os interessados que chegam pelo site, pelas campanhas e pelos seus contactos, e acompanha as visitas."
+      },
+      {
+        "icone": "handshake",
+        "titulo": "Negociação",
+        "texto": "Apresenta as propostas e ajuda as duas partes a chegar a um acordo."
+      },
+      {
+        "icone": "key-round",
+        "titulo": "Escritura",
+        "texto": "Com o apoio jurídico, documental e de crédito, acompanha o cliente até à escritura e à entrega das chaves."
+      }
+    ]
+  },
+  "ferramentas": {
+    "etiqueta": "Ferramentas",
+    "titulo": "Tudo o que precisa num só lugar",
+    "texto": "Um CRM próprio, desenvolvido à medida da Globalead, e uma equipa de marketing que prepara a apresentação de cada imóvel.",
+    "pontos": [
+      "Clientes, imóveis e visitas organizados num só lugar",
+      "Tarefas e lembretes para cada contacto",
+      "O histórico de cada cliente sempre à mão",
+      "Fotografia, vídeo e campanhas feitos pela equipa de marketing"
+    ]
+  },
+  "marca": {
+    "etiqueta": "Marketing e marca pessoal",
+    "titulo": "A sua marca pessoal, com a qualidade da Globalead.",
+    "texto": "Queremos que cada consultor desenvolva a sua marca pessoal com a nossa ajuda e tenha orgulho em representar a empresa.",
+    "pontos": [
+      "Fotografia para marca pessoal, cartões de visita e flyers",
+      "Conteúdos para as redes sociais, adaptados a cada consultor",
+      "Fotografia, vídeo e drone na apresentação dos imóveis"
+    ]
+  },
+  "carteira": {
+    "etiqueta": "Carteira e oportunidades",
+    "titulo": "Imóveis para apresentar desde o início.",
+    "texto": "Tem acesso à carteira de imóveis e empreendimentos da Globalead desde o início, para promover e apresentar aos seus clientes."
   },
   "funcao": {
     "etiqueta": "Oportunidade em aberto",
@@ -62,7 +124,7 @@
     "perfis": [
       {
         "titulo": "Já tenho experiência",
-        "texto": "Para profissionais com experiência que procuram melhores condições para desenvolver a sua atividade, com mais organização, ferramentas próprias e o apoio de uma equipa especializada, num projeto jovem e dinâmico.",
+        "texto": "Para profissionais que procuram melhores condições, mais organização, ferramentas próprias e o apoio de uma equipa especializada.",
         "pontos": [
           "Autonomia para desenvolver a sua carteira de clientes",
           "CRM próprio e ferramentas de organização",
@@ -73,7 +135,7 @@
       },
       {
         "titulo": "Quero começar",
-        "texto": "Para pessoas sem experiência que querem iniciar uma carreira no setor imobiliário, aprender a trabalhar com clientes e desenvolver a sua atividade com formação e acompanhamento desde as primeiras etapas.",
+        "texto": "Para pessoas que querem iniciar uma carreira no setor imobiliário, com formação e acompanhamento da equipa desde as primeiras etapas.",
         "pontos": [
           "Formação inicial sobre as diferentes etapas da atividade",
           "Acompanhamento nos primeiros contactos, angariações e visitas",
@@ -83,6 +145,70 @@
         "botao": "Candidatar-me"
       }
     ]
+  },
+  "primeiros_passos": {
+    "etiqueta": "Para quem quer começar",
+    "titulo": "Os seus primeiros passos na Globalead.",
+    "texto": "Não precisa de chegar com todas as respostas. Começa por aprender, passa à prática com o apoio da equipa e ganha autonomia à medida que desenvolve a sua experiência.",
+    "etapas": [
+      {
+        "nome": "Conhecer e aprender",
+        "frase": "Perceber como tudo funciona.",
+        "pontos": [
+          "Conhece a equipa e a forma como acompanhamos cada cliente.",
+          "Recebe formação inicial em prospeção, angariação e visitas.",
+          "Aprende a utilizar o CRM para organizar contactos, tarefas e oportunidades."
+        ]
+      },
+      {
+        "nome": "Passar à prática",
+        "frase": "Começar com alguém ao seu lado.",
+        "pontos": [
+          "Prepara os primeiros contactos e reuniões com orientação da equipa.",
+          "Participa em visitas e aprende a conhecer os imóveis e os clientes.",
+          "Recebe feedback para esclarecer dúvidas e melhorar a sua abordagem."
+        ]
+      },
+      {
+        "nome": "Ganhar autonomia",
+        "frase": "Desenvolver a sua forma de trabalhar.",
+        "pontos": [
+          "Desenvolve a sua carteira de clientes e oportunidades.",
+          "Ganha confiança para organizar o dia e acompanhar cada processo.",
+          "Continua a contar com apoio no marketing, na negociação e na documentação."
+        ]
+      }
+    ]
+  },
+  "condicoes": {
+    "etiqueta": "Condições de colaboração",
+    "titulo": "Sabe com o que conta antes de começar.",
+    "comissoes": {
+      "titulo": "Comissões",
+      "de": "A partir de",
+      "inicio": "60%",
+      "ate": "até",
+      "fim": "90%",
+      "texto": "Comissões a partir de 60%, com possibilidade de progressão até 90%, sobretudo em função da faturação."
+    },
+    "globalead": {
+      "titulo": "Do lado da Globalead",
+      "pontos": [
+        "Modelo de entrada sem mensalidades nem fees",
+        "Apoio para começar nos primeiros três meses, acordado com cada pessoa",
+        "Formação, CRM e acompanhamento direto",
+        "Carteira de imóveis e oportunidades para trabalhar"
+      ]
+    },
+    "consultor": {
+      "titulo": "Do lado do consultor",
+      "pontos": [
+        "Organizar o seu dia, com disponibilidade para os clientes",
+        "Cumprir os compromissos assumidos com clientes e proprietários",
+        "Fazer a mediação imobiliária apenas através da Globalead Portugal",
+        "Gerir a sua atividade com autonomia, organização e responsabilidade"
+      ]
+    }
   },
   "processo": {
     "titulo": "Como é o processo de seleção",
@@ -105,14 +231,90 @@
       }
     ]
   },
-  "equipa": {
-    "titulo": "Quem estará ao seu lado",
-    "texto": "Na Globalead Portugal não trabalha sozinho."
+  "perguntas": {
+    "titulo": "Perguntas frequentes",
+    "tema_condicoes": "Condições e apoios",
+    "tema_requisitos": "Requisitos e organização",
+    "itens": [
+      {
+        "tema": "condicoes",
+        "pergunta": "Como funciona o modelo de colaboração?",
+        "resposta": "Trabalhamos com profissionais independentes, em regime de prestação de serviços (freelancer), sem vínculo laboral. Para se candidatar não precisa de ter atividade aberta; só é necessária quando começar a faturar."
+      },
+      {
+        "tema": "condicoes",
+        "pergunta": "Como funciona a remuneração?",
+        "resposta": "A remuneração é feita através das comissões dos negócios concretizados. As comissões começam nos 60%, com possibilidade de progressão até 90%, sobretudo em função da faturação. Os valores e os critérios de progressão são apresentados na conversa individual, antes de assumir qualquer compromisso."
+      },
+      {
+        "tema": "condicoes",
+        "pergunta": "Existem custos para integrar a equipa?",
+        "resposta": "O modelo de entrada não tem mensalidades nem fees. Os apoios e as despesas assegurados pela Globalead variam consoante o modelo de colaboração acordado. Todas as condições são explicadas antes de começar."
+      },
+      {
+        "tema": "condicoes",
+        "pergunta": "Que apoio existe nos primeiros três meses?",
+        "resposta": "Além da formação, a Globalead pode apoiar despesas essenciais para começar: telefone, computador e material de trabalho, marketing e marca pessoal, transportes públicos e refeições durante a atividade. Regra geral, este apoio está disponível para os novos consultores e é acordado individualmente, conforme as necessidades de cada pessoa."
+      },
+      {
+        "tema": "condicoes",
+        "pergunta": "Tenho de devolver esse apoio?",
+        "resposta": "Não. É um investimento da Globalead na pessoa, sem obrigação de devolução nem desconto nas futuras comissões."
+      },
+      {
+        "tema": "condicoes",
+        "pergunta": "Que despesas ficam a meu cargo depois dos três meses?",
+        "resposta": "As suas refeições, os transportes e o combustível. As despesas com a promoção e o acompanhamento das vendas dependem do modelo de colaboração acordado, sempre explicado antes de começar."
+      },
+      {
+        "tema": "condicoes",
+        "pergunta": "Como são distribuídos os contactos gerados pela marca?",
+        "resposta": "Valorizamos a dedicação ao projeto, a proatividade e a iniciativa, a vontade de aprender e melhorar e os resultados alcançados. Todos os consultores terão material e oportunidades para trabalhar, sem garantia de uma quantidade mínima de contactos."
+      },
+      {
+        "tema": "requisitos",
+        "pergunta": "É necessário ter experiência no setor imobiliário?",
+        "resposta": "Não. A experiência não é um requisito. Procuramos sobretudo pessoas com energia, vontade de aprender, sentido de responsabilidade e compromisso com os clientes."
+      },
+      {
+        "tema": "requisitos",
+        "pergunta": "É necessário ter carta de condução e viatura própria?",
+        "resposta": "Não é obrigatório para começar. Pode fazer as primeiras deslocações em transportes públicos, e a Globalead pode apoiar essa despesa durante os primeiros três meses. A atividade envolve deslocações frequentes para reuniões, visitas e acompanhamento de imóveis."
+      },
+      {
+        "tema": "requisitos",
+        "pergunta": "Porque pedem o Instagram na candidatura?",
+        "resposta": "Porque damos importância à imagem e à apresentação dos consultores, e queremos ajudar cada pessoa a desenvolver a sua marca pessoal."
+      },
+      {
+        "tema": "requisitos",
+        "pergunta": "Em que zona vou trabalhar?",
+        "resposta": "Na Trofa e nas zonas envolventes, num raio aproximado de 10 a 15 km do escritório."
+      },
+      {
+        "tema": "requisitos",
+        "pergunta": "Existe um horário fixo?",
+        "resposta": "Não existe um horário fixo. Cada consultor organiza o seu dia com autonomia, assegurando a disponibilidade necessária para acompanhar os clientes e cumprir os compromissos assumidos."
+      },
+      {
+        "tema": "requisitos",
+        "pergunta": "Tenho de ir ao escritório todos os dias?",
+        "resposta": "Não. A presença é facultativa, mas incentivada, pela proximidade com a equipa, pela aprendizagem e pela troca de ideias. O escritório está disponível diariamente."
+      },
+      {
+        "tema": "requisitos",
+        "pergunta": "Posso manter outras atividades?",
+        "resposta": "Sim, desde que não haja conflito com a atividade na Globalead Portugal. Recomendamos, ainda assim, disponibilidade e dedicação ao negócio. A mediação imobiliária é feita apenas através da Globalead Portugal."
+      }
+    ]
   },
   "candidatura": {
     "etiqueta": "Candidatura",
     "titulo": "Vamos conhecer-nos?",
     "texto": "Conte-nos um pouco sobre si e sobre o que o motiva a juntar-se à Globalead Portugal. Depois de enviar a candidatura, receberá uma confirmação. Se o seu perfil corresponder ao que procuramos neste momento, entraremos em contacto para uma primeira conversa.",
+    "botao_fixo": "Candidatar-me",
+    "falar_titulo": "Prefere falar primeiro?",
+    "falar_texto": "Esclarecemos as suas dúvidas antes de se candidatar.",
     "contactos_titulo": "",
     "telefone": "",
     "telefone_nota": "",
@@ -150,7 +352,10 @@
     "newsletter": "Quero receber por email novidades, conteúdos e comunicações da Globalead Portugal. Posso retirar esta autorização a qualquer momento.",
     "botao": "Enviar candidatura",
     "recebido_titulo": "Recebemos a sua candidatura.",
-    "recebido_texto": "Se o seu perfil corresponder ao que procuramos neste momento, entraremos em contacto para uma primeira conversa."
+    "recebido_texto": "Se o seu perfil corresponder ao que procuramos neste momento, entraremos em contacto para uma primeira conversa.",
+    "grupo_dados": "Os seus dados",
+    "grupo_percurso": "O seu percurso",
+    "grupo_autorizacoes": "Autorizações"
   },
   "candidatura_fundo": {
     "tipo": "padrao",
@@ -167,34 +372,9 @@
       }
     }
   },
-  "perguntas": {
-    "titulo": "Perguntas frequentes",
-    "itens": [
-      {
-        "pergunta": "É necessário ter experiência no setor imobiliário?",
-        "resposta": "Não. A experiência não é um requisito. Procuramos sobretudo pessoas com energia, vontade de aprender, sentido de responsabilidade e compromisso com os clientes."
-      },
-      {
-        "pergunta": "Como funciona a remuneração?",
-        "resposta": "A remuneração é feita através das comissões dos negócios concretizados. As percentagens e as restantes condições são explicadas com clareza durante o processo de seleção, antes de assumir qualquer compromisso."
-      },
-      {
-        "pergunta": "Existe um horário fixo?",
-        "resposta": "Não existe um horário fixo. Cada consultor organiza o seu dia com autonomia, assegurando a disponibilidade necessária para acompanhar os clientes e cumprir os compromissos assumidos."
-      },
-      {
-        "pergunta": "É necessário ter carta de condução e viatura própria?",
-        "resposta": "Sim. A atividade exige deslocações frequentes para reuniões, visitas e acompanhamento de imóveis, sendo necessário ter carta de condução e viatura própria."
-      },
-      {
-        "pergunta": "É necessário ter viatura e carta de condução?",
-        "resposta": "Sim. A atividade envolve deslocações frequentes para reuniões, visitas e acompanhamento de imóveis, pelo que é necessário ter carta de condução e viatura própria."
-      },
-      {
-        "pergunta": "Existem custos para integrar a equipa?",
-        "resposta": "Não cobramos qualquer valor de entrada nem mensalidade. Dependendo do modelo de colaboração acordado, a Globalead Portugal pode também assumir algumas despesas relacionadas com a atividade, dando ao consultor maior apoio e segurança. Antes de começar, explicamos claramente quais as despesas abrangidas e quais ficam a cargo do consultor."
-      }
-    ]
+  "equipa": {
+    "titulo": "Quem estará ao seu lado",
+    "texto": "Na Globalead Portugal não trabalha sozinho."
   },
   "email": {
     "assunto": "",

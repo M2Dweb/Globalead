@@ -1,0 +1,45 @@
+/* 28/12/2026 — página /recrutamento: o movimento do aviso na imagem do CRM, dos ícones de «O que faz um consultor imobiliário» e dos dois percursos
+   de «Estamos a recrutar consultores imobiliários.». */
+@media (prefers-reduced-motion: no-preference) {
+  .rc-pulsa { animation: rc-pulsar 2s ease-out infinite; }
+  .rc-acena { animation: rc-acenar .6s ease-out; }
+  @media (max-width: 767px) { .rc-acena-telemovel { animation: rc-acenar .6s ease-out; } }
+}
+@keyframes rc-pulsar { 0% { box-shadow: 0 0 0 0 rgba(22, 137, 205, .55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(22, 137, 205, 0); } }
+@keyframes rc-acenar { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-14deg); } 60% { transform: rotate(10deg); } 82% { transform: rotate(-4deg); } }
+
+/* Os dois percursos: com o rato, o cartão apontado sobe e acende (linha em cima, ícone, vistos e botão), o outro passa a azul, e uma luz segue o rato no fundo.
+   Quem recebe o rato é o lugar do cartão (rc-lugar), que não se mexe: assim o cartão não treme quando o rato está mesmo na borda. */
+.rc-perfil { background: #fff; color: #0a2d49; box-shadow: 0 26px 60px -34px rgba(0, 0, 0, .6); transition: transform .35s cubic-bezier(.22, .8, .3, 1), box-shadow .35s ease, background-color .3s ease, color .3s ease; }
+.rc-perfil-linha { transform: scaleX(0); transition: transform .45s ease-out; }
+.rc-perfil-icone { background: #eaf4fb; color: #1f6fb2; transition: background-color .3s ease, color .3s ease; }
+.rc-perfil-texto { color: #50626f; transition: color .3s ease; }
+.rc-perfil-pontos { border-color: #e3ebf2; color: #243b4c; transition: color .3s ease, border-color .3s ease; }
+.rc-visto { color: #479fd0; transition: color .3s ease; }
+.rc-perfil-botao { background: #0a2d49; color: #fff; transition: background-color .3s ease, color .3s ease; }
+.rc-perfil-seta { transition: transform .3s ease; }
+.rc-luz { opacity: 0; transition: opacity .5s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .rc-recrutar:hover .rc-luz { opacity: 1; }
+  .rc-perfis:has(.rc-lugar:hover) .rc-lugar:not(:hover) .rc-perfil { background: #123b5a; color: #fff; box-shadow: none; }
+  .rc-perfis:has(.rc-lugar:hover) .rc-lugar:not(:hover) .rc-perfil-icone { background: rgba(255, 255, 255, .1); color: #a9d3f0; }
+  .rc-perfis:has(.rc-lugar:hover) .rc-lugar:not(:hover) .rc-perfil-texto { color: rgba(255, 255, 255, .84); }
+  .rc-perfis:has(.rc-lugar:hover) .rc-lugar:not(:hover) .rc-perfil-pontos { color: #fff; border-color: rgba(255, 255, 255, .16); }
+  .rc-perfis:has(.rc-lugar:hover) .rc-lugar:not(:hover) .rc-visto { color: #79b2e9; }
+  .rc-perfis:has(.rc-lugar:hover) .rc-lugar:not(:hover) .rc-perfil-botao { background: rgba(255, 255, 255, .13); }
+  .rc-lugar:hover .rc-perfil { transform: translateY(-6px); box-shadow: 0 34px 60px -26px rgba(0, 0, 0, .7); }
+  .rc-lugar:hover .rc-perfil-linha { transform: scaleX(1); }
+  .rc-lugar:hover .rc-perfil-icone { background: #1f6fb2; color: #fff; }
+  .rc-lugar:hover .rc-visto { color: #1689cd; }
+  .rc-lugar:hover .rc-perfil-botao { background: #1f6fb2; color: #fff; }
+  .rc-lugar:hover .rc-perfil-seta { transform: translateX(6px); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .rc-lugar:hover .rc-perfil-icone svg { animation: rc-acenar .6s ease-out; } }
+@media (prefers-reduced-motion: reduce) { .rc-perfil, .rc-perfil-linha, .rc-perfil-seta { transition: none; } .rc-lugar:hover .rc-perfil, .rc-lugar:hover .rc-perfil-seta { transform: none; } }
+
+/* A carteira de imóveis: a linha apontada e o botão de enviar */
+.rc-imovel, .rc-imovel-enviar { transition: background-color .25s ease, color .25s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .rc-imovel:hover { background: #f5f8fb; }
+  .rc-imovel:hover .rc-imovel-enviar { background: #1f6fb2; color: #fff; }
+}
