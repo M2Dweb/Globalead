@@ -5,7 +5,7 @@ import ORIGEM from '../data/recrutamento.json';
 // Os textos e as fotografias da página /recrutamento são editados no CRM da Globalead (Site globalead.pt › Recrutamento).
 // Cada «Guardar e publicar» do CRM grava a versão na tabela site_paginas (id 'recrutamento', com «_origem»: o número da
 // versão do CRM) e a página mostra-a logo, sem publicar o site de novo. Sem a tabela (migração por correr), sem ligação ou
-// sem nada publicado: os textos de src/data/recrutamento.json (a versão aprovada a 05/12/2026).
+// sem nada publicado: os textos de src/data/recrutamento.json (os da página de janeiro de 2027, pela ordem da página).
 // A página espera pela resposta (no máximo ESPERA_MS) antes de aparecer: assim nunca se vê um texto antigo por um instante.
 
 type Obj = Record<string, unknown>;
@@ -37,6 +37,33 @@ export function fundir<T>(base: T, sobre: unknown): T {
     return out as T;
   }
   return (typeof sobre === typeof base ? sobre : base) as T;
+}
+
+// 02/01/2027: a página mudou e há textos novos em campos que o editor do CRM já tinha: as descrições dos seis cartões e dos dois percursos, as perguntas (agora por
+// temas) e o enquadramento da fotografia do topo. O que o editor publicou com a estrutura anterior não traz «modelo»: nesses campos ficam os textos de
+// src/data/recrutamento.json e em todos os outros valem os do CRM. Quando o editor tiver os campos novos, publica com «modelo: 2» e passa a valer tudo o que lá estiver.
+const MODELO = 2;
+
+/** As descrições novas nos itens que têm o mesmo título; um item acrescentado no CRM, ou com outro título, fica com o texto do CRM. */
+const comDescricoesNovas = (publicados: unknown, novos: unknown): unknown =>
+  Array.isArray(publicados) && Array.isArray(novos)
+    ? publicados.map(x => {
+        const novo = ehObj(x) ? (novos as unknown[]).find(n => ehObj(n) && n.titulo === x.titulo) : undefined;
+        return ehObj(x) && ehObj(novo) ? { ...x, texto: novo.texto } : x;
+      })
+    : publicados;
+
+export function adaptarAoModelo(base: unknown, publicado: unknown): unknown {
+  if (!ehObj(publicado) || !ehObj(base) || Number(publicado.modelo) >= MODELO) return publicado;
+  const seccao = (o: Obj, k: string): Obj => (ehObj(o[k]) ? (o[k] as Obj) : {});
+  const p: Obj = { ...publicado };
+  if (ehObj(p.porque)) p.porque = { ...p.porque, cartoes: comDescricoesNovas(p.porque.cartoes, seccao(base, 'porque').cartoes) };
+  if (ehObj(p.funcao)) p.funcao = { ...p.funcao, perfis: comDescricoesNovas(p.funcao.perfis, seccao(base, 'funcao').perfis) };
+  if (ehObj(p.perguntas)) p.perguntas = { ...p.perguntas, itens: undefined };
+  // o enquadramento novo é o desta fotografia; com outra, escolhida no CRM, vale o que lá for marcado
+  const foto = seccao(seccao(p, 'abertura'), 'imagem');
+  if (foto.url && foto.url === seccao(seccao(base, 'abertura'), 'imagem').url) p.abertura = { ...seccao(p, 'abertura'), imagem: { ...foto, pc: undefined, tm: undefined } };
+  return p;
 }
 
 /** A versão dos textos aceites (vai com cada candidatura): «recrutamento-v<n>», n = a versão do CRM que está na página. */
@@ -72,6 +99,6 @@ export function useConteudoRecrutamento<T>(): { c: T; versao: string; pronto: bo
     };
   }, []);
 
-  const c = useMemo(() => fundir(ORIGEM as unknown as T, linha?.conteudo), [linha]);
+  const c = useMemo(() => fundir(ORIGEM as unknown as T, adaptarAoModelo(ORIGEM, linha?.conteudo)), [linha]);
   return { c, versao: versaoDosTextos(c), pronto };
 }
